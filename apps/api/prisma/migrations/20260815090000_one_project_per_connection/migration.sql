@@ -1,0 +1,11 @@
+-- One client Salesforce org holds exactly one project.
+--
+-- The unique index is the enforcement, not the application check above it: two
+-- operators assigning two projects to the same client org at the same moment
+-- would both pass a read-then-write check and one client's tenant would end up
+-- holding another client's work.
+--
+-- Postgres treats NULLs as distinct in a unique index, which is what is wanted
+-- here — any number of projects may have no connection at all, because they
+-- store their data in Orbit's own database.
+CREATE UNIQUE INDEX "projects_connectionId_key" ON "projects"("connectionId");

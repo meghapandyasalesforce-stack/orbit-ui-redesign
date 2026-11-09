@@ -18,9 +18,10 @@ coverage/
 *.db-*
 *.sqlite*
 .pg-embedded/
-data/
-uploads/
-backups/
+/data/
+/uploads/
+/server/uploads/
+/backups/
 
 # logs and OS files
 *.log
