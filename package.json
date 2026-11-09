@@ -1,0 +1,29 @@
+{
+  "name": "orbit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Orbit — Jira-style task and project management with Email and WhatsApp communication delivered through Salesforce Marketing Cloud",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "api": "npm run start:dev --workspace apps/api",
+    "web": "npm run dev --workspace apps/web",
+    "db:dev": "npm run db:dev --workspace apps/api",
+    "db:migrate": "npm run prisma:migrate --workspace apps/api",
+    "db:deploy": "npm run prisma:deploy --workspace apps/api",
+    "db:seed": "npm run prisma:seed --workspace apps/api",
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspace apps/api",
+    "lint": "npm run lint --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "allowScripts": {
+    "@prisma/client@6.19.3": true,
+    "prisma@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "@embedded-postgres/darwin-arm64@18.4.0-beta.17": true
+  }
+}

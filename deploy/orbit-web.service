@@ -1,0 +1,29 @@
+# /etc/systemd/system/orbit-web.service
+#
+#   sudo cp deploy/orbit-web.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now orbit-web
+
+[Unit]
+Description=Orbit web app
+After=network-online.target orbit-api.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=orbit
+Group=orbit
+WorkingDirectory=/opt/orbit/apps/web
+EnvironmentFile=/etc/orbit.env
+# next start, called directly rather than through npm, so systemd supervises
+# the server itself instead of a shell that forwards signals.
+ExecStart=/usr/bin/node /opt/orbit/node_modules/next/dist/bin/next start -p 3200
+Restart=always
+RestartSec=3
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

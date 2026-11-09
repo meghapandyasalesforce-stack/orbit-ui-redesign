@@ -1,0 +1,33 @@
+# /etc/systemd/system/orbit-api.service
+#
+#   sudo cp deploy/orbit-api.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now orbit-api
+#   journalctl -u orbit-api -f
+
+[Unit]
+Description=Orbit API
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=orbit
+Group=orbit
+WorkingDirectory=/opt/orbit
+EnvironmentFile=/etc/orbit.env
+ExecStart=/usr/bin/node apps/api/dist/main.js
+Restart=always
+RestartSec=3
+
+# Attachments are files on disk and must outlive a redeploy. Keeping them in
+# the state directory rather than the checkout means an rsync --delete cannot
+# take a customer's uploads with it.
+StateDirectory=orbit
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

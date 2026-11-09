@@ -1,0 +1,186 @@
+'use client';
+
+import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { QuickCreate } from '@/components/quick-create';
+import { TaskTable } from '@/components/task-table';
+import { EmptyState, Loading, useToast } from '@/components/ui';
+import { api } from '@/lib/api';
+import { useAuthStore } from '@/lib/auth-store';
+import type { Label, Page, Project, Task, TeamMemberSummary, WorkflowStatus } from '@/lib/types';
+
+export default function TasksPage() {
+  const { can } = useAuthStore();
+  const { toast } = useToast();
+
+  const [filters, setFilters] = useState({
+    projectId: '',
+    statusId: '',
+    assigneeId: '',
+    type: '',
+    priority: '',
+    labelId: '',
+    search: '',
+    overdue: false,
+  });
+  const [page, setPage] = useState(1);
+  const [creating, setCreating] = useState(false);
+
+  const set = (key: keyof typeof filters, value: string | boolean) => {
+    setFilters((current) => ({ ...current, [key]: value }));
+    setPage(1);
+  };
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['tasks', 'list', filters, page],
+    queryFn: () =>
+      api<Page<Task>>('/tasks', {
+        query: {
+          ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== '' && value !== false)),
+          sort: 'updatedAt',
+          page,
+          limit: 50,
+        },
+      }),
+  });
+
+  const { data: projects } = useQuery({
+    queryKey: ['projects', 'options'],
+    queryFn: () => api<Page<Project>>('/projects', { query: { limit: 100 } }),
+  });
+  const { data: statuses } = useQuery({
+    queryKey: ['statuses', filters.projectId],
+    queryFn: () => api<WorkflowStatus[]>('/workflow/statuses', { query: { projectId: filters.projectId } }),
+  });
+  const { data: people } = useQuery({
+    queryKey: ['team', 'options'],
+    queryFn: () => api<TeamMemberSummary[]>('/team'),
+  });
+  const { data: labels } = useQuery({
+    queryKey: ['labels'],
+    queryFn: () => api<Label[]>('/workflow/labels'),
+  });
+
+  return (
+    <div className="flex flex-col gap-4">
+      {toast}
+
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-[20px] font-semibold">Tasks</h1>
+          <p className="mt-0.5 text-[13px] text-ink-3">
+            {(projects?.items ?? []).length === 0
+              ? 'Issues live in a project — create one to start'
+              : data
+                ? `${data.total} issue${data.total === 1 ? '' : 's'} match these filters`
+                : '—'}
+          </p>
+        </div>
+        {can('tasks.manage') ? (
+          <button className="btn btn-primary" onClick={() => setCreating(true)}>
+            + Create issue
+          </button>
+        ) : null}
+      </header>
+
+      <div className="flex flex-wrap gap-2">
+        <input
+          className="input max-w-[240px]"
+          placeholder="Search key, title or description"
+          value={filters.search}
+          onChange={(event) => set('search', event.target.value)}
+        />
+        <select className="select w-auto" value={filters.projectId} onChange={(event) => set('projectId', event.target.value)}>
+          <option value="">All projects</option>
+          {(projects?.items ?? []).map((project) => (
+            <option key={project.id} value={project.id}>
+              {project.key}
+            </option>
+          ))}
+        </select>
+        <select className="select w-auto" value={filters.statusId} onChange={(event) => set('statusId', event.target.value)}>
+          <option value="">Any status</option>
+          {(statuses ?? []).map((status) => (
+            <option key={status.id} value={status.id}>
+              {status.name}
+            </option>
+          ))}
+        </select>
+        <select className="select w-auto" value={filters.assigneeId} onChange={(event) => set('assigneeId', event.target.value)}>
+          <option value="">Anyone</option>
+          {(people ?? []).map((person) => (
+            <option key={person.id} value={person.id}>
+              {person.name}
+            </option>
+          ))}
+        </select>
+        <select className="select w-auto" value={filters.type} onChange={(event) => set('type', event.target.value)}>
+          <option value="">Any type</option>
+          {['EPIC', 'STORY', 'TASK', 'BUG', 'SUBTASK', 'CAMPAIGN', 'COMMUNICATION'].map((option) => (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          ))}
+        </select>
+        <select className="select w-auto" value={filters.priority} onChange={(event) => set('priority', event.target.value)}>
+          <option value="">Any priority</option>
+          {['HIGHEST', 'HIGH', 'MEDIUM', 'LOW', 'LOWEST'].map((option) => (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          ))}
+        </select>
+        <select className="select w-auto" value={filters.labelId} onChange={(event) => set('labelId', event.target.value)}>
+          <option value="">Any label</option>
+          {(labels ?? []).map((label) => (
+            <option key={label.id} value={label.id}>
+              {label.name}
+            </option>
+          ))}
+        </select>
+        <label className="flex items-center gap-1.5 text-[13px]">
+          <input type="checkbox" checked={filters.overdue} onChange={(event) => set('overdue', event.target.checked)} />
+          Overdue only
+        </label>
+      </div>
+
+      {isLoading ? (
+        <Loading rows={8} />
+      ) : (projects?.items ?? []).length === 0 ? (
+        /*
+         * "No issues match these filters" is the wrong thing to say when there
+         * are no projects to hold an issue in the first place — it sends people
+         * to check their filters for a problem that is not there.
+         */
+        <EmptyState
+          title="No projects yet"
+          hint="Issues live in a project, which also gives them their key — FNP-101 and so on."
+          action={
+            <Link href="/projects" className="btn btn-primary">
+              Go to projects
+            </Link>
+          }
+        />
+      ) : (
+        <TaskTable tasks={data?.items ?? []} emptyTitle="No issues match" />
+      )}
+
+      {data && data.pages > 1 ? (
+        <div className="flex items-center justify-center gap-2">
+          <button className="btn btn-sm" disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
+            ← Previous
+          </button>
+          <span className="figure text-[12px] text-ink-3">
+            Page {data.page} of {data.pages}
+          </span>
+          <button className="btn btn-sm" disabled={page >= data.pages} onClick={() => setPage((p) => p + 1)}>
+            Next →
+          </button>
+        </div>
+      ) : null}
+
+      {creating ? <QuickCreate onClose={() => setCreating(false)} /> : null}
+    </div>
+  );
+}

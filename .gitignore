@@ -1,0 +1,27 @@
+# dependencies and build output
+node_modules/
+.next/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# secrets and local config: never commit these. Keep a .env.example instead.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# databases, uploads and runtime data live outside Git
+*.db
+*.db-*
+*.sqlite*
+.pg-embedded/
+data/
+uploads/
+backups/
+
+# logs and OS files
+*.log
+.DS_Store

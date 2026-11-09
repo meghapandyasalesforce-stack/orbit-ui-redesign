@@ -1,0 +1,93 @@
+# Local stack: Postgres, the API and the web app.
+#
+#   docker compose up --build
+#   docker compose exec api node apps/api/prisma/seed.mjs
+#
+# No --env-file on that: the workspace script uses one because it runs against a
+# local .env, but a container already has these values in its environment, and
+# .env is deliberately kept out of the image.
+#
+# Migrations are not a separate step — the API image runs them as it starts, so
+# a container can never serve a schema its code does not expect. The seed is
+# separate because it is optional and destructive-ish.
+#
+# Both providers are mocked by default. Fill in credentials and flip the MOCK_*
+# flags to send for real — see docs/sfmc-setup.md and docs/whatsapp-setup.md.
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: orbit
+      POSTGRES_PASSWORD: orbit
+      POSTGRES_DB: orbit
+    ports:
+      - '5435:5432'
+    volumes:
+      - orbit-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U orbit']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3201
+      DATABASE_URL: postgresql://orbit:orbit@postgres:5432/orbit
+      CORS_ORIGINS: http://localhost:3200
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production-this-is-not-a-secret}
+      JWT_ACCESS_TTL: 15m
+      REFRESH_TTL_DAYS: 30
+      # Seals every client's Salesforce credentials. NODE_ENV is production
+      # here, so the API refuses to start without it rather than booting into a
+      # state where the operator console 500s on the first credential it is
+      # given. Change it and the stored credentials become unreadable — it is
+      # not a rotatable value without re-entering them.
+      ORBIT_CREDENTIAL_KEY: ${ORBIT_CREDENTIAL_KEY:-local-dev-credential-key-change-me}
+      # Attachments land on disk. Without the volume below they live in the
+      # container's writable layer and are gone the next time it is replaced.
+      STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
+      STORAGE_LOCAL_DIR: /data/uploads
+      MOCK_SFMC: ${MOCK_SFMC:-true}
+      MOCK_WHATSAPP: ${MOCK_WHATSAPP:-true}
+      SFMC_CLIENT_ID: ${SFMC_CLIENT_ID:-}
+      SFMC_CLIENT_SECRET: ${SFMC_CLIENT_SECRET:-}
+      SFMC_AUTH_URL: ${SFMC_AUTH_URL:-}
+      SFMC_REST_BASE_URL: ${SFMC_REST_BASE_URL:-}
+      SFMC_SOAP_BASE_URL: ${SFMC_SOAP_BASE_URL:-}
+      SFMC_ACCOUNT_ID: ${SFMC_ACCOUNT_ID:-}
+      SFMC_EMAIL_DEFINITION_KEY: ${SFMC_EMAIL_DEFINITION_KEY:-orbit-transactional-email}
+      SFMC_DE_PREFIX: ${SFMC_DE_PREFIX:-APP_}
+      SFMC_WEBHOOK_SECRET: ${SFMC_WEBHOOK_SECRET:-}
+      WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
+      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      WHATSAPP_BUSINESS_ACCOUNT_ID: ${WHATSAPP_BUSINESS_ACCOUNT_ID:-}
+      WHATSAPP_APP_SECRET: ${WHATSAPP_APP_SECRET:-}
+      WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN:-}
+    ports:
+      - '3201:3201'
+    volumes:
+      - orbit-uploads:/data/uploads
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3201}
+    depends_on:
+      - api
+    ports:
+      - '3200:3200'
+
+volumes:
+  orbit-postgres:
+  orbit-uploads:

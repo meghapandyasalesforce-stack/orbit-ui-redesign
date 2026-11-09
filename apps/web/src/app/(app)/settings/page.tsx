@@ -1,0 +1,547 @@
+'use client';
+
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
+import { useState } from 'react';
+import { api, ApiError } from '@/lib/api';
+import { useAuthStore } from '@/lib/auth-store';
+import type { Label, WorkflowStatus } from '@/lib/types';
+import { ErrorNote, Field, Loading, Tabs, useToast } from '@/components/ui';
+
+type TabKey = 'setup' | 'profile' | 'organization' | 'workflow' | 'messaging';
+
+interface SetupState {
+  setupStep: number;
+  organization: { name: string; timezone: string };
+  completed: Record<string, boolean>;
+}
+
+interface CustomField {
+  id: string;
+  key: string;
+  label: string;
+  type: string;
+  options: string[];
+  isRequired: boolean;
+}
+
+export default function SettingsPage() {
+  const { user, can } = useAuthStore();
+  const [tab, setTab] = useState<TabKey>('setup');
+
+  return (
+    <div className="flex flex-col gap-4">
+      <header>
+        <h1 className="text-[20px] font-semibold">Settings</h1>
+        <p className="mt-0.5 text-[13px] text-ink-3">
+          {user?.organization.name} · signed in as {user?.email}
+        </p>
+      </header>
+
+      <Tabs<TabKey>
+        active={tab}
+        onChange={setTab}
+        tabs={[
+          { key: 'setup', label: 'Setup' },
+          { key: 'profile', label: 'Profile' },
+          ...(can('settings.manage') ? [{ key: 'organization' as TabKey, label: 'Organisation' }] : []),
+          ...(can('workflow.manage') ? [{ key: 'workflow' as TabKey, label: 'Workflow' }] : []),
+          ...(can('comms.read') ? [{ key: 'messaging' as TabKey, label: 'Client messaging' }] : []),
+        ]}
+      />
+
+      {tab === 'setup' ? <SetupWizard /> : null}
+      {tab === 'profile' ? <ProfilePanel /> : null}
+      {tab === 'organization' ? <OrganizationPanel /> : null}
+      {tab === 'workflow' ? <WorkflowPanel /> : null}
+      {tab === 'messaging' ? <MessagingPanel /> : null}
+    </div>
+  );
+}
+
+/**
+ * Where the messaging surface lives now.
+ *
+ * These are set-up-once tools and a history — a contact book, reusable copy, a
+ * record of what went out. They earn a place in Settings, not four slots in a
+ * sidebar for a tool whose job is delivering projects. Sending itself happens
+ * on the task, which is the only place it has ever made sense.
+ */
+function MessagingPanel() {
+  const { can } = useAuthStore();
+
+  const areas = [
+    {
+      href: '/contacts',
+      title: 'Contacts',
+      hint: 'The people you email and message, with consent recorded per channel. Checked on every send.',
+      permission: 'contacts.read',
+    },
+    {
+      href: '/templates',
+      title: 'Templates',
+      hint: 'Reusable email and WhatsApp copy. Only approved templates can be sent.',
+      permission: 'templates.read',
+    },
+    {
+      href: '/communications',
+      title: 'Message history',
+      hint: 'Everything sent, with delivery and open state, linked to the task it came from.',
+      permission: 'comms.read',
+    },
+    {
+      href: '/whatsapp',
+      title: 'WhatsApp inbox',
+      hint: 'Replies from customers, and the 24-hour window in which you can answer freely.',
+      permission: 'comms.read',
+    },
+    {
+      href: '/campaigns',
+      title: 'Campaigns',
+      hint: 'Bulk sends to a contact list. Rarely what a project needs — most messaging belongs on a task.',
+      permission: 'campaigns.read',
+    },
+  ].filter((area) => can(area.permission));
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="card p-4">
+        <h2 className="text-[14px] font-semibold">Sending happens on the task</h2>
+        <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-ink-2">
+          Open any task and use <strong>Send email</strong> or <strong>Send WhatsApp</strong>. The
+          message is addressed from the contact, personalised from the task, and the delivery and
+          open events land back on that task&apos;s timeline. The pages below are the supporting
+          pieces — who you can write to, what you write with, and what has already gone out.
+        </p>
+      </div>
+
+      <div className="grid gap-3 md:grid-cols-2">
+        {areas.map((area) => (
+          <Link key={area.href} href={area.href} className="card p-4 hover:border-[var(--line-strong)]">
+            <p className="text-[14px] font-semibold">{area.title} →</p>
+            <p className="mt-1 text-[12px] leading-relaxed text-ink-2">{area.hint}</p>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The first-run checklist.
+ *
+ * Presented as a list of what is done rather than a wizard that blocks the app:
+ * a team that already has a project should not be walked through creating one,
+ * and an admin who wants to skip WhatsApp for now should be able to.
+ */
+function SetupWizard() {
+  const { can } = useAuthStore();
+  const { data, isLoading } = useQuery({
+    queryKey: ['admin', 'setup'],
+    queryFn: () => api<SetupState>('/admin/setup'),
+  });
+
+  if (isLoading || !data) return <Loading rows={5} />;
+
+  const steps = [
+    {
+      key: 'organization',
+      title: 'Name the workspace',
+      hint: `Currently "${data.organization.name}" in ${data.organization.timezone}.`,
+      href: null,
+    },
+    { key: 'team', title: 'Invite the team', hint: 'Roles decide who can message a customer.', href: '/team' },
+    {
+      key: 'sfmc',
+      title: 'Connect Salesforce Marketing Cloud',
+      hint: 'Credentials live in the backend environment; test the connection from Admin.',
+      href: '/admin',
+    },
+    {
+      key: 'whatsapp',
+      title: 'Connect WhatsApp',
+      hint: 'Meta Cloud API: access token, phone number id and a webhook secret.',
+      href: '/admin',
+    },
+    { key: 'project', title: 'Create the first project', hint: 'Its key becomes the issue prefix.', href: '/projects' },
+    { key: 'contacts', title: 'Add contacts', hint: 'Import a CSV, or add a few by hand.', href: '/contacts' },
+    { key: 'templates', title: 'Write a template', hint: 'Approved templates are the only ones that send.', href: '/templates' },
+  ];
+
+  const done = steps.filter((step) => data.completed[step.key]).length;
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="card p-4">
+        <div className="flex items-center justify-between">
+          <p className="text-[14px] font-semibold">
+            {done} of {steps.length} set up
+          </p>
+          <span className="figure text-[12px] text-ink-3">
+            {Math.round((done / steps.length) * 100)}%
+          </span>
+        </div>
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full" style={{ background: 'var(--surface-3)' }}>
+          <div
+            className="h-full rounded-full"
+            style={{ width: `${(done / steps.length) * 100}%`, background: 'var(--green)' }}
+          />
+        </div>
+      </div>
+
+      <div className="card overflow-hidden">
+        {steps.map((step) => {
+          const complete = data.completed[step.key];
+          return (
+            <div key={step.key} className="flex items-center gap-3 border-b px-4 py-3 last:border-0">
+              <span
+                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px]"
+                style={{
+                  background: complete ? 'var(--green)' : 'var(--surface-3)',
+                  color: complete ? 'white' : 'var(--ink-3)',
+                }}
+              >
+                {complete ? '✓' : '·'}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-[13px] font-medium">{step.title}</p>
+                <p className="text-[12px] text-ink-3">{step.hint}</p>
+              </div>
+              {step.href && !complete && can('settings.manage') ? (
+                <Link className="btn btn-sm" href={step.href}>
+                  Set up →
+                </Link>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function ProfilePanel() {
+  const { user } = useAuthStore();
+  const { toast, success } = useToast();
+  const [form, setForm] = useState({ currentPassword: '', newPassword: '', confirm: '' });
+  const [error, setError] = useState<string | null>(null);
+
+  const change = useMutation({
+    mutationFn: () =>
+      api('/auth/change-password', {
+        method: 'POST',
+        body: { currentPassword: form.currentPassword, newPassword: form.newPassword },
+      }),
+    onSuccess: () => {
+      success('Password changed — every other device has been signed out');
+      setForm({ currentPassword: '', newPassword: '', confirm: '' });
+    },
+    onError: (err) => setError(err instanceof ApiError ? err.message : 'Could not change the password'),
+  });
+
+  const mismatch = form.newPassword.length > 0 && form.newPassword !== form.confirm;
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      {toast}
+
+      <div className="card p-4">
+        <h2 className="text-[14px] font-semibold">You</h2>
+        <dl className="mt-3 flex flex-col gap-2 text-[13px]">
+          {[
+            ['Name', user?.name],
+            ['Email', user?.email],
+            ['Role', user?.role.replace('_', ' ')],
+            ['Title', user?.title ?? '—'],
+          ].map(([label, value]) => (
+            <div key={label as string} className="flex justify-between border-b pb-2 last:border-0">
+              <dt className="label">{label as string}</dt>
+              <dd>{value as string}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="mt-3">
+          <p className="label mb-1.5">Permissions</p>
+          <div className="flex flex-wrap gap-1">
+            {(user?.permissions ?? []).map((permission) => (
+              <span key={permission} className="badge" style={{ background: 'var(--surface-3)', color: 'var(--ink-2)' }}>
+                {permission}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="card p-4">
+        <h2 className="text-[14px] font-semibold">Change password</h2>
+        <div className="mt-3 flex flex-col gap-3">
+          {error ? <ErrorNote message={error} /> : null}
+          <Field label="Current password">
+            <input
+              type="password"
+              className="input"
+              value={form.currentPassword}
+              onChange={(event) => setForm((f) => ({ ...f, currentPassword: event.target.value }))}
+            />
+          </Field>
+          <Field label="New password" hint="At least 8 characters">
+            <input
+              type="password"
+              className="input"
+              value={form.newPassword}
+              onChange={(event) => setForm((f) => ({ ...f, newPassword: event.target.value }))}
+            />
+          </Field>
+          <Field label="Confirm">
+            <input
+              type="password"
+              className="input"
+              value={form.confirm}
+              onChange={(event) => setForm((f) => ({ ...f, confirm: event.target.value }))}
+            />
+          </Field>
+          {mismatch ? (
+            <p className="text-[12px]" style={{ color: 'var(--red)' }}>
+              The two new passwords do not match.
+            </p>
+          ) : null}
+          <button
+            className="btn btn-primary"
+            disabled={
+              !form.currentPassword || form.newPassword.length < 8 || mismatch || change.isPending
+            }
+            onClick={() => {
+              setError(null);
+              change.mutate();
+            }}
+          >
+            {change.isPending ? 'Changing…' : 'Change password'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function OrganizationPanel() {
+  const queryClient = useQueryClient();
+  const { toast, success } = useToast();
+  const [name, setName] = useState('');
+  const [timezone, setTimezone] = useState('');
+
+  const { data } = useQuery({
+    queryKey: ['admin', 'organization'],
+    queryFn: async () => {
+      const organization = await api<{
+        name: string;
+        timezone: string;
+        slug: string;
+        _count: Record<string, number>;
+      }>('/admin/organization');
+      setName(organization.name);
+      setTimezone(organization.timezone);
+      return organization;
+    },
+  });
+
+  const save = useMutation({
+    mutationFn: () => api('/admin/organization', { method: 'PATCH', body: { name, timezone } }),
+    onSuccess: () => {
+      success('Organisation updated');
+      void queryClient.invalidateQueries({ queryKey: ['admin'] });
+    },
+  });
+
+  if (!data) return <Loading rows={4} />;
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      {toast}
+
+      <div className="card p-4">
+        <h2 className="text-[14px] font-semibold">Organisation</h2>
+        <div className="mt-3 flex flex-col gap-3">
+          <Field label="Name">
+            <input className="input" value={name} onChange={(event) => setName(event.target.value)} />
+          </Field>
+          <Field label="Timezone" hint="Used for due dates and scheduled sends">
+            <input className="input" value={timezone} onChange={(event) => setTimezone(event.target.value)} />
+          </Field>
+          <button className="btn btn-primary" disabled={save.isPending} onClick={() => save.mutate()}>
+            {save.isPending ? 'Saving…' : 'Save'}
+          </button>
+        </div>
+      </div>
+
+      <div className="card p-4">
+        <h2 className="text-[14px] font-semibold">What is in here</h2>
+        <dl className="mt-3 grid grid-cols-2 gap-3">
+          {Object.entries(data._count).map(([key, value]) => (
+            <div key={key}>
+              <dt className="label">{key}</dt>
+              <dd className="figure mt-1 text-[19px] font-semibold">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  );
+}
+
+function WorkflowPanel() {
+  const queryClient = useQueryClient();
+  const { toast, success, failure } = useToast();
+  const [newStatus, setNewStatus] = useState({ name: '', category: 'TODO' });
+  const [newLabel, setNewLabel] = useState('');
+
+  const { data: statuses } = useQuery({
+    queryKey: ['statuses', 'org'],
+    queryFn: () => api<WorkflowStatus[]>('/workflow/statuses'),
+  });
+  const { data: labels } = useQuery({
+    queryKey: ['labels'],
+    queryFn: () => api<Label[]>('/workflow/labels'),
+  });
+  const { data: fields } = useQuery({
+    queryKey: ['custom-fields'],
+    queryFn: () => api<CustomField[]>('/workflow/custom-fields'),
+  });
+
+  const addStatus = useMutation({
+    mutationFn: () => api('/workflow/statuses', { method: 'POST', body: newStatus }),
+    onSuccess: () => {
+      success('Status added');
+      setNewStatus({ name: '', category: 'TODO' });
+      void queryClient.invalidateQueries({ queryKey: ['statuses'] });
+    },
+    onError: (error) => failure(error instanceof ApiError ? error.message : 'Could not add the status'),
+  });
+
+  const deleteStatus = useMutation({
+    mutationFn: (id: string) => api(`/workflow/statuses/${id}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      success('Status removed');
+      void queryClient.invalidateQueries({ queryKey: ['statuses'] });
+    },
+    onError: (error) =>
+      failure(error instanceof ApiError ? error.message : 'Could not remove that status'),
+  });
+
+  const addLabel = useMutation({
+    mutationFn: () => api('/workflow/labels', { method: 'POST', body: { name: newLabel } }),
+    onSuccess: () => {
+      setNewLabel('');
+      void queryClient.invalidateQueries({ queryKey: ['labels'] });
+    },
+  });
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      {toast}
+
+      <div className="card p-4">
+        <h2 className="text-[14px] font-semibold">Board columns</h2>
+        <p className="mt-1 text-[12px] leading-relaxed text-ink-2">
+          The category — not the name — is what reports treat as done. Rename freely; a column with
+          issues on it has to hand them somewhere before it can go.
+        </p>
+        <div className="mt-3 flex flex-col gap-1.5">
+          {(statuses ?? []).map((status) => (
+            <div key={status.id} className="flex items-center gap-2">
+              <span className="badge" style={{ background: `${status.color}1f`, color: status.color }}>
+                {status.name}
+              </span>
+              <span className="label">{status.category}</span>
+              {status.isDefault ? <span className="label">default</span> : null}
+              <button
+                className="btn btn-ghost btn-sm ml-auto"
+                onClick={() => deleteStatus.mutate(status.id)}
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-3 flex gap-2">
+          <input
+            className="input"
+            placeholder="New column name"
+            value={newStatus.name}
+            onChange={(event) => setNewStatus((s) => ({ ...s, name: event.target.value }))}
+          />
+          <select
+            className="select w-auto"
+            value={newStatus.category}
+            onChange={(event) => setNewStatus((s) => ({ ...s, category: event.target.value }))}
+          >
+            {['TODO', 'IN_PROGRESS', 'DONE', 'CANCELLED'].map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+          <button className="btn btn-primary" disabled={!newStatus.name} onClick={() => addStatus.mutate()}>
+            Add
+          </button>
+        </div>
+      </div>
+
+      <div className="card p-4">
+        <h2 className="text-[14px] font-semibold">Labels</h2>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {(labels ?? []).map((label) => (
+            <span
+              key={label.id}
+              className="badge"
+              style={{ background: `${label.color}1a`, color: label.color }}
+            >
+              {label.name} · {label._count?.tasks ?? 0}
+            </span>
+          ))}
+        </div>
+        <div className="mt-3 flex gap-2">
+          <input
+            className="input"
+            placeholder="New label"
+            value={newLabel}
+            onChange={(event) => setNewLabel(event.target.value)}
+          />
+          <button className="btn btn-primary" disabled={!newLabel} onClick={() => addLabel.mutate()}>
+            Add
+          </button>
+        </div>
+      </div>
+
+      <div className="card p-4 lg:col-span-2">
+        <h2 className="text-[14px] font-semibold">Custom fields on tasks</h2>
+        <p className="mt-1 text-[12px] text-ink-2">
+          Values are validated on every write — a dropdown will not accept a value outside its list.
+        </p>
+        <div className="mt-3 flex flex-col gap-1.5">
+          {(fields ?? []).map((field) => (
+            <div key={field.id} className="flex items-center gap-2 text-[13px]">
+              <code className="font-mono text-[12px] text-ink-3">{field.key}</code>
+              <span className="font-medium">{field.label}</span>
+              <span className="badge" style={{ background: 'var(--surface-3)', color: 'var(--ink-2)' }}>
+                {field.type}
+              </span>
+              {field.options.length > 0 ? (
+                <span className="text-[12px] text-ink-3">{field.options.join(', ')}</span>
+              ) : null}
+              {field.isRequired ? (
+                <span className="badge" style={{ background: 'var(--red-soft)', color: 'var(--red)' }}>
+                  required
+                </span>
+              ) : null}
+            </div>
+          ))}
+          {(fields ?? []).length === 0 ? (
+            <p className="text-[13px] text-ink-3">None defined.</p>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}

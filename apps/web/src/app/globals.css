@@ -1,0 +1,307 @@
+@import "tailwindcss";
+
+/*
+ * Orbit's design system.
+ *
+ * Identity: a control room. Cool neutral surfaces so status colour is the only
+ * colour that means anything, one indigo accent for interaction, and monospace
+ * promoted to a system role — every issue key, status, priority, channel tag
+ * and figure is set in it, so the eye can find FNP-102 without reading a word.
+ *
+ * Semantic colours are kept apart from the accent on purpose: red must mean
+ * "this failed", never "this is a button".
+ */
+
+:root {
+  --paper: #f4f5f7;
+  --surface: #ffffff;
+  --surface-2: #fafbfc;
+  --surface-3: #eef0f4;
+  --line: #dfe2e9;
+  --line-strong: #c4cad6;
+  --ink: #141821;
+  --ink-2: #4b5364;
+  --ink-3: #7b8496;
+  --accent: #3d4ea8;
+  --accent-ink: #ffffff;
+  --accent-soft: #e7eaf8;
+  --red: #a32b22;
+  --red-soft: #fae9e7;
+  --amber: #8a5b08;
+  --amber-soft: #fbf0da;
+  --green: #1f6f52;
+  --green-soft: #e2f1ea;
+  --blue: #2e5a86;
+  --blue-soft: #e5edf6;
+  --violet: #5b4b8a;
+  --violet-soft: #ece8f6;
+  --shadow: 0 1px 2px rgba(20, 24, 33, 0.05), 0 8px 24px -16px rgba(20, 24, 33, 0.4);
+  /* The loaded faces come from next/font in layout.tsx; the stacks behind them
+     are what renders if the font fails, not what renders normally. */
+  --sans: var(--font-sans-loaded), -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: var(--font-mono-loaded), ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+}
+
+.dark {
+  --paper: #0d1016;
+  --surface: #141922;
+  --surface-2: #1a202b;
+  --surface-3: #212836;
+  --line: #262e3c;
+  --line-strong: #384254;
+  --ink: #e8ecf3;
+  --ink-2: #a7b0c0;
+  --ink-3: #79839a;
+  --accent: #8b9aef;
+  --accent-ink: #10142a;
+  --accent-soft: #1d2440;
+  --red: #ea8078;
+  --red-soft: #331c1a;
+  --amber: #d8a53f;
+  --amber-soft: #2d2413;
+  --green: #5cbc95;
+  --green-soft: #12302a;
+  --blue: #86b3df;
+  --blue-soft: #16242f;
+  --violet: #a99ad6;
+  --violet-soft: #211d30;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 8px 24px -16px rgba(0, 0, 0, 0.85);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-red: var(--red);
+  --color-red-soft: var(--red-soft);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-green: var(--green);
+  --color-green-soft: var(--green-soft);
+  --color-blue: var(--blue);
+  --color-blue-soft: var(--blue-soft);
+  --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
+  --font-sans: var(--sans);
+  --font-mono: var(--mono);
+}
+
+* {
+  border-color: var(--line);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  /* Inter's default spacing is set for text; at UI sizes it reads loose. */
+  letter-spacing: -0.006em;
+}
+
+/*
+ * Headings tighten as they grow. Tracking that looks right at 13px looks
+ * slack at 20px, which is most of what makes an interface read as
+ * off-the-shelf rather than drawn.
+ */
+h1 {
+  letter-spacing: -0.022em;
+}
+
+h2,
+h3 {
+  letter-spacing: -0.014em;
+}
+
+/*
+ * The operator console.
+ *
+ * Colour is inherited as a computed value, so a `.dark` wrapper alone leaves
+ * text the shade it resolved to on <body>. Setting both explicitly here is what
+ * makes the console actually render dark rather than dark-on-dark.
+ */
+.console-root {
+  min-height: 100vh;
+  width: 100%;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* --- Type roles --------------------------------------------------------- */
+
+.label {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.figure {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.issue-key {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+}
+
+/* --- Components --------------------------------------------------------- */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 7px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) { background: var(--surface-3); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.btn-primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--accent); }
+
+.btn-ghost { border-color: transparent; background: transparent; }
+.btn-ghost:hover:not(:disabled) { background: var(--surface-3); }
+
+.btn-danger { color: var(--red); border-color: var(--line-strong); }
+.btn-danger:hover:not(:disabled) { background: var(--red-soft); }
+
+.btn-sm { height: 26px; padding: 0 9px; font-size: 12px; }
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-family: inherit;
+}
+.input:focus,
+.select:focus,
+.textarea:focus {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: -1px;
+  border-color: var(--accent);
+}
+.textarea { min-height: 90px; resize: vertical; line-height: 1.55; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  /* Below this the columns stop being readable and start being one word per
+     line, so the table scrolls sideways inside its card instead of squashing. */
+  min-width: 720px;
+}
+.table th {
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.table tbody tr:hover { background: var(--surface-2); }
+
+.link { color: var(--accent); text-decoration: none; }
+.link:hover { text-decoration: underline; }
+
+/* Board columns scroll sideways on a narrow screen rather than squashing. */
+.board {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  align-items: flex-start;
+}
+.board-column {
+  flex: 0 0 288px;
+  background: var(--surface-3);
+  border-radius: 10px;
+  padding: 8px;
+  max-height: calc(100vh - 210px);
+  display: flex;
+  flex-direction: column;
+}
+.board-cards { overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
+
+.drop-target { outline: 2px dashed var(--accent); outline-offset: -3px; }
+.dragging { opacity: 0.45; }
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-3), var(--surface-2), var(--surface-3));
+  background-size: 200% 100%;
+  animation: shimmer 1.3s ease-in-out infinite;
+  border-radius: 6px;
+}
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 6px; border: 3px solid transparent; background-clip: content-box; }

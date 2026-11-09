@@ -1,0 +1,50 @@
+# What must never enter the build context.
+#
+# Both Dockerfiles copy a whole workspace directory (`COPY apps/api ./apps/api`),
+# and the context is the repo root. Without this file that sweeps in every
+# secret and every local artefact sitting in those directories — and a secret
+# that lands in a build-stage layer is recoverable from the image even when the
+# runtime stage never copies it forward.
+#
+# It also cuts the context from ~1.1GB to a few megabytes. The daemon is sent
+# every byte of the context before the first instruction runs.
+
+# --- secrets ---------------------------------------------------------------
+# .env holds JWT_SECRET, the client's SFMC credentials, the WhatsApp app secret
+# and the webhook secrets. Configuration reaches a container through the
+# environment at run time, never through the image.
+.env
+.env.*
+**/.env
+**/.env.*
+# Negations lead with `!` — `**/!.env.example` would be a literal path, not an
+# exception. The example file carries no values and documents what to set.
+!.env.example
+!**/.env.example
+*.pem
+*.key
+
+# --- local state that is not the application -------------------------------
+# The embedded dev Postgres data directory: ~75MB, and it contains the seeded
+# database. Uploaded attachments are customer files.
+**/.pg-embedded
+**/.uploads
+
+# --- build output ----------------------------------------------------------
+# Stale output would be copied in and then shadowed by the real build, which
+# wastes a layer and hides which artefact actually shipped.
+node_modules
+**/node_modules
+**/dist
+**/.next
+**/*.tsbuildinfo
+
+# --- noise -----------------------------------------------------------------
+.git
+.gitignore
+.github
+**/.DS_Store
+**/coverage
+**/*.log
+docs
+README.md

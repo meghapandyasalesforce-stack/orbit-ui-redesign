@@ -1,0 +1,1055 @@
+// Orbit data model.
+//
+// Storage strategy (see docs/architecture.md for the full reasoning):
+//
+//   PostgreSQL is the system of record for everything a user edits and filters
+//   in the product — organisations, users, projects, tasks, sprints, comments.
+//   These are read on every screen, joined constantly, and need referential
+//   integrity and sub-100ms queries. Data Extensions cannot do that job.
+//
+//   SFMC Data Extensions are the system of record for the marketing and
+//   communication surface — contacts, sends, tracking events, templates — and
+//   receive mirrored copies of the app records a marketer needs when building a
+//   journey (APP_Projects, APP_Tasks and friends). Every write goes through a
+//   repository so the split can move later without touching business logic.
+//
+// Every tenant-scoped table carries organizationId and is filtered on it in the
+// service layer; the composite indexes below all lead with it.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Tenancy and identity
+// ---------------------------------------------------------------------------
+
+enum PlanTier {
+  TRIAL
+  STANDARD
+  ENTERPRISE
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  timezone  String   @default("Asia/Kolkata")
+  /// Cleared once the admin finishes the first-run wizard.
+  setupStep Int      @default(0)
+  isActive  Boolean  @default(true)
+
+  plan      PlanTier @default(STANDARD)
+  /// Seat limits, enforced when the console creates a user or a project.
+  /// Admin seats are capped separately because an admin can change billing,
+  /// integrations and every other account — five is a working default, not a
+  /// technical one, so it is per tenant rather than a constant.
+  maxAdmins    Int  @default(5)
+  maxUsers     Int?
+  maxProjects  Int?
+
+  /// Set when an operator suspends the workspace. Login is refused while this
+  /// is set, and the reason is shown to whoever tries.
+  suspendedAt     DateTime?
+  suspendedReason String?
+  /// Free-text note only operators see — renewal dates, escalations, context
+  /// the next person on support will want.
+  operatorNotes   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users          User[]
+  teams          Team[]
+  projects       Project[]
+  tasks          Task[]
+  sprints        Sprint[]
+  labels         Label[]
+  statuses       WorkflowStatus[]
+  comments       Comment[]
+  attachments    Attachment[]
+  contacts       Contact[]
+  contactLists   ContactList[]
+  campaigns      Campaign[]
+  communications Communication[]
+  templates      Template[]
+  notifications  Notification[]
+  activities     ActivityEvent[]
+  auditLogs      AuditLog[]
+  customFields   CustomFieldDef[]
+  integrations   IntegrationConfig[]
+  connections    ProjectConnection[]
+
+  @@map("organizations")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  PROJECT_MANAGER
+  TEAM_LEAD
+  DEVELOPER
+  MARKETING
+  AGENT
+  VIEWER
+}
+
+model User {
+  id             String   @id @default(cuid())
+  organizationId String
+  email          String   @unique
+  name           String
+  passwordHash   String
+  role           UserRole @default(DEVELOPER)
+  title          String?
+  /// Stable hue for the avatar so a person looks the same on every screen.
+  avatarHue      Int      @default(0)
+  isActive       Boolean  @default(true)
+  lastLoginAt    DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  refreshTokens     RefreshToken[]
+
+  passwordResetTokens PasswordResetToken[]
+  teamMemberships   TeamMember[]
+  projectMemberships ProjectMember[]
+  ledProjects       Project[]        @relation("ProjectLead")
+  assignedTasks     Task[]           @relation("TaskAssignee")
+  reportedTasks     Task[]           @relation("TaskReporter")
+  comments          Comment[]
+  attachments       Attachment[]
+  ownedCampaigns    Campaign[]
+  sentCommunications Communication[] @relation("CommunicationSender")
+  ownedTemplates    Template[]
+  notifications     Notification[]
+  activities        ActivityEvent[]
+  auditLogs         AuditLog[]
+
+  @@index([organizationId, isActive])
+  @@map("users")
+}
+
+/// Paarsiv staff who run the platform.
+///
+/// Deliberately not a User. A workspace admin manages their own team and
+/// workflow; an operator holds other clients' Salesforce credentials and
+/// decides which backend each project writes to. Making that a role on User
+/// would mean one privilege-escalation bug inside a tenant reaches every
+/// client's org — so the two identities do not share a table, a login, or a
+/// token audience.
+model PlatformOperator {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  isActive     Boolean   @default(true)
+  /// Owners can create and disable other operators. Without this, the first
+  /// person to get console access could quietly hand it to anyone.
+  isOwner      Boolean   @default(false)
+  /// Forces a password change on next sign in, used after an operator reset.
+  mustChangePassword Boolean @default(false)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  refreshTokens OperatorRefreshToken[]
+
+  @@map("platform_operators")
+}
+
+model OperatorRefreshToken {
+  id         String    @id @default(cuid())
+  operatorId String
+  tokenHash  String    @unique
+  familyId   String
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  userAgent  String?
+  ip         String?
+  createdAt  DateTime  @default(now())
+
+  operator PlatformOperator @relation(fields: [operatorId], references: [id], onDelete: Cascade)
+
+  @@index([operatorId])
+  @@index([familyId])
+  @@map("operator_refresh_tokens")
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  /// All tokens rotated from one login share a family; reuse revokes the family.
+  familyId  String
+  expiresAt DateTime
+  revokedAt DateTime?
+  userAgent String?
+  ip        String?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_tokens")
+}
+
+model Team {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  description    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  members      TeamMember[]
+  projects     Project[]
+
+  @@unique([organizationId, name])
+  @@map("teams")
+}
+
+model TeamMember {
+  teamId String
+  userId String
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, userId])
+  @@map("team_members")
+}
+
+// ---------------------------------------------------------------------------
+// Projects, workflow and work items
+// ---------------------------------------------------------------------------
+
+/// Where a project's customer-facing records live.
+///
+/// Operational data — tasks, sprints, comments, board order — is always in
+/// Orbit's own database regardless of this setting. A customer's Salesforce org
+/// cannot serve a Kanban board: Sales Cloud meters API calls per day and SFMC
+/// Data Extensions have no joins or transactions. What this setting routes is
+/// the data that is genuinely the client's: their contacts, and the record of
+/// every message sent to them.
+enum DataResidency {
+  /// Everything stays in Orbit's database. The default, and the only option for
+  /// a client with no Salesforce products.
+  NATIVE
+  /// Contacts and communications are written to the client's Marketing Cloud.
+  SFMC
+  /// Contacts and communications are written to the client's Sales Cloud org.
+  SALES_CLOUD
+}
+
+enum ConnectionProvider {
+  SFMC
+  SALES_CLOUD
+}
+
+enum ConnectionStatus {
+  UNTESTED
+  CONNECTED
+  FAILED
+  DISABLED
+}
+
+/// Credentials for one client's Salesforce org.
+///
+/// One row per client org, shared by every project that belongs to that client —
+/// an agency running three projects for FNP connects FNP once. Secrets are
+/// encrypted with a key held only in the backend environment and are never
+/// returned by the API, only reported as present or absent.
+model ProjectConnection {
+  id             String             @id @default(cuid())
+  organizationId String
+  name           String
+  provider       ConnectionProvider
+  /// Non-secret settings: subdomain, API version, send definition key, the
+  /// object names to write to. Safe to show an admin.
+  config         Json               @default("{}")
+  /// AES-256-GCM ciphertext of the credential bundle. Opaque above the vault.
+  secretCipher   String?
+  secretIv       String?
+  secretTag      String?
+  status         ConnectionStatus   @default(UNTESTED)
+  lastTestedAt   DateTime?
+  lastTestResult Json?
+  /// True while this connection is unusable, so sends fall back rather than
+  /// failing one at a time against a dead org.
+  isDegraded     Boolean            @default(false)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  /// One client org holds exactly one project. Enforced by a unique index on
+  /// Project.connectionId, so two projects cannot share a tenant even if two
+  /// operators assign them at the same moment.
+  project      Project?
+
+  @@unique([organizationId, name])
+  @@index([organizationId, provider])
+  @@map("project_connections")
+}
+
+enum ProjectRole {
+  LEAD
+  MEMBER
+  VIEWER
+}
+
+/// Who can see a project.
+///
+/// Membership is the isolation boundary between clients: a person working on
+/// FNP has no reason to see Cobb Italy's tasks, contacts or messages, even
+/// though both live in the same workspace.
+model ProjectMember {
+  projectId String
+  userId    String
+  role      ProjectRole @default(MEMBER)
+  addedAt   DateTime    @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, userId])
+  @@index([userId])
+  @@map("project_members")
+}
+
+enum ProjectStatus {
+  PLANNING
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  ARCHIVED
+}
+
+enum Priority {
+  LOWEST
+  LOW
+  MEDIUM
+  HIGH
+  HIGHEST
+}
+
+model Project {
+  id             String        @id @default(cuid())
+  organizationId String
+  /// Issue-key prefix: FNP gives FNP-101, FNP-102 …
+  key            String
+  name           String
+  description    String?
+  leadId         String?
+  teamId         String?
+  startDate      DateTime?
+  endDate        DateTime?
+  priority       Priority      @default(MEDIUM)
+  status         ProjectStatus @default(ACTIVE)
+  /// Last issue number handed out. Bumped inside the create transaction.
+  issueCounter   Int           @default(0)
+  /// Where this project's contacts and messages are stored.
+  dataResidency  DataResidency @default(NATIVE)
+  /// The client org those records go to. Required unless residency is NATIVE.
+  connectionId   String?       @unique
+  /// When true, only members can see this project. Off by default so a small
+  /// team is not forced to manage membership before it has a second client.
+  isRestricted   Boolean       @default(false)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lead         User?              @relation("ProjectLead", fields: [leadId], references: [id], onDelete: SetNull)
+  team         Team?              @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  connection   ProjectConnection? @relation(fields: [connectionId], references: [id], onDelete: SetNull)
+  members      ProjectMember[]
+
+  tasks          Task[]
+  contacts       Contact[]
+  sprints        Sprint[]
+  statuses       WorkflowStatus[]
+  campaigns      Campaign[]
+  templates      Template[]
+  communications Communication[]
+  activities     ActivityEvent[]
+
+  @@unique([organizationId, key])
+  @@index([organizationId, status])
+  @@map("projects")
+}
+
+/// Where a status sits in the lifecycle. Names are customisable per org and
+/// per project; the category is what reports and "is it done?" checks use.
+enum StatusCategory {
+  TODO
+  IN_PROGRESS
+  DONE
+  CANCELLED
+}
+
+model WorkflowStatus {
+  id             String         @id @default(cuid())
+  organizationId String
+  /// Null means the status is available to every project in the org.
+  projectId      String?
+  name           String
+  category       StatusCategory
+  color          String         @default("#79847f")
+  position       Int            @default(0)
+  isDefault      Boolean        @default(false)
+  createdAt      DateTime       @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project      Project?     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks        Task[]
+
+  @@index([organizationId, projectId, position])
+  @@map("workflow_statuses")
+}
+
+enum IssueType {
+  EPIC
+  STORY
+  TASK
+  BUG
+  SUBTASK
+  CAMPAIGN
+  COMMUNICATION
+}
+
+model Task {
+  id             String    @id @default(cuid())
+  organizationId String
+  projectId      String
+  /// Denormalised issue key (FNP-102) so lists and search never need a join.
+  key            String
+  number         Int
+  title          String
+  description    String?
+  type           IssueType @default(TASK)
+  statusId       String
+  priority       Priority  @default(MEDIUM)
+  assigneeId     String?
+  reporterId     String?
+  sprintId       String?
+  parentId       String?
+  storyPoints    Int?
+  startDate      DateTime?
+  dueDate        DateTime?
+  /// The end date first committed to in the plan. Kept so slippage is visible:
+  /// without it, moving a date rewrites history and every plan looks on time.
+  baselineDueDate DateTime?
+  /// Planned working days. Stored rather than derived so a row can be scheduled
+  /// by duration before either date is known.
+  durationDays   Int?
+  /// Lexicographic rank for backlog and board ordering; see lib/rank.ts.
+  rank           String
+  /// Values for org-defined custom fields, keyed by CustomFieldDef.key.
+  customFields   Json      @default("{}")
+  completedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project      Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  status       WorkflowStatus @relation(fields: [statusId], references: [id])
+  assignee     User?          @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  reporter     User?          @relation("TaskReporter", fields: [reporterId], references: [id], onDelete: SetNull)
+  sprint       Sprint?        @relation(fields: [sprintId], references: [id], onDelete: SetNull)
+  parent       Task?          @relation("TaskHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  children     Task[]         @relation("TaskHierarchy")
+
+  labels         TaskLabel[]
+  dependsOn      TaskDependency[] @relation("DependencySuccessor")
+  blocks         TaskDependency[] @relation("DependencyPredecessor")
+  comments       Comment[]
+  attachments    Attachment[]
+  communications Communication[]
+  activities     ActivityEvent[]
+
+  @@unique([organizationId, key])
+  @@unique([projectId, number])
+  @@index([organizationId, assigneeId, statusId])
+  @@index([projectId, sprintId, rank])
+  @@index([organizationId, dueDate])
+  @@map("tasks")
+}
+
+enum DependencyType {
+  /// The successor cannot start until the predecessor finishes. The only kind
+  /// most plans need, and the only one this product schedules against.
+  FINISH_TO_START
+  /// Both start together.
+  START_TO_START
+  /// Both finish together.
+  FINISH_TO_FINISH
+}
+
+/// "This cannot start until that finishes." Cycles are rejected at write time,
+/// because a plan that depends on itself has no schedule at all.
+model TaskDependency {
+  id             String         @id @default(cuid())
+  organizationId String
+  predecessorId  String
+  successorId    String
+  type           DependencyType @default(FINISH_TO_START)
+  /// Working days of slack between the two. Negative overlaps them.
+  lagDays        Int            @default(0)
+  createdAt      DateTime       @default(now())
+
+  predecessor Task @relation("DependencyPredecessor", fields: [predecessorId], references: [id], onDelete: Cascade)
+  successor   Task @relation("DependencySuccessor", fields: [successorId], references: [id], onDelete: Cascade)
+
+  @@unique([predecessorId, successorId])
+  @@index([organizationId, successorId])
+  @@map("task_dependencies")
+}
+
+model Label {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  color          String   @default("#2e5a86")
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  tasks        TaskLabel[]
+
+  @@unique([organizationId, name])
+  @@map("labels")
+}
+
+model TaskLabel {
+  taskId  String
+  labelId String
+
+  task  Task  @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  label Label @relation(fields: [labelId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, labelId])
+  @@map("task_labels")
+}
+
+enum SprintState {
+  PLANNED
+  ACTIVE
+  COMPLETED
+}
+
+model Sprint {
+  id             String      @id @default(cuid())
+  organizationId String
+  projectId      String
+  name           String
+  goal           String?
+  startDate      DateTime?
+  endDate        DateTime?
+  state          SprintState @default(PLANNED)
+  /// Story points committed at the moment the sprint started — the burndown
+  /// baseline. Recomputing it from today's scope would hide mid-sprint churn.
+  committedPoints Int?
+  startedAt      DateTime?
+  completedAt    DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project      Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks        Task[]
+
+  @@index([organizationId, projectId, state])
+  @@map("sprints")
+}
+
+model Comment {
+  id             String    @id @default(cuid())
+  organizationId String
+  taskId         String
+  authorId       String
+  body           String
+  /// Internal comments are hidden from VIEWER and AGENT roles.
+  isInternal     Boolean   @default(false)
+  mentionedIds   String[]  @default([])
+  editedAt       DateTime?
+  createdAt      DateTime  @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  task         Task         @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  author       User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  attachments  Attachment[]
+
+  @@index([taskId, createdAt])
+  @@map("comments")
+}
+
+model Attachment {
+  id             String   @id @default(cuid())
+  organizationId String
+  taskId         String?
+  commentId      String?
+  fileName       String
+  mimeType       String
+  sizeBytes      Int
+  /// Object-storage key. Files never land in a Data Extension.
+  storageKey     String
+  uploadedById   String
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  task         Task?        @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  comment      Comment?     @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  uploadedBy   User         @relation(fields: [uploadedById], references: [id])
+
+  @@index([organizationId, taskId])
+  @@map("attachments")
+}
+
+// ---------------------------------------------------------------------------
+// Contacts
+// ---------------------------------------------------------------------------
+
+enum ContactType {
+  CUSTOMER
+  PROSPECT
+  PARTNER
+  VENDOR
+  INTERNAL
+}
+
+model Contact {
+  id             String      @id @default(cuid())
+  organizationId String
+  firstName      String
+  lastName       String?
+  email          String?
+  mobile         String?
+  whatsappNumber String?
+  company        String?
+  country        String?
+  state          String?
+  city           String?
+  contactType    ContactType @default(PROSPECT)
+  emailConsent      Boolean  @default(false)
+  whatsappConsent   Boolean  @default(false)
+  marketingConsent  Boolean  @default(false)
+  consentUpdatedAt  DateTime?
+  tags           String[]    @default([])
+  /// Which project's client this contact belongs to, and therefore which org
+  /// their record is written to. Null means the shared, Orbit-native book.
+  projectId      String?
+  /// Primary key in the client's system: an SFMC subscriber key, or a Sales
+  /// Cloud Contact id. Null until the record has been written across.
+  externalId     String?
+  /// Subscriber key in SFMC once the contact has been mirrored across.
+  sfmcContactKey String?
+  isActive       Boolean     @default(true)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project        Project?     @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  listMemberships ContactListMember[]
+  communications Communication[]
+
+  // Scoped by project: two clients may legitimately hold the same person, and
+  // their records must not collide or leak into each other.
+  @@unique([organizationId, projectId, email])
+  @@index([organizationId, projectId])
+  @@index([organizationId, contactType])
+  @@index([organizationId, company])
+  @@map("contacts")
+}
+
+model ContactList {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  description    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  members      ContactListMember[]
+  campaigns    Campaign[]
+
+  @@unique([organizationId, name])
+  @@map("contact_lists")
+}
+
+model ContactListMember {
+  listId    String
+  contactId String
+  addedAt   DateTime @default(now())
+
+  list    ContactList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  contact Contact     @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@id([listId, contactId])
+  @@map("contact_list_members")
+}
+
+// ---------------------------------------------------------------------------
+// Communication
+// ---------------------------------------------------------------------------
+
+enum Channel {
+  EMAIL
+  WHATSAPP
+}
+
+enum TemplateScope {
+  SYSTEM
+  ORGANIZATION
+  PROJECT
+  PERSONAL
+}
+
+enum TemplateStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  ARCHIVED
+}
+
+model Template {
+  id             String         @id @default(cuid())
+  organizationId String
+  channel        Channel
+  scope          TemplateScope  @default(ORGANIZATION)
+  projectId      String?
+  ownerId        String?
+  name           String
+  description    String?
+  // Email
+  subject        String?
+  html           String?
+  text           String?
+  // WhatsApp
+  language       String?
+  category       String?
+  headerText     String?
+  bodyText       String?
+  footerText     String?
+  buttons        Json?
+  /// Variable names the body needs — validated before any send.
+  variables      String[]       @default([])
+  status         TemplateStatus @default(DRAFT)
+  /// Content Builder asset id, or the approved template name at Meta.
+  externalId     String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project      Project?     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  owner        User?        @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+
+  campaigns      Campaign[]
+  communications Communication[]
+
+  @@unique([organizationId, channel, name])
+  @@index([organizationId, channel, status])
+  @@map("templates")
+}
+
+enum CampaignStatus {
+  DRAFT
+  SCHEDULED
+  RUNNING
+  COMPLETED
+  PAUSED
+  FAILED
+}
+
+model Campaign {
+  id             String         @id @default(cuid())
+  organizationId String
+  projectId      String?
+  code           String
+  name           String
+  description    String?
+  ownerId        String?
+  channel        Channel
+  templateId     String?
+  contactListId  String?
+  scheduledAt    DateTime?
+  startedAt      DateTime?
+  completedAt    DateTime?
+  status         CampaignStatus @default(DRAFT)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project      Project?     @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  owner        User?        @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  template     Template?    @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  contactList  ContactList? @relation(fields: [contactListId], references: [id], onDelete: SetNull)
+
+  communications Communication[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId, status])
+  @@map("campaigns")
+}
+
+enum CommunicationStatus {
+  DRAFT
+  SCHEDULED
+  QUEUED
+  SENT
+  DELIVERED
+  READ
+  OPENED
+  CLICKED
+  BOUNCED
+  FAILED
+  CANCELLED
+}
+
+enum CommunicationDirection {
+  OUTBOUND
+  INBOUND
+}
+
+model Communication {
+  id             String                 @id @default(cuid())
+  organizationId String
+  channel        Channel
+  direction      CommunicationDirection @default(OUTBOUND)
+  status         CommunicationStatus    @default(DRAFT)
+
+  // What it is about — every link is optional, but the timeline is the point.
+  taskId     String?
+  projectId  String?
+  campaignId String?
+  contactId  String?
+  templateId String?
+  sentById   String?
+
+  toAddress    String
+  ccAddresses  String[] @default([])
+  bccAddresses String[] @default([])
+  subject      String?
+  body         String?
+  bodyPreview  String?
+  /// Values substituted into the template, kept for the audit trail.
+  variables    Json?
+  attachmentKeys String[] @default([])
+
+  providerMessageId String?
+  /// sha256(org, channel, recipient, template/subject, day) — the guard against
+  /// a double-click sending the same thing twice.
+  dedupeKey         String? @unique
+
+  scheduledAt DateTime?
+  sentAt      DateTime?
+  deliveredAt DateTime?
+  openedAt    DateTime?
+  clickedAt   DateTime?
+  readAt      DateTime?
+  failedAt    DateTime?
+  errorCode    String?
+  errorMessage String?
+  providerPayload Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  task         Task?        @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  project      Project?     @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  campaign     Campaign?    @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  contact      Contact?     @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  template     Template?    @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  sentBy       User?        @relation("CommunicationSender", fields: [sentById], references: [id], onDelete: SetNull)
+
+  events CommunicationEvent[]
+
+  @@index([organizationId, channel, status, createdAt])
+  @@index([organizationId, taskId])
+  @@index([organizationId, campaignId])
+  @@index([providerMessageId])
+  @@map("communications")
+}
+
+model CommunicationEvent {
+  id              String              @id @default(cuid())
+  communicationId String
+  type            CommunicationStatus
+  occurredAt      DateTime            @default(now())
+  payload         Json?
+
+  communication Communication @relation(fields: [communicationId], references: [id], onDelete: Cascade)
+
+  @@index([communicationId, occurredAt])
+  @@map("communication_events")
+}
+
+/// One row per provider callback, keyed by the provider's own event id. The
+/// unique index is the whole idempotency story: a replayed webhook conflicts
+/// and is dropped before it can double-count a delivery.
+model WebhookEvent {
+  id         String    @id @default(cuid())
+  provider   String
+  externalId String
+  signatureValid Boolean @default(false)
+  payload    Json
+  status     String    @default("RECEIVED")
+  error      String?
+  receivedAt DateTime  @default(now())
+  processedAt DateTime?
+
+  @@unique([provider, externalId])
+  @@index([provider, receivedAt])
+  @@map("webhook_events")
+}
+
+// ---------------------------------------------------------------------------
+// Platform: activity, notifications, audit, custom fields, integrations
+// ---------------------------------------------------------------------------
+
+model ActivityEvent {
+  id             String   @id @default(cuid())
+  organizationId String
+  taskId         String?
+  projectId      String?
+  actorId        String?
+  type           String
+  summary        String
+  field          String?
+  oldValue       String?
+  newValue       String?
+  metadata       Json?
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  task         Task?        @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  project      Project?     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  actor        User?        @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([taskId, createdAt])
+  @@index([organizationId, createdAt])
+  @@map("activity_events")
+}
+
+model Notification {
+  id             String    @id @default(cuid())
+  organizationId String
+  userId         String
+  type           String
+  title          String
+  body           String?
+  entityType     String?
+  entityId       String?
+  readAt         DateTime?
+  createdAt      DateTime  @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id             String   @id @default(cuid())
+  organizationId String
+  actorId        String?
+  /// Who acted, when that was not a workspace user — a Paarsiv operator making
+  /// a change from the console. Without this, operator actions would either
+  /// break the foreign key or land as "system", and the audit trail would stop
+  /// answering the only question it exists for.
+  actorLabel     String?
+  action         String
+  entityType     String
+  entityId       String
+  oldValue       Json?
+  newValue       Json?
+  ip             String?
+  userAgent      String?
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  actor        User?        @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+  @@index([organizationId, entityType, entityId])
+  @@map("audit_logs")
+}
+
+enum CustomFieldType {
+  TEXT
+  NUMBER
+  DATE
+  DROPDOWN
+  MULTI_SELECT
+  CHECKBOX
+  URL
+  EMAIL
+}
+
+model CustomFieldDef {
+  id             String          @id @default(cuid())
+  organizationId String
+  entity         String          @default("TASK")
+  key            String
+  label          String
+  type           CustomFieldType
+  options        String[]        @default([])
+  isRequired     Boolean         @default(false)
+  position       Int             @default(0)
+  createdAt      DateTime        @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, entity, key])
+  @@map("custom_field_defs")
+}
+
+enum IntegrationProvider {
+  SFMC
+  META_WHATSAPP
+}
+
+/// Non-secret, per-tenant integration settings. Credentials stay in the
+/// backend environment — a Data Extension name is configuration, a client
+/// secret is not, and the two must not share a table.
+model IntegrationConfig {
+  id             String              @id @default(cuid())
+  organizationId String
+  provider       IntegrationProvider
+  config         Json                @default("{}")
+  isEnabled      Boolean             @default(false)
+  mockMode       Boolean             @default(true)
+  lastTestedAt   DateTime?
+  lastTestResult Json?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, provider])
+  @@map("integration_configs")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}

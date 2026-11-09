@@ -1,0 +1,348 @@
+'use client';
+
+import clsx from 'clsx';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { api, logout } from '@/lib/api';
+import { useAuthStore } from '@/lib/auth-store';
+import { relative } from '@/lib/format';
+import type { Notification } from '@/lib/types';
+import { Avatar } from './ui';
+import { GlobalSearch } from './global-search';
+import { QuickCreate } from './quick-create';
+
+interface NavItem {
+  href: string;
+  label: string;
+  glyph: string;
+  permission?: string;
+}
+
+interface NavGroup {
+  title: string | null;
+  items: NavItem[];
+}
+
+/**
+ * The sidebar is the product's answer to "what is this tool for?", so it holds
+ * project work and nothing else.
+ *
+ * Messaging is not missing — it is an action rather than a destination. You
+ * send from the task that needed it, and the contact book, templates and
+ * message history sit in Settings, where the things you configure once belong.
+ */
+
+const NAV: NavGroup[] = [
+  {
+    title: null,
+    items: [
+      { href: '/dashboard', label: 'Dashboard', glyph: '◱' },
+      { href: '/my-work', label: 'My Work', glyph: '◒' },
+    ],
+  },
+  {
+    title: 'Deliver',
+    items: [
+      { href: '/projects', label: 'Projects', glyph: '▣', permission: 'projects.read' },
+      { href: '/tasks', label: 'Tasks', glyph: '▢', permission: 'tasks.read' },
+      { href: '/flight-plan', label: 'Flight Plan', glyph: '⟋', permission: 'tasks.read' },
+      { href: '/sprints', label: 'Sprints', glyph: '◷', permission: 'sprints.read' },
+    ],
+  },
+  {
+    title: 'Understand',
+    items: [
+      { href: '/reports', label: 'Reports', glyph: '◫', permission: 'reports.read' },
+      { href: '/team', label: 'Team', glyph: '◍', permission: 'team.read' },
+    ],
+  },
+  {
+    title: 'Configure',
+    items: [
+      { href: '/settings', label: 'Settings', glyph: '⚙' },
+      { href: '/admin', label: 'Admin', glyph: '⛨', permission: 'settings.manage' },
+    ],
+  },
+];
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { user, hydrated, can } = useAuthStore();
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    if (hydrated && !user) router.replace('/login');
+  }, [hydrated, user, router]);
+
+  // Keyboard shortcuts, ignored while the user is typing somewhere.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const typing =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.isContentEditable === true;
+      if (typing || event.metaKey || event.ctrlKey || event.altKey) return;
+
+      if (event.key === '/') {
+        event.preventDefault();
+        setSearchOpen(true);
+      } else if (event.key.toLowerCase() === 'c' || event.key.toLowerCase() === 'q') {
+        event.preventDefault();
+        setCreateOpen(true);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
+  useEffect(() => setSidebarOpen(false), [pathname]);
+
+  if (!hydrated || !user) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <span className="label">Loading Orbit…</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen">
+      <aside
+        className={clsx(
+          'fixed inset-y-0 left-0 z-40 flex w-[232px] flex-col border-r bg-surface transition-transform md:translate-x-0',
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full',
+        )}
+      >
+        <div className="flex h-14 items-center gap-2 border-b px-4">
+          <span
+            className="flex h-6 w-6 items-center justify-center rounded-md text-[12px] font-bold"
+            style={{ background: 'var(--accent)', color: 'var(--accent-ink)' }}
+          >
+            O
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-[13px] font-semibold leading-tight">Orbit</p>
+            <p className="truncate text-[10px] text-ink-3">{user.organization.name}</p>
+          </div>
+        </div>
+
+        <nav className="flex-1 overflow-y-auto px-2 py-3">
+          {NAV.map((group) => {
+            const items = group.items.filter((item) => !item.permission || can(item.permission));
+            if (items.length === 0) return null;
+            return (
+              <div key={group.title ?? 'root'} className="mb-3">
+                {group.title ? <p className="label px-2 pb-1">{group.title}</p> : null}
+                {items.map((item) => {
+                  const active =
+                    pathname === item.href || pathname.startsWith(`${item.href}/`);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={clsx(
+                        'mb-0.5 flex items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] transition-colors',
+                        active
+                          ? 'font-medium'
+                          : 'text-ink-2 hover:bg-surface-3 hover:text-ink',
+                      )}
+                      style={
+                        active
+                          ? { background: 'var(--accent-soft)', color: 'var(--accent)' }
+                          : undefined
+                      }
+                    >
+                      <span className="w-4 text-center text-[13px]">{item.glyph}</span>
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </nav>
+
+        <div className="border-t px-3 py-2.5">
+          <p className="label">Shortcuts</p>
+          <p className="mt-1 text-[11px] text-ink-3">
+            <kbd className="figure">/</kbd> search · <kbd className="figure">C</kbd> create
+          </p>
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col md:pl-[232px]">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-surface px-4">
+          <button
+            className="btn btn-ghost btn-sm md:hidden"
+            onClick={() => setSidebarOpen((open) => !open)}
+            aria-label="Toggle navigation"
+          >
+            ☰
+          </button>
+
+          <button
+            className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border px-3 text-[13px] text-ink-3 hover:bg-surface-2 md:max-w-md"
+            onClick={() => setSearchOpen(true)}
+          >
+            <span>⌕</span>
+            <span className="truncate">Search issues, contacts, messages…</span>
+            <kbd className="figure ml-auto hidden text-[10px] md:inline">/</kbd>
+          </button>
+
+          <div className="ml-auto flex items-center gap-1.5">
+            <button className="btn btn-primary btn-sm" onClick={() => setCreateOpen(true)}>
+              + Create
+            </button>
+            <NotificationBell />
+            <ProfileMenu />
+          </div>
+        </header>
+
+        <main className="min-w-0 flex-1 p-4 md:p-6">{children}</main>
+      </div>
+
+      {searchOpen ? <GlobalSearch onClose={() => setSearchOpen(false)} /> : null}
+      {createOpen ? <QuickCreate onClose={() => setCreateOpen(false)} /> : null}
+    </div>
+  );
+}
+
+function NotificationBell() {
+  const [open, setOpen] = useState(false);
+
+  const { data, refetch } = useQuery({
+    queryKey: ['notifications', 'unread-count'],
+    queryFn: () => api<{ unread: number }>('/notifications/unread-count'),
+    refetchInterval: 60_000,
+  });
+
+  const { data: list } = useQuery({
+    queryKey: ['notifications', 'list'],
+    queryFn: () => api<Notification[]>('/notifications'),
+    enabled: open,
+  });
+
+  const markRead = async () => {
+    await api('/notifications/read', { method: 'POST', body: {} });
+    await refetch();
+  };
+
+  return (
+    <div className="relative">
+      <button
+        className="btn btn-ghost btn-sm relative"
+        onClick={() => setOpen((value) => !value)}
+        aria-label="Notifications"
+      >
+        ◔
+        {data && data.unread > 0 ? (
+          <span
+            className="figure absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-bold"
+            style={{ background: 'var(--red)', color: 'white' }}
+          >
+            {data.unread > 9 ? '9+' : data.unread}
+          </span>
+        ) : null}
+      </button>
+
+      {open ? (
+        <>
+          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
+          <div
+            className="card absolute right-0 z-50 mt-1 w-[330px] overflow-hidden"
+            style={{ boxShadow: 'var(--shadow)' }}
+          >
+            <div className="flex items-center justify-between border-b px-3 py-2">
+              <span className="label">Notifications</span>
+              <button className="btn btn-ghost btn-sm" onClick={markRead}>
+                Mark all read
+              </button>
+            </div>
+            <div className="max-h-[380px] overflow-y-auto">
+              {(list ?? []).length === 0 ? (
+                <p className="px-3 py-6 text-center text-[13px] text-ink-3">Nothing new</p>
+              ) : (
+                (list ?? []).map((item) => (
+                  <div
+                    key={item.id}
+                    className="border-b px-3 py-2.5 last:border-0"
+                    style={{ background: item.readAt ? undefined : 'var(--accent-soft)' }}
+                  >
+                    <p className="text-[13px] font-medium">{item.title}</p>
+                    {item.body ? (
+                      <p className="mt-0.5 line-clamp-2 text-[12px] text-ink-2">{item.body}</p>
+                    ) : null}
+                    <p className="label mt-1">{relative(item.createdAt)}</p>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+function ProfileMenu() {
+  const router = useRouter();
+  const { user } = useAuthStore();
+  const [open, setOpen] = useState(false);
+  if (!user) return null;
+
+  return (
+    <div className="relative">
+      <button onClick={() => setOpen((value) => !value)} aria-label="Account">
+        <Avatar name={user.name} hue={user.avatarHue} size={28} />
+      </button>
+      {open ? (
+        <>
+          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
+          <div
+            className="card absolute right-0 z-50 mt-1 w-[236px] overflow-hidden"
+            style={{ boxShadow: 'var(--shadow)' }}
+          >
+            <div className="border-b px-3 py-2.5">
+              <p className="text-[13px] font-medium">{user.name}</p>
+              <p className="text-[12px] text-ink-3">{user.email}</p>
+              <p className="label mt-1.5">{user.role.replace('_', ' ')}</p>
+            </div>
+            <button
+              className="w-full px-3 py-2 text-left text-[13px] hover:bg-surface-2"
+              onClick={() => {
+                setOpen(false);
+                router.push('/settings');
+              }}
+            >
+              Settings
+            </button>
+            <a
+              className="block px-3 py-2 text-left text-[13px] hover:bg-surface-2"
+              href={`${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3201'}/docs`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              API documentation ↗
+            </a>
+            <button
+              className="w-full border-t px-3 py-2 text-left text-[13px] hover:bg-surface-2"
+              style={{ color: 'var(--red)' }}
+              onClick={async () => {
+                await logout();
+                router.replace('/login');
+              }}
+            >
+              Sign out
+            </button>
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+}
