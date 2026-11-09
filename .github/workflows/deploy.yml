@@ -1,0 +1,48 @@
+name: Deploy
+
+# Push to `uat`  -> deploys to UAT automatically.
+# Production     -> Actions > Deploy > Run workflow > environment "prod", branch "main". Nothing else deploys to prod.
+on:
+  push:
+    branches: [uat]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Where to deploy (prod must be run from main, uat from uat)
+        type: choice
+        options: [uat, prod]
+        default: uat
+
+concurrency:
+  group: deploy-orbit-${{ github.event.inputs.environment || 'uat' }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check the branch matches the environment
+        env:
+          TARGET: ${{ github.event.inputs.environment || 'uat' }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ "$TARGET" = "prod" ] && [ "$BRANCH" != "main" ]; then echo "::error::Production deploys must run from main (this is $BRANCH)"; exit 1; fi
+          if [ "$TARGET" = "uat" ] && [ "$BRANCH" != "uat" ]; then echo "::error::UAT deploys must run from uat (this is $BRANCH)"; exit 1; fi
+
+      - uses: actions/checkout@v4
+
+      - name: Deploy over SSH
+        env:
+          TARGET: ${{ github.event.inputs.environment || 'uat' }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 600 /dev/null "$RUNNER_TEMP/key"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$RUNNER_TEMP/key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
+          # The key can only run "deploy <app> <env>" on the server; the repository travels as a tar stream.
+          git archive --format=tar HEAD | ssh -i "$RUNNER_TEMP/key" \
+            -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" -o StrictHostKeyChecking=yes \
+            -o ServerAliveInterval=30 root@"$DEPLOY_HOST" "deploy orbit $TARGET"
