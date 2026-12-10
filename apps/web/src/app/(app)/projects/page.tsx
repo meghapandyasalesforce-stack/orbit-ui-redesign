@@ -7,8 +7,8 @@ import { api, ApiError } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
 import { formatDate } from '@/lib/format';
 import type { Page, Project, TeamMemberSummary } from '@/lib/types';
-import { StatTile } from '@/components/charts';
 import { Avatar, EmptyState, ErrorNote, Field, Loading, Modal, PriorityBadge, useToast } from '@/components/ui';
+import styles from './projects.module.css';
 
 const STATUS_TONE: Record<string, { bg: string; color: string }> = {
   PLANNING: { bg: 'var(--blue-soft)', color: 'var(--blue)' },
@@ -18,181 +18,188 @@ const STATUS_TONE: Record<string, { bg: string; color: string }> = {
   ARCHIVED: { bg: 'var(--surface-3)', color: 'var(--ink-3)' },
 };
 
+const QUICK_STATUSES = [
+  { value: '', label: 'All' },
+  { value: 'ACTIVE', label: 'Active' },
+  { value: 'PLANNING', label: 'Planning' },
+] as const;
+
+function projectProgress(project: Project) {
+  const done = project.taskCounts?.done ?? 0;
+  const total = done + (project.taskCounts?.open ?? 0);
+  return { done, total, percent: total ? Math.round((done / total) * 100) : 0 };
+}
+
 export default function ProjectsPage() {
   const { can } = useAuthStore();
   const { toast, success } = useToast();
   const [status, setStatus] = useState('');
   const [search, setSearch] = useState('');
   const [creating, setCreating] = useState(false);
+  const filtered = Boolean(status || search.trim());
 
-  const { data, isLoading } = useQuery({
-    queryKey: ['projects', status, search],
-    queryFn: () =>
-      api<Page<Project>>('/projects', {
-        query: { status: status || undefined, search: search || undefined, limit: 100 },
-      }),
+  const portfolioQuery = useQuery({
+    queryKey: ['projects', '', ''],
+    queryFn: () => api<Page<Project>>('/projects', { query: { limit: 100 } }),
   });
+  const filteredQuery = useQuery({
+    queryKey: ['projects', status, search],
+    queryFn: () => api<Page<Project>>('/projects', {
+      query: { status: status || undefined, search: search || undefined, limit: 100 },
+    }),
+    enabled: filtered,
+  });
+  const { data, isLoading, isError } = filtered ? filteredQuery : portfolioQuery;
 
-  const projects = data?.items ?? [];
+  const portfolio = portfolioQuery.data;
+  const projects = portfolio?.items ?? [];
+  const active = projects.filter((project) => project.status === 'ACTIVE').length;
+  const planning = projects.filter((project) => project.status === 'PLANNING').length;
+  const totalTasks = projects.reduce((total, project) => total + projectProgress(project).total, 0);
+  const doneTasks = projects.reduce((total, project) => total + projectProgress(project).done, 0);
+  const completion = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
+  const today = new Date().toISOString().slice(0, 10);
   const scheduled = projects
     .filter((project): project is Project & { endDate: string } => project.endDate !== null)
     .sort((a, b) => a.endDate.localeCompare(b.endDate));
-  const openTasks = projects.reduce((total, project) => total + (project.taskCounts?.open ?? 0), 0);
-  const doneTasks = projects.reduce((total, project) => total + (project.taskCounts?.done ?? 0), 0);
-  const totalTasks = openTasks + doneTasks;
-  const leads = projects.filter((project) => project.lead);
+  const upcoming = scheduled.filter((project) => project.endDate.slice(0, 10) >= today
+    && project.status !== 'COMPLETED' && project.status !== 'ARCHIVED');
+  const timeline = [
+    ...scheduled,
+    ...projects.filter((project) => project.status === 'PLANNING' && !project.endDate),
+  ];
+  const withLeads = projects.filter((project) => project.lead)
+    .sort((a, b) => projectProgress(b).total - projectProgress(a).total);
+  const completePortfolio = portfolio?.total === projects.length;
+  const quickCounts = { '': portfolio?.total, ACTIVE: active, PLANNING: planning };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className={styles.page}>
       {toast}
-
-      <header className="orbit-page-header flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold md:text-[28px]">Projects</h1>
-          <p className="mt-0.5 text-[13px] text-ink-3">
-            Every project owns its issue-key prefix and its board.
-          </p>
+      <header className={styles.hero}>
+        <div className={styles.heroTop}>
+          <div>
+            <p className={styles.eyebrow}>Delivery portfolio</p>
+            <h1>Projects</h1>
+            <p className="mt-1 text-sm text-ink-2">Every project owns its issue-key prefix and its board.</p>
+          </div>
+          {can('projects.manage') ? (
+            <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>
+              + New project
+            </button>
+          ) : null}
         </div>
-        {can('projects.manage') ? (
-          <button className="btn btn-primary" onClick={() => setCreating(true)}>
-            + New project
-          </button>
+
+        {portfolio ? (
+          <dl className={styles.summary} aria-label="Portfolio overview">
+            <div>
+              <dt>Total projects</dt>
+              <dd><strong>{portfolio.total}</strong>{completePortfolio ? <span>{active} active · {planning} planning</span> : null}</dd>
+            </div>
+            <div>
+              <dt>{completePortfolio ? 'Overall completion' : 'Listed project completion'}</dt>
+              <dd><strong>{completion}%</strong><span>{doneTasks}/{totalTasks} tasks done</span></dd>
+              <ProgressBar percent={completion} />
+            </div>
+            <div>
+              <dt>{completePortfolio ? 'Upcoming targets' : 'Listed upcoming targets'}</dt>
+              <dd><strong>{upcoming.length}</strong><span>{upcoming[0] ? `Next: ${formatDate(upcoming[0].endDate)}` : 'No upcoming dates'}</span></dd>
+            </div>
+          </dl>
         ) : null}
       </header>
 
-      {data && projects.length > 0 ? (
-        <section aria-label="Portfolio overview" className="grid gap-3 sm:grid-cols-3">
-          <StatTile label="Matching projects" value={data.total} />
-          <StatTile
-            label="Completion"
-            value={totalTasks ? `${Math.round((doneTasks / totalTasks) * 100)}%` : '—'}
-            hint={`${doneTasks} of ${totalTasks} tasks done`}
-          />
-          <StatTile label="Scheduled projects" value={scheduled.length} />
-        </section>
-      ) : null}
-
-      <div className="card orbit-filter-bar flex flex-wrap items-center gap-2 p-3">
+      <section className={styles.filters} aria-label="Project filters">
         <input
-          className="input max-w-[260px]"
+          type="search"
+          aria-label="Search by project name or key"
+          className="input"
           placeholder="Search name or key"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
-        <select className="select w-auto" value={status} onChange={(event) => setStatus(event.target.value)}>
+        <div role="group" aria-label="Common statuses" className={styles.segments}>
+          {QUICK_STATUSES.map(({ value, label }) => (
+            <button key={value} type="button" aria-pressed={status === value} onClick={() => setStatus(value)}>
+              {label}{quickCounts[value] !== undefined && (value === '' || completePortfolio) ? ` (${quickCounts[value]})` : ''}
+            </button>
+          ))}
+        </div>
+        <select className="select" aria-label="Project status" value={status} onChange={(event) => setStatus(event.target.value)}>
           <option value="">Any status</option>
           {Object.keys(STATUS_TONE).map((option) => (
-            <option key={option} value={option}>
-              {option.replace('_', ' ')}
-            </option>
+            <option key={option} value={option}>{option.replace('_', ' ')}</option>
           ))}
         </select>
-      </div>
+      </section>
 
       {isLoading ? (
         <Loading />
-      ) : (data?.items.length ?? 0) === 0 ? (
+      ) : isError ? (
+        <ErrorNote message="Could not load projects." />
+      ) : !data?.items.length ? (
         <EmptyState
-          title="No projects yet"
-          hint="A project holds the board, the backlog and the issue keys your team will quote in emails."
-          action={
-            can('projects.manage') ? (
-              <button className="btn btn-primary" onClick={() => setCreating(true)}>
-                Create the first project
-              </button>
-            ) : null
-          }
+          title={filtered ? 'No matching projects' : 'No projects yet'}
+          hint={filtered ? 'Try another project name or status.' : 'Create a project to start organizing issues.'}
+          action={filtered ? (
+            <button type="button" className="btn" onClick={() => { setSearch(''); setStatus(''); }}>Clear filters</button>
+          ) : can('projects.manage') ? (
+            <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>Create the first project</button>
+          ) : null}
         />
       ) : (
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {projects.map((project) => {
-            const tone = STATUS_TONE[project.status];
-            const total = (project.taskCounts?.open ?? 0) + (project.taskCounts?.done ?? 0);
-            const donePercent = total === 0 ? 0 : Math.round(((project.taskCounts?.done ?? 0) / total) * 100);
-
-            return (
-              <Link key={project.id} href={`/projects/${project.id}`} className="card flex flex-col p-5 hover:border-[var(--accent)]">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <span className="issue-key">{project.key}</span>
-                    <h2 className="mt-1 break-words text-lg font-semibold">{project.name}</h2>
-                  </div>
-                  <span className="badge" style={{ background: tone.bg, color: tone.color }}>
-                    {project.status.replace('_', ' ')}
-                  </span>
-                </div>
-
-                {project.description ? (
-                  <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-ink-2">
-                    {project.description}
-                  </p>
-                ) : null}
-
-                <div className="mt-auto pt-4">
-                  <div className="flex items-center justify-between text-[11px] text-ink-3">
-                    <span className="figure">
-                      {project.taskCounts?.done ?? 0}/{total} done
-                    </span>
-                    <span className="figure">{donePercent}%</span>
-                  </div>
-                  <div className="mt-1 h-1.5 overflow-hidden rounded-full" style={{ background: 'var(--surface-3)' }}>
-                    <div
-                      className="h-full rounded-full"
-                      style={{ width: `${donePercent}%`, background: 'var(--accent)' }}
-                    />
-                  </div>
-                </div>
-
-                <div className="mt-4 flex items-center gap-2 border-t pt-3">
-                  {project.lead ? (
-                    <>
-                      <Avatar name={project.lead.name} hue={project.lead.avatarHue} size={20} />
-                      <span className="text-[12px] text-ink-2">{project.lead.name}</span>
-                    </>
-                  ) : (
-                    <span className="text-[12px] text-ink-3">No lead</span>
-                  )}
-                  <span className="ml-auto">
-                    <PriorityBadge priority={project.priority} />
-                  </span>
-                </div>
-
-                {project.endDate ? (
-                  <p className="mt-2 text-[11px] text-ink-3">Ends {formatDate(project.endDate)}</p>
-                ) : null}
-              </Link>
-            );
-          })}
-        </div>
+        <section aria-label="Projects list" className={styles.cards}>
+          {data.items.map((project) => <ProjectCard key={project.id} project={project} />)}
+        </section>
       )}
 
-      {scheduled.length || leads.length ? (
-        <div className="grid gap-4 lg:grid-cols-2">
-          {scheduled.length > 0 ? (
-            <section className="card p-5">
-              <h2 className="text-lg font-semibold">Delivery timeline</h2>
-              <ul className="mt-3 divide-y">
-                {scheduled.map((project) => (
-                  <li key={project.id} className="flex flex-wrap items-center gap-3 py-2.5">
-                    <span className="issue-key">{project.key}</span>
-                    <Link href={`/projects/${project.id}`} className="link text-sm">{project.name}</Link>
-                    <span className="figure ml-auto text-xs text-ink-2">{formatDate(project.endDate)}</span>
-                  </li>
-                ))}
+      {timeline.length || withLeads.length ? (
+        <div className={styles.panels}>
+          {timeline.length ? (
+            <section className={styles.panel}>
+              <div className={styles.panelHeading}>
+                <h2>Delivery timeline</h2>
+                <span>{scheduled.length} with target {scheduled.length === 1 ? 'date' : 'dates'}</span>
+              </div>
+              <ul className={styles.rows}>
+                {timeline.map((project) => {
+                  const { done, total, percent } = projectProgress(project);
+                  return (
+                    <li key={project.id} className={styles.timelineRow}>
+                      <span className={styles.key}>{project.key}</span>
+                      <div>
+                        <Link href={`/projects/${project.id}`} className={styles.rowLink}>{project.name}</Link>
+                        <p className={styles.rowMeta}>{project.endDate ? formatDate(project.endDate) : 'Planning'} · {done}/{total} done</p>
+                      </div>
+                      <ProgressBar percent={percent} />
+                      <PriorityBadge priority={project.priority} />
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           ) : null}
-          {leads.length > 0 ? (
-            <section className="card p-5">
-              <h2 className="text-lg font-semibold">Project leads</h2>
-              <ul className="mt-3 divide-y">
-                {leads.map(({ id, key, lead }) => lead && (
-                  <li key={id} className="flex items-center gap-3 py-2.5">
-                    <Avatar name={lead.name} hue={lead.avatarHue} size={24} />
-                    <span className="text-sm">{lead.name}</span>
-                    <Link href={`/projects/${id}`} className="link issue-key ml-auto">{key}</Link>
-                  </li>
-                ))}
+          {withLeads.length ? (
+            <section className={styles.panel}>
+              <div className={styles.panelHeading}>
+                <h2>Project leads</h2>
+                <span>{totalTasks} {completePortfolio ? 'total' : 'listed'} tasks</span>
+              </div>
+              <ul className={styles.rows}>
+                {withLeads.map((project) => {
+                  const { total } = projectProgress(project);
+                  const { lead } = project;
+                  return lead ? (
+                    <li key={project.id} className={styles.leadRow}>
+                      <Avatar name={lead.name} hue={lead.avatarHue} size={28} />
+                      <span>{lead.name}</span>
+                      <Link href={`/projects/${project.id}`} className={styles.rowLink}>
+                        {project.key} · {total} {total === 1 ? 'task' : 'tasks'}
+                      </Link>
+                      <ProgressBar percent={totalTasks ? total / totalTasks * 100 : 0} />
+                    </li>
+                  ) : null;
+                })}
               </ul>
             </section>
           ) : null}
@@ -206,6 +213,44 @@ export default function ProjectsPage() {
         />
       ) : null}
     </div>
+  );
+}
+
+function ProgressBar({ percent }: { percent: number }) {
+  return <span aria-hidden="true" className={styles.progress}><span style={{ width: `${percent}%` }} /></span>;
+}
+
+function ProjectCard({ project }: { project: Project }) {
+  const { done, total, percent } = projectProgress(project);
+  const tone = STATUS_TONE[project.status];
+
+  return (
+    <Link href={`/projects/${project.id}`} className={styles.projectCard}>
+      <div className={styles.cardTop}>
+        <div>
+          <span className={styles.key}>{project.key}</span>
+          <span className="badge" style={{ background: tone.bg, color: tone.color }}>
+            {project.status.replace('_', ' ')}
+          </span>
+        </div>
+        <span className={styles.ring} style={{ background: `conic-gradient(var(--accent) ${percent}%, var(--surface-3) 0)` }} aria-hidden="true">
+          <span>{percent}%</span>
+        </span>
+      </div>
+      <h2>{project.name}</h2>
+      {project.description ? <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-ink-2">{project.description}</p> : null}
+      <div className={styles.cardBottom}>
+        <p className={styles.workDone}><span>{done}/{total} done</span><strong>{percent}%</strong></p>
+        <ProgressBar percent={percent} />
+        <div className={styles.cardFooter}>
+          {project.lead ? <Avatar name={project.lead.name} hue={project.lead.avatarHue} size={28} /> : null}
+          <span>{project.lead?.name ?? 'No lead'}</span>
+          <PriorityBadge priority={project.priority} />
+          <span className={styles.arrow} aria-hidden="true" />
+        </div>
+        {project.endDate ? <p className={styles.rowMeta}>Ends {formatDate(project.endDate)}</p> : null}
+      </div>
+    </Link>
   );
 }
 

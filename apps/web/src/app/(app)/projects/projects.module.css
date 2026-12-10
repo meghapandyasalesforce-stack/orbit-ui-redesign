@@ -1,0 +1,401 @@
+.page {
+  container-type: inline-size;
+  display: grid;
+  min-width: 0;
+  gap: clamp(14px, 1.8vw, 24px);
+}
+
+.hero,
+.panel,
+.projectCard {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: clamp(15px, 2vw, 24px);
+  overflow-wrap: anywhere;
+}
+
+.hero {
+  border-top: 4px solid var(--accent);
+  background: radial-gradient(ellipse at top right, var(--surface-3), transparent 55%),
+    linear-gradient(145deg, var(--surface), var(--surface-2));
+}
+
+.heroTop,
+.panelHeading,
+.cardTop,
+.workDone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.heroTop,
+.panelHeading {
+  flex-wrap: wrap;
+}
+
+.heroTop h1 {
+  font-size: clamp(27px, 3vw, 38px);
+  font-weight: 750;
+  line-height: 1.15;
+}
+
+.heroTop button {
+  min-height: 44px;
+  padding-inline: 16px;
+  border-radius: 999px;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.eyebrow::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 100%;
+  background: var(--accent);
+  content: '';
+}
+
+.summary {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+
+.summary > div {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface-2);
+  padding: 12px 14px;
+}
+
+.summary dt,
+.panelHeading > span {
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+
+.summary dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.summary strong {
+  color: var(--ink);
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.filters {
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface);
+}
+
+.filters :is(input, select) {
+  min-width: 0;
+  min-height: 42px;
+  border-radius: 10px;
+}
+
+.segments {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.segments button {
+  min-height: 36px;
+  min-width: 0;
+  padding: 4px 6px;
+  border-radius: 7px;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.segments button:is(:hover, [aria-pressed='true']) {
+  color: var(--accent);
+  background: var(--surface-3);
+}
+
+.cards,
+.panels {
+  display: grid;
+  gap: clamp(12px, 1.5vw, 20px);
+}
+
+.projectCard,
+.panel {
+  background: var(--surface);
+  box-shadow: 0 5px 18px rgb(15 41 45 / 4%);
+}
+
+.projectCard {
+  display: flex;
+  flex-direction: column;
+}
+
+.projectCard:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+}
+
+.cardTop > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.key {
+  width: fit-content;
+  border-radius: 7px;
+  padding: 3px 7px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ring {
+  display: grid;
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.ring > span {
+  display: grid;
+  width: 35px;
+  height: 35px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent);
+  font: 700 11px var(--mono);
+}
+
+.projectCard h2,
+.panel h2 {
+  font-size: clamp(18px, 1.55vw, 22px);
+  font-weight: 700;
+}
+
+.projectCard h2 {
+  margin-top: 12px;
+}
+
+.cardBottom {
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.workDone {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  color: var(--ink-2);
+  font: 13px var(--mono);
+}
+
+.workDone strong {
+  color: var(--accent);
+}
+
+.progress {
+  display: block;
+  height: 6px;
+  margin-top: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-3);
+}
+
+.progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), #149b9b);
+}
+
+.cardFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+.arrow {
+  position: relative;
+  width: 13px;
+  height: 13px;
+  margin-left: auto;
+  color: var(--accent);
+}
+
+.arrow::before,
+.arrow::after {
+  position: absolute;
+  content: '';
+}
+
+.arrow::before {
+  top: 2px;
+  right: 2px;
+  width: 7px;
+  height: 7px;
+  border-top: 1.5px solid;
+  border-right: 1.5px solid;
+}
+
+.arrow::after {
+  top: 7px;
+  right: 1px;
+  width: 11px;
+  height: 1.5px;
+  background: currentColor;
+  transform: rotate(-45deg);
+}
+
+.rows {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.timelineRow,
+.leadRow {
+  display: grid;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px;
+  background: var(--surface-2);
+  font-size: 13px;
+}
+
+.timelineRow {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.timelineRow > .progress {
+  grid-column: 2;
+  margin: 0;
+}
+
+.timelineRow > :last-child {
+  justify-self: end;
+}
+
+.leadRow {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.leadRow > .rowLink,
+.leadRow > .progress {
+  grid-column: 2;
+}
+
+.leadRow > .progress {
+  margin: 0;
+}
+
+.rowMeta {
+  margin-top: 3px;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.rowLink {
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.rowLink:hover {
+  text-decoration: underline;
+}
+
+@container (min-width: 480px) {
+  .summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 560px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 660px) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr) minmax(225px, auto) minmax(120px, auto);
+  }
+
+  .leadRow {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .leadRow > .rowLink {
+    grid-column: auto;
+  }
+
+  .leadRow > .progress {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (min-width: 850px) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .panels {
+    grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr);
+  }
+
+  .timelineRow {
+    grid-template-columns: auto minmax(0, 1fr) minmax(36px, 16%) auto;
+  }
+
+  .timelineRow > .progress {
+    grid-column: auto;
+  }
+}
