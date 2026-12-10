@@ -7,6 +7,7 @@ import { api } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
 import type { Page, Task } from '@/lib/types';
 import { useState } from 'react';
+import styles from './my-work.module.css';
 
 type TabKey = 'open' | 'overdue' | 'today' | 'reported' | 'done';
 
@@ -55,6 +56,7 @@ export default function MyWorkPage() {
       ) : null}
 
       <Tabs<TabKey>
+        className={styles.filters}
         active={tab}
         onChange={setTab}
         tabs={[

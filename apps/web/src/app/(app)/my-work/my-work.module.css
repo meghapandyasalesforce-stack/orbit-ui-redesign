@@ -1,0 +1,31 @@
+@media (max-width: 30rem) {
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-2);
+  }
+
+  .filters > button {
+    grid-column: span 2;
+    min-height: 44px;
+    padding-inline: 4px;
+    border-radius: 8px;
+  }
+
+  .filters > button:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+
+  .filters > button[aria-pressed='true'] {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .filters > button > [aria-hidden='true'] {
+    display: none;
+  }
+}

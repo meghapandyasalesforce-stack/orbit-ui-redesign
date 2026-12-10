@@ -205,13 +205,15 @@ export function Tabs<T extends string>({
   tabs,
   active,
   onChange,
+  className,
 }: {
   tabs: { key: T; label: string; count?: number }[];
   active: T;
   onChange: (key: T) => void;
+  className?: string;
 }) {
   return (
-    <div className="flex min-w-0 flex-wrap gap-x-1 gap-y-0.5 border-b">
+    <div className={clsx('flex min-w-0 flex-wrap gap-x-1 gap-y-0.5 border-b', className)}>
       {tabs.map((tab) => (
         <button
           key={tab.key}
@@ -229,6 +231,7 @@ export function Tabs<T extends string>({
           ) : null}
           {active === tab.key ? (
             <span
+              aria-hidden="true"
               className="absolute inset-x-2 -bottom-px h-0.5 rounded-full"
               style={{ background: 'var(--accent)' }}
             />
