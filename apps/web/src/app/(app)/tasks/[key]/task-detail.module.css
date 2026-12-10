@@ -350,6 +350,22 @@
     grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
   }
 
+  .content {
+    grid-template-rows: auto 1fr;
+    align-content: stretch;
+  }
+
+  .workspace {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .workspace > div[id]:not([hidden]) {
+    display: grid;
+    flex: 1;
+    align-content: center;
+  }
+
   .details {
     padding-block: 14px;
   }
