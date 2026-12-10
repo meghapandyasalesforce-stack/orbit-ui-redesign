@@ -216,7 +216,14 @@ export default function TaskPage() {
             <div className={styles.panelHeading}>
               <h2 className="label">Description</h2>
               {editable && !editingDescription ? (
-                <button className="btn btn-ghost btn-sm" onClick={() => setEditingDescription(true)}>
+                <button
+                  type="button"
+                  className={`btn ${styles.editDescription}`}
+                  onClick={() => setEditingDescription(true)}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="m16 3 5 5L9 20l-6 1 1-6L16 3ZM13 6l5 5" />
+                  </svg>
                   Edit
                 </button>
               ) : null}
@@ -339,7 +346,7 @@ export default function TaskPage() {
               <h2 className="label">Details</h2>
               <span className={styles.key}>{task.key}</span>
             </div>
-            <div className="flex flex-col gap-2.5 text-[13px]">
+            <div className={styles.detailsFields}>
               <Row label="Status">
                 {editable ? (
                   <select

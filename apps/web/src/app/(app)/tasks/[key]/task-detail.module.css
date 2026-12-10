@@ -125,6 +125,21 @@
   margin-bottom: 9px;
 }
 
+.overview .editDescription {
+  min-height: 34px;
+  border-color: var(--line);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.overview .editDescription:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
 .panelHeading :global(.label),
 .detailRow :global(.label) {
   color: var(--ink-2);
@@ -226,6 +241,19 @@
   background: transparent;
 }
 
+.comments section > h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.comments section > h2 + div > p {
+  margin: 0;
+}
+
 .comments section > h2 + div > div {
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -245,6 +273,12 @@
 .details .panelHeading {
   border-bottom: 1px solid var(--line);
   padding-bottom: 9px;
+}
+
+.detailsFields {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
 }
 
 .detailRow {
@@ -293,7 +327,22 @@
 
 @container (min-width: 850px) {
   .layout {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+  }
+
+  .details {
+    padding-block: 14px;
+  }
+
+  .details :is(:global(.input), :global(.select)) {
+    min-height: 34px;
+    padding-block: 5px;
+  }
+
+  .sidebar .delete {
+    width: auto;
+    height: 34px;
+    justify-self: end;
   }
 }
 
@@ -310,6 +359,10 @@
 }
 
 @container (width < 420px) {
+  .overview .editDescription {
+    min-height: 40px;
+  }
+
   .titleRow h1 {
     flex-basis: 0;
   }
