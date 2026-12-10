@@ -116,7 +116,6 @@
 }
 
 .layout,
-.content,
 .sidebar {
   display: grid;
   min-width: 0;
@@ -348,6 +347,11 @@
 @container (min-width: 850px) {
   .layout {
     grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .workspace {
+    grid-column: 1 / -1;
   }
 
   .details {
@@ -361,7 +365,6 @@
 }
 
 @container (width < 850px) {
-  .content,
   .sidebar {
     display: contents;
   }
