@@ -9,6 +9,7 @@ import { COMM_STATUS_STYLE, formatDateTime, relative } from '@/lib/format';
 import type { Channel, Communication, Page, Task } from '@/lib/types';
 import { Composer } from './composer';
 import { useToast } from './ui';
+import styles from './task-workspace.module.css';
 
 /**
  * The messages sent from this task.
@@ -33,39 +34,50 @@ export function TaskCommunications({ task }: { task: Task }) {
     <section className="card p-4">
       {toast}
 
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="label">Communication</h2>
-        <div className="flex gap-1.5">
+      <div className={styles.messageHeader}>
+        {messages.length === 0 ? (
+          <div className={styles.messageIntro}>
+            <span className={styles.iconTile} aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 0 1 10.5 4h2a7.5 7.5 0 0 1 7.5 7.5Z" />
+                <path d="M8 10h7m-7 4h4" />
+              </svg>
+            </span>
+            <div className={styles.copy}>
+              <h2>No messages yet</h2>
+              <p>Email and WhatsApp messages linked to this task appear here.</p>
+            </div>
+          </div>
+        ) : (
+          <h2 className={styles.paneHeading}>Messages <span>{data?.total ?? messages.length}</span></h2>
+        )}
+        <div className={styles.messageActions}>
           {can('comms.send.email') ? (
-            <button className="btn btn-sm" onClick={() => setComposing('EMAIL')}>
-              ✉ Send email
+            <button type="button" className="btn btn-primary" onClick={() => setComposing('EMAIL')}>
+              Send email
             </button>
           ) : null}
           {can('comms.send.whatsapp') ? (
-            <button className="btn btn-sm" onClick={() => setComposing('WHATSAPP')}>
-              ⌾ Send WhatsApp
+            <button type="button" className="btn" onClick={() => setComposing('WHATSAPP')}>
+              Send WhatsApp
             </button>
           ) : null}
         </div>
       </div>
 
-      {messages.length === 0 ? (
-        <p className="text-[13px] text-ink-3">
-          No messages have gone out from this task yet.
-        </p>
-      ) : (
-        <div className="flex flex-col gap-2">
+      {messages.length > 0 ? (
+        <div className={styles.messages}>
           {messages.map((message) => {
             const tone = COMM_STATUS_STYLE[message.status];
             const stages = [
               ['Sent', message.sentAt],
-              [message.channel === 'EMAIL' ? 'Delivered' : 'Delivered', message.deliveredAt],
+              ['Delivered', message.deliveredAt],
               [message.channel === 'EMAIL' ? 'Opened' : 'Read', message.channel === 'EMAIL' ? message.openedAt : message.readAt],
               ['Clicked', message.clickedAt],
             ].filter(([, at]) => at) as [string, string][];
 
             return (
-              <div key={message.id} className="rounded-md border px-3 py-2.5">
+              <div key={message.id} className={styles.message}>
                 <div className="flex flex-wrap items-center gap-2">
                   <span
                     className="badge"
@@ -131,7 +143,7 @@ export function TaskCommunications({ task }: { task: Task }) {
             );
           })}
         </div>
-      )}
+      ) : null}
 
       {composing ? (
         <Composer

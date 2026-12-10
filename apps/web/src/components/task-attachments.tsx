@@ -1,13 +1,13 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import clsx from 'clsx';
 import { useRef, useState } from 'react';
 import { api, ApiError, buildUrl } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
 import { bytes, relative } from '@/lib/format';
 import type { Attachment } from '@/lib/types';
 import { ErrorNote, useToast } from './ui';
+import styles from './task-workspace.module.css';
 
 const ICONS: Record<string, string> = {
   pdf: '▤',
@@ -128,12 +128,9 @@ export function TaskAttachments({ taskId }: { taskId: string }) {
     <section className="card p-4">
       {toast}
 
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="label">Attachments</h2>
-        {limits ? (
-          <span className="text-[11px] text-ink-3">Up to {limits.maxMb}MB per file</span>
-        ) : null}
-      </div>
+      {files?.length ? (
+        <h2 className={styles.paneHeading}>Files <span>{files.length}</span></h2>
+      ) : null}
 
       {error ? (
         <div className="mb-3">
@@ -148,8 +145,8 @@ export function TaskAttachments({ taskId }: { taskId: string }) {
             const mine = file.uploadedBy.id === user?.id;
 
             return (
-              <div key={file.id} className="flex items-center gap-2.5 rounded-md border px-3 py-2">
-                <span className="text-[15px] text-ink-3">{ICONS[extension] ?? '▢'}</span>
+              <div key={file.id} className={styles.fileRow}>
+                <span className={styles.iconTile} aria-hidden="true">{ICONS[extension] ?? '▢'}</span>
 
                 <button
                   className="min-w-0 flex-1 text-left"
@@ -182,11 +179,8 @@ export function TaskAttachments({ taskId }: { taskId: string }) {
 
       {can('attachments.write') ? (
         <div
-          className={clsx(
-            'rounded-md border border-dashed px-4 py-5 text-center transition-colors',
-            dragging && 'drop-target',
-          )}
-          style={{ background: dragging ? 'var(--accent-soft)' : 'var(--surface-2)' }}
+          className={styles.upload}
+          data-dragging={dragging}
           onDragOver={(event) => {
             event.preventDefault();
             setDragging(true);
@@ -209,25 +203,30 @@ export function TaskAttachments({ taskId }: { taskId: string }) {
             }}
           />
 
+          <span className={styles.iconTile} aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 15V4m-4 4 4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" />
+            </svg>
+          </span>
           {progress ? (
-            <p className="text-[13px] text-ink-2">{progress}</p>
+            <p role="status" className="min-w-0 text-sm text-ink-2">{progress}</p>
           ) : (
             <>
-              <p className="text-[13px] text-ink-2">
-                Drop files here, or{' '}
-                <button className="link" onClick={() => inputRef.current?.click()}>
-                  choose them
-                </button>
-              </p>
-              <p className="mt-1 text-[11px] text-ink-3">
-                Executable and HTML files are refused — they would run in this workspace&apos;s
-                origin when someone opened them.
-              </p>
+              <div className={styles.copy}>
+                <h3>Upload attachments</h3>
+                <p>
+                  Drop files here{limits ? ` · Up to ${limits.maxMb} MB per file` : ''}
+                </p>
+                <p>Executable and HTML files are not accepted.</p>
+              </div>
+              <button type="button" className="btn btn-primary" onClick={() => inputRef.current?.click()}>
+                Choose files
+              </button>
             </>
           )}
         </div>
       ) : (files ?? []).length === 0 ? (
-        <p className="text-[13px] text-ink-3">No files attached.</p>
+        <p className={styles.empty}>No files attached.</p>
       ) : null}
     </section>
   );

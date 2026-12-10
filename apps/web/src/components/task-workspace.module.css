@@ -1,0 +1,144 @@
+.paneHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 9px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.paneHeading > span {
+  border-radius: 7px;
+  padding: 2px 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: 600 11px var(--mono);
+}
+
+.fileRow,
+.message,
+.upload,
+.messageHeader {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.fileRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.iconTile {
+  display: grid;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.upload,
+.messageHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  background: var(--surface-2);
+}
+
+.upload {
+  border-style: dashed;
+}
+
+.upload[data-dragging='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.copy {
+  flex: 1 1 190px;
+  min-width: 0;
+}
+
+.copy :is(h2, h3) {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.copy p,
+.empty {
+  margin-top: 3px;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.upload > :global(.btn),
+.messageActions > :global(.btn) {
+  height: auto;
+  min-height: 40px;
+  max-width: 100%;
+  border-radius: 9px;
+  padding-block: 6px;
+  white-space: normal;
+  text-align: center;
+}
+
+.upload > :global(.btn) {
+  margin-inline-start: auto;
+}
+
+.messageHeader .paneHeading {
+  margin-bottom: 0;
+}
+
+.messageIntro {
+  display: flex;
+  flex: 1 1 220px;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.messageActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+
+.messageActions:empty {
+  display: none;
+}
+
+.messages {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.message {
+  background: var(--surface);
+}
+
+@container (width < 560px) {
+  .upload > .copy {
+    flex-basis: calc(100% - 43px);
+  }
+
+  .upload > :global(.btn),
+  .messageActions {
+    flex: 1 1 100%;
+    margin: 0;
+  }
+
+  .messageActions > :global(.btn) {
+    flex: 1 1 95px;
+  }
+}
