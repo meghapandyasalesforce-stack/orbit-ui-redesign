@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { TaskAttachments } from '@/components/task-attachments';
 import { TaskComments } from '@/components/task-comments';
 import { TaskCommunications } from '@/components/task-communications';
@@ -11,7 +11,7 @@ import { TaskTimeline } from '@/components/task-timeline';
 import { api, ApiError } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
 import { formatDate, formatDateTime, isOverdue, relative } from '@/lib/format';
-import type { Task, TeamMemberSummary, WorkflowStatus } from '@/lib/types';
+import type { Attachment, Task, TeamMemberSummary, WorkflowStatus } from '@/lib/types';
 import {
   Avatar,
   ConfirmDialog,
@@ -23,6 +23,13 @@ import {
   TypeIcon,
   useToast,
 } from '@/components/ui';
+import styles from './task-detail.module.css';
+
+const workspaceTabs = [
+  { key: 'comments', label: 'Comments' },
+  { key: 'attachments', label: 'Attachments' },
+  { key: 'communication', label: 'Communication' },
+] as const;
 
 export default function TaskPage() {
   const params = useParams<{ key: string }>();
@@ -37,10 +44,12 @@ export default function TaskPage() {
   const [description, setDescription] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<(typeof workspaceTabs)[number]['key']>('comments');
+  const attachmentsTab = useRef<HTMLButtonElement>(null);
 
   const taskKey = decodeURIComponent(params.key);
 
-  const { data: task, isLoading } = useQuery({
+  const { data: task, isLoading, isError } = useQuery({
     queryKey: ['task', taskKey],
     queryFn: () => api<Task>(`/tasks/${taskKey}`),
   });
@@ -49,6 +58,12 @@ export default function TaskPage() {
     queryKey: ['statuses', task?.project.id],
     queryFn: () => api<WorkflowStatus[]>('/workflow/statuses', { query: { projectId: task?.project.id } }),
     enabled: Boolean(task?.project.id),
+  });
+
+  const { data: files } = useQuery({
+    queryKey: ['attachments', task?.id],
+    queryFn: () => api<Attachment[]>(`/tasks/${task!.id}/attachments`),
+    enabled: Boolean(task?.id),
   });
 
   const { data: people } = useQuery({
@@ -85,79 +100,120 @@ export default function TaskPage() {
     },
   });
 
-  if (isLoading || !task) return <Loading rows={6} />;
+  if (isLoading) return <Loading rows={6} />;
+  if (isError || !task) return <ErrorNote message="Could not load this task." />;
 
   const editable = can('tasks.manage');
   const overdue = isOverdue(task.dueDate, task.status.category);
+  const subtasks = task.children ?? [];
+  const completedSubtasks = subtasks.filter((child) => child.status.category === 'DONE').length;
+  const attachments = files ?? task.attachments ?? [];
+  const workflow = [...(statuses ?? [])].sort((a, b) => a.position - b.position);
+  const currentStatus = task.status;
+
+  const showAttachments = () => {
+    setActiveTab('attachments');
+    attachmentsTab.current?.focus();
+  };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className={styles.page}>
       {toast}
-
-      <div className="flex flex-wrap items-center gap-2 text-[12px]">
-        <Link href="/projects" className="link">
-          Projects
-        </Link>
-        <span className="text-ink-3">/</span>
-        <Link href={`/projects/${task.project.id}`} className="link">
-          {task.project.key}
-        </Link>
-        <span className="text-ink-3">/</span>
-        {task.parent ? (
-          <>
-            <Link href={`/tasks/${task.parent.key}`} className="link">
-              {task.parent.key}
-            </Link>
-            <span className="text-ink-3">/</span>
-          </>
-        ) : null}
-        <span className="issue-key">{task.key}</span>
-      </div>
-
       {error ? <ErrorNote message={error} /> : null}
 
-      <div className="orbit-page-header flex items-start gap-3">
-        <span className="mt-1.5">
-          <TypeIcon type={task.type} size={17} />
-        </span>
-        {editingTitle && editable ? (
-          <div className="flex-1">
-            <input
-              className="input text-[18px] font-semibold"
-              value={title}
-              autoFocus
-              onChange={(event) => setTitle(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') {
-                  update.mutate({ title: title.trim() });
+      <header className={styles.hero}>
+        <nav aria-label="Task breadcrumb" className={styles.breadcrumb}>
+          <Link href="/projects" className="link">
+            Projects
+          </Link>
+          <span className="text-ink-3">/</span>
+          <Link href={`/projects/${task.project.id}`} className="link">
+            {task.project.key}
+          </Link>
+          <span className="text-ink-3">/</span>
+          {task.parent ? (
+            <>
+              <Link href={`/tasks/${task.parent.key}`} className="link">
+                {task.parent.key}
+              </Link>
+              <span className="text-ink-3">/</span>
+            </>
+          ) : null}
+          <span className={styles.key} aria-current="page">{task.key}</span>
+        </nav>
+        <div className={styles.titleRow}>
+          <span className={styles.type}><TypeIcon type={task.type} size={18} /></span>
+          {editingTitle && editable ? (
+            <div className="min-w-0 flex-1">
+              <input
+                className="input text-[18px] font-semibold"
+                aria-label="Task title"
+                value={title}
+                autoFocus
+                onChange={(event) => setTitle(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    update.mutate({ title: title.trim() });
+                    setEditingTitle(false);
+                  }
+                  if (event.key === 'Escape') {
+                    setTitle(task.title);
+                    setEditingTitle(false);
+                  }
+                }}
+                onBlur={() => {
+                  if (title.trim() && title !== task.title) update.mutate({ title: title.trim() });
                   setEditingTitle(false);
-                }
-                if (event.key === 'Escape') {
-                  setTitle(task.title);
-                  setEditingTitle(false);
+                }}
+              />
+            </div>
+          ) : (
+            <h1>
+              {editable ? (
+                <button type="button" className={styles.editTitle} onClick={() => setEditingTitle(true)}>
+                  {task.title}
+                </button>
+              ) : task.title}
+            </h1>
+          )}
+          <div className={styles.headerActions}>
+            <PriorityBadge priority={task.priority} />
+            <button
+              type="button"
+              className="btn"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(window.location.href);
+                  success('Task link copied');
+                } catch {
+                  failure('Could not copy the task link');
                 }
               }}
-              onBlur={() => {
-                if (title.trim() && title !== task.title) update.mutate({ title: title.trim() });
-                setEditingTitle(false);
-              }}
-            />
+            >
+              Copy link
+            </button>
           </div>
-        ) : (
-          <h1
-            className="min-w-0 flex-1 break-words text-2xl font-bold leading-snug md:text-[28px]"
-            onClick={() => editable && setEditingTitle(true)}
-            style={editable ? { cursor: 'text' } : undefined}
-          >
-            {task.title}
-          </h1>
-        )}
-      </div>
+        </div>
 
-      <div className="grid gap-4 lg:grid-cols-12">
-        <div className="min-w-0 space-y-4 lg:col-span-8">
-          <section className="card p-5">
-            <div className="mb-2 flex items-center justify-between">
+        <div className={styles.workflow}>
+          <span className="label">Workflow</span>
+          <ol>
+            {!workflow.some((status) => status.id === currentStatus.id) ? (
+              <li aria-current="step">{currentStatus.name}</li>
+            ) : null}
+            {workflow.map((status) => (
+              <li key={status.id} aria-current={status.id === currentStatus.id ? 'step' : undefined}>
+                {status.name}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </header>
+
+      <div className={styles.layout}>
+        <div className={styles.content}>
+          <section className={`${styles.panel} ${styles.overview}`}>
+            <div className={styles.panelHeading}>
               <h2 className="label">Description</h2>
               {editable && !editingDescription ? (
                 <button className="btn btn-ghost btn-sm" onClick={() => setEditingDescription(true)}>
@@ -170,6 +226,7 @@ export default function TaskPage() {
               <div className="flex flex-col gap-2">
                 <textarea
                   className="textarea"
+                  aria-label="Task description"
                   value={description}
                   autoFocus
                   onChange={(event) => setDescription(event.target.value)}
@@ -203,48 +260,90 @@ export default function TaskPage() {
             ) : (
               <p className="text-[13px] text-ink-3">No description yet.</p>
             )}
+
+            {subtasks.length ? (
+              <div className={styles.subsection}>
+                <div className={styles.panelHeading}>
+                  <h2 className="label">Subtasks</h2>
+                  <span className="figure text-xs text-ink-2">{completedSubtasks}/{subtasks.length} done</span>
+                </div>
+                <span className={styles.progress} aria-hidden="true">
+                  <span style={{ width: `${completedSubtasks / subtasks.length * 100}%` }} />
+                </span>
+                <ul className={styles.subtasks}>
+                  {subtasks.map((child) => (
+                    <li key={child.id}>
+                      <Link href={`/tasks/${child.key}`}>
+                        <span aria-hidden="true" className={styles.check} data-done={child.status.category === 'DONE'}>
+                          {child.status.category === 'DONE' ? '✓' : null}
+                        </span>
+                        <span className="issue-key">{child.key}</span>
+                        <span>{child.title}</span>
+                        <StatusBadge name={child.status.name} category={child.status.category} />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
+            {attachments.length > 0 || can('attachments.write') ? (
+              <div className={styles.subsection}>
+                <div className={styles.panelHeading}>
+                  <h2 className="label">Attachments · {attachments.length}</h2>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={showAttachments}>
+                    {can('attachments.write') ? 'Manage attachments' : 'View attachments'}
+                  </button>
+                </div>
+                {attachments.length ? (
+                  <div className="flex flex-wrap gap-2">
+                    {attachments.map((file) => (
+                      <span key={file.id} className={styles.file}>{file.fileName}</span>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
           </section>
 
-          {task.children && task.children.length > 0 ? (
-            <section className="card overflow-hidden">
-              <div className="flex items-center justify-between border-b px-4 py-2.5">
-                <h2 className="label">Subtasks</h2>
-                <span className="figure text-[11px] text-ink-3">
-                  {task.children.filter((child) => child.status.category === 'DONE').length}/
-                  {task.children.length} done
-                </span>
-              </div>
-              {task.children.map((child) => (
-                <Link
-                  key={child.id}
-                  href={`/tasks/${child.key}`}
-                  className="flex items-center gap-2.5 border-b px-4 py-2 last:border-0 hover:bg-surface-2"
+          <section aria-label="Task workspace" className={`${styles.panel} ${styles.workspace}`}>
+            <div role="group" aria-label="Workspace view" className={styles.tabs}>
+              {workspaceTabs.map(({ key, label }) => (
+                <button
+                  key={key}
+                  ref={key === 'attachments' ? attachmentsTab : undefined}
+                  type="button"
+                  aria-pressed={activeTab === key}
+                  aria-controls={`task-workspace-${key}`}
+                  onClick={() => setActiveTab(key)}
                 >
-                  <TypeIcon type="SUBTASK" />
-                  <span className="issue-key w-[76px] shrink-0">{child.key}</span>
-                  <span className="min-w-0 flex-1 truncate text-[13px]">{child.title}</span>
-                  <StatusBadge name={child.status.name} category={child.status.category} />
-                  {child.assignee ? (
-                    <Avatar name={child.assignee.name} hue={child.assignee.avatarHue} size={20} />
-                  ) : null}
-                </Link>
+                  {label}
+                </button>
               ))}
-            </section>
-          ) : null}
-
-          <TaskAttachments taskId={task.id} />
-          <TaskCommunications task={task} />
-          <TaskComments taskId={task.id} />
-          <TaskTimeline taskKey={task.key} />
+            </div>
+            <div id="task-workspace-comments" hidden={activeTab !== 'comments'} className={styles.comments}>
+              <TaskComments taskId={task.id} />
+            </div>
+            <div id="task-workspace-attachments" hidden={activeTab !== 'attachments'}>
+              <TaskAttachments taskId={task.id} />
+            </div>
+            <div id="task-workspace-communication" hidden={activeTab !== 'communication'}>
+              <TaskCommunications task={task} />
+            </div>
+          </section>
         </div>
 
-        <aside className="min-w-0 space-y-3 lg:col-span-4">
-          <div className="card p-3.5">
-            <h2 className="label mb-2.5">Details</h2>
+        <aside className={styles.sidebar} aria-label="Task details and activity">
+          <section className={`${styles.panel} ${styles.details}`}>
+            <div className={styles.panelHeading}>
+              <h2 className="label">Details</h2>
+              <span className={styles.key}>{task.key}</span>
+            </div>
             <div className="flex flex-col gap-2.5 text-[13px]">
               <Row label="Status">
                 {editable ? (
                   <select
+                    aria-label="Status"
                     className="select"
                     value={task.status.id}
                     onChange={(event) => update.mutate({ statusId: event.target.value })}
@@ -263,6 +362,7 @@ export default function TaskPage() {
               <Row label="Assignee">
                 {editable ? (
                   <select
+                    aria-label="Assignee"
                     className="select"
                     value={task.assignee?.id ?? ''}
                     onChange={(event) => update.mutate({ assigneeId: event.target.value || null })}
@@ -287,6 +387,7 @@ export default function TaskPage() {
               <Row label="Priority">
                 {editable ? (
                   <select
+                    aria-label="Priority"
                     className="select"
                     value={task.priority}
                     onChange={(event) => update.mutate({ priority: event.target.value })}
@@ -306,6 +407,7 @@ export default function TaskPage() {
                 {editable ? (
                   <input
                     type="date"
+                    aria-label="Due date"
                     className="input"
                     value={task.dueDate ? task.dueDate.slice(0, 10) : ''}
                     onChange={(event) =>
@@ -326,6 +428,7 @@ export default function TaskPage() {
                   <input
                     type="number"
                     min={0}
+                    aria-label="Story points"
                     className="input"
                     value={task.storyPoints ?? ''}
                     onChange={(event) =>
@@ -344,7 +447,12 @@ export default function TaskPage() {
               </Row>
 
               <Row label="Reporter">
-                <span>{task.reporter?.name ?? '—'}</span>
+                {task.reporter ? (
+                  <span className={styles.person}>
+                    <Avatar name={task.reporter.name} hue={task.reporter.avatarHue} size={20} />
+                    <span>{task.reporter.name}</span>
+                  </span>
+                ) : '—'}
               </Row>
 
               {task.labels.length > 0 ? (
@@ -366,15 +474,18 @@ export default function TaskPage() {
                 : null}
             </div>
 
-            <div className="mt-3 border-t pt-2.5 text-[11px] text-ink-3">
+            <div className={styles.timestamps}>
               <p title={formatDateTime(task.createdAt)}>Created {relative(task.createdAt)}</p>
               <p title={formatDateTime(task.updatedAt)}>Updated {relative(task.updatedAt)}</p>
               {task.completedAt ? <p>Completed {relative(task.completedAt)}</p> : null}
             </div>
-          </div>
+          </section>
 
+          <div className={styles.activity}>
+            <TaskTimeline taskKey={task.key} />
+          </div>
           {can('tasks.delete') ? (
-            <button className="btn btn-danger" onClick={() => setConfirmDelete(true)}>
+            <button type="button" className={`btn btn-danger ${styles.delete}`} onClick={() => setConfirmDelete(true)}>
               Delete task
             </button>
           ) : null}
@@ -405,9 +516,9 @@ export default function TaskPage() {
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-3">
-      <span className="label shrink-0">{label}</span>
-      <span className="min-w-0 flex-1 text-right">{children}</span>
+    <div className={styles.detailRow}>
+      <span className="label">{label}</span>
+      <span className={styles.detailValue}>{children}</span>
     </div>
   );
 }
