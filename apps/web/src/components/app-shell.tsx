@@ -246,11 +246,26 @@ function NotificationBell() {
   return (
     <div className="relative">
       <button
+        type="button"
         className="btn btn-ghost btn-sm relative"
         onClick={() => setOpen((value) => !value)}
         aria-label="Notifications"
+        aria-expanded={open}
       >
-        ◔
+        <svg
+          aria-hidden="true"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M18 9a6 6 0 0 0-12 0c0 6-2 6.5-2 8h16c0-1.5-2-2-2-8" />
+          <path d="M10 20a2 2 0 0 0 4 0" />
+        </svg>
         {data && data.unread > 0 ? (
           <span
             className="figure absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-bold"
