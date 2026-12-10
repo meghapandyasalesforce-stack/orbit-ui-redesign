@@ -9,9 +9,17 @@ import { api } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
 import { COMM_STATUS_STYLE, formatDateTime, relative } from '@/lib/format';
 import type { Channel, Communication, Page, Project } from '@/lib/types';
-import { EmptyState, Loading, Modal, Tabs, useToast } from '@/components/ui';
+import { EmptyState, ErrorNote, Loading, Modal, useToast } from '@/components/ui';
+import styles from './communications.module.css';
 
-type TabKey = 'ALL' | 'EMAIL' | 'WHATSAPP' | 'FAILED';
+const tabs = [
+  { key: 'ALL', label: 'All' },
+  { key: 'EMAIL', label: 'Email' },
+  { key: 'WHATSAPP', label: 'WhatsApp' },
+  { key: 'FAILED', label: 'Failed' },
+] as const;
+
+const emptyFilters = { search: '', projectId: '', from: '', to: '' };
 
 /**
  * The communication hub: every message on both channels, with the task,
@@ -22,13 +30,15 @@ export default function CommunicationsPage() {
   const { can } = useAuthStore();
   const { toast, success } = useToast();
 
-  const [tab, setTab] = useState<TabKey>((searchParams.get('channel') as TabKey) ?? 'ALL');
-  const [filters, setFilters] = useState({ search: '', projectId: '', from: '', to: '' });
+  const [tab, setTab] = useState(
+    () => tabs.find(({ key }) => key === searchParams.get('channel'))?.key ?? 'ALL',
+  );
+  const [filters, setFilters] = useState(emptyFilters);
   const [focus, setFocus] = useState<string | null>(searchParams.get('focus'));
   const [composing, setComposing] = useState<Channel | null>(null);
   const [page, setPage] = useState(1);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ['communications', tab, filters, page],
     queryFn: () =>
       api<Page<Communication>>('/communications', {
@@ -47,160 +57,140 @@ export default function CommunicationsPage() {
     queryFn: () => api<Page<Project>>('/projects', { query: { limit: 100 } }),
   });
 
+  function updateFilter(key: keyof typeof emptyFilters, value: string) {
+    setFilters((current) => ({ ...current, [key]: value }));
+    setPage(1);
+  }
+
+  const hasFilters = Object.values(filters).some(Boolean);
+
   return (
-    <div className="flex flex-col gap-4">
+    <div className={styles.page}>
       {toast}
 
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header className={styles.header}>
         <div>
-          <h1 className="text-[20px] font-semibold">Communications</h1>
-          <p className="mt-0.5 text-[13px] text-ink-3">
-            {data ? `${data.total} messages` : '—'} · email through Marketing Cloud, WhatsApp
-            through the Meta Cloud API
+          <h1>Communications</h1>
+          <p className="mt-2 text-sm text-ink-2">
+            {data
+              ? `${data.total} ${data.total === 1 ? 'message' : 'messages'}`
+              : 'Email and WhatsApp history'}
           </p>
         </div>
-        <div className="flex gap-2">
-          <Link className="btn" href="/whatsapp">
-            ⌾ WhatsApp inbox
-          </Link>
+        <div className={styles.actions}>
+          <Link className="btn" href="/whatsapp">WhatsApp inbox</Link>
           {can('comms.send.email') ? (
-            <button className="btn" onClick={() => setComposing('EMAIL')}>
-              ✉ New email
+            <button type="button" className="btn btn-primary" onClick={() => setComposing('EMAIL')}>
+              New email
             </button>
           ) : null}
           {can('comms.send.whatsapp') ? (
-            <button className="btn" onClick={() => setComposing('WHATSAPP')}>
-              ⌾ New WhatsApp
+            <button type="button" className="btn" onClick={() => setComposing('WHATSAPP')}>
+              New WhatsApp
             </button>
           ) : null}
         </div>
       </header>
 
-      <Tabs<TabKey>
-        active={tab}
-        onChange={(key) => {
-          setTab(key);
-          setPage(1);
-        }}
-        tabs={[
-          { key: 'ALL', label: 'All' },
-          { key: 'EMAIL', label: 'Email' },
-          { key: 'WHATSAPP', label: 'WhatsApp' },
-          { key: 'FAILED', label: 'Failed' },
-        ]}
-      />
-
-      <div className="flex flex-wrap gap-2">
-        <input
-          className="input max-w-[240px]"
-          placeholder="Subject, preview or recipient"
-          value={filters.search}
-          onChange={(event) => setFilters((f) => ({ ...f, search: event.target.value }))}
-        />
-        <select
-          className="select w-auto"
-          value={filters.projectId}
-          onChange={(event) => setFilters((f) => ({ ...f, projectId: event.target.value }))}
-        >
-          <option value="">Any project</option>
-          {(projects?.items ?? []).map((project) => (
-            <option key={project.id} value={project.id}>
-              {project.key}
-            </option>
+      <section aria-label="Message filters" className={styles.filterPanel}>
+        <div role="group" aria-label="Message type" className={styles.segments}>
+          {tabs.map(({ key, label }) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={tab === key}
+              onClick={() => {
+                setTab(key);
+                setPage(1);
+              }}
+            >
+              {label}
+            </button>
           ))}
-        </select>
-        <input
-          type="date"
-          className="input w-auto"
-          value={filters.from}
-          onChange={(event) => setFilters((f) => ({ ...f, from: event.target.value }))}
-        />
-        <input
-          type="date"
-          className="input w-auto"
-          value={filters.to}
-          onChange={(event) => setFilters((f) => ({ ...f, to: event.target.value }))}
-        />
-      </div>
+        </div>
+
+        <div className={styles.filters}>
+          <label>
+            <span>Search messages</span>
+            <input
+              type="search"
+              className="input"
+              placeholder="Subject, preview or recipient"
+              value={filters.search}
+              onChange={(event) => updateFilter('search', event.target.value)}
+            />
+          </label>
+          <label>
+            <span>Project</span>
+            <select
+              className="select"
+              value={filters.projectId}
+              onChange={(event) => updateFilter('projectId', event.target.value)}
+            >
+              <option value="">Any project</option>
+              {(projects?.items ?? []).map((project) => (
+                <option key={project.id} value={project.id}>
+                  {project.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <span>From</span>
+            <input type="date" className="input" value={filters.from} onChange={(event) => updateFilter('from', event.target.value)} />
+          </label>
+          <label>
+            <span>To</span>
+            <input type="date" className="input" value={filters.to} onChange={(event) => updateFilter('to', event.target.value)} />
+          </label>
+        </div>
+        {hasFilters ? (
+          <button
+            type="button"
+            className="btn btn-ghost self-end"
+            onClick={() => {
+              setFilters(emptyFilters);
+              setPage(1);
+            }}
+          >
+            Clear filters
+          </button>
+        ) : null}
+      </section>
 
       {isLoading ? (
         <Loading rows={8} />
-      ) : (data?.items.length ?? 0) === 0 ? (
+      ) : isError ? (
+        <ErrorNote message="Could not load messages." />
+      ) : !data?.items.length ? (
         <EmptyState
           title="No messages here"
-          hint="Messages sent from a task, a contact or a campaign all land in this list."
+          hint={hasFilters ? 'Try clearing a filter or searching for a different message.' : 'Messages sent from a task, a contact or a campaign appear here.'}
         />
       ) : (
-        <div className="card overflow-x-auto">
-          <table className="table">
-            <thead>
-              <tr>
-                <th style={{ width: 88 }}>Channel</th>
-                <th>Message</th>
-                <th style={{ width: 180 }}>To</th>
-                <th style={{ width: 96 }}>Task</th>
-                <th style={{ width: 110 }}>Status</th>
-                <th style={{ width: 110 }}>When</th>
+        <div className={styles.results}>
+          <table className={styles.table} role="table" aria-label="Messages">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader">Channel</th>
+                <th scope="col" role="columnheader">Message</th>
+                <th scope="col" role="columnheader">Recipient</th>
+                <th scope="col" role="columnheader">Task</th>
+                <th scope="col" role="columnheader">Status</th>
+                <th scope="col" role="columnheader">When</th>
               </tr>
             </thead>
-            <tbody>
-              {(data?.items ?? []).map((message) => {
-                const tone = COMM_STATUS_STYLE[message.status];
-                return (
-                  <tr key={message.id} onClick={() => setFocus(message.id)} style={{ cursor: 'pointer' }}>
-                    <td>
-                      <span
-                        className="badge"
-                        style={{
-                          background: message.channel === 'EMAIL' ? 'var(--accent-soft)' : 'var(--violet-soft)',
-                          color: message.channel === 'EMAIL' ? 'var(--accent)' : 'var(--violet)',
-                        }}
-                      >
-                        {message.channel === 'EMAIL' ? 'Email' : 'WhatsApp'}
-                      </span>
-                    </td>
-                    <td>
-                      <p className="font-medium">{message.subject ?? message.bodyPreview ?? '—'}</p>
-                      {message.subject && message.bodyPreview ? (
-                        <p className="mt-0.5 line-clamp-1 text-[12px] text-ink-3">{message.bodyPreview}</p>
-                      ) : null}
-                    </td>
-                    <td className="text-ink-2">
-                      {message.contact
-                        ? `${message.contact.firstName} ${message.contact.lastName ?? ''}`
-                        : message.toAddress}
-                    </td>
-                    <td>
-                      {message.task ? (
-                        <Link
-                          href={`/tasks/${message.task.key}`}
-                          className="issue-key hover:underline"
-                          onClick={(event) => event.stopPropagation()}
-                        >
-                          {message.task.key}
-                        </Link>
-                      ) : (
-                        <span className="text-ink-3">—</span>
-                      )}
-                    </td>
-                    <td>
-                      <span className="badge" style={{ background: tone.bg, color: tone.color }}>
-                        {message.status}
-                      </span>
-                    </td>
-                    <td className="text-[12px] text-ink-3" title={formatDateTime(message.createdAt)}>
-                      {relative(message.sentAt ?? message.createdAt)}
-                    </td>
-                  </tr>
-                );
-              })}
+            <tbody role="rowgroup">
+              {data.items.map((message) => (
+                <MessageRow key={message.id} message={message} onOpen={setFocus} />
+              ))}
             </tbody>
           </table>
         </div>
       )}
 
       {data && data.pages > 1 ? (
-        <div className="flex items-center justify-center gap-2">
+        <nav aria-label="Message pages" className={styles.pagination}>
           <button className="btn btn-sm" disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
             ← Previous
           </button>
@@ -210,7 +200,7 @@ export default function CommunicationsPage() {
           <button className="btn btn-sm" disabled={page >= data.pages} onClick={() => setPage((p) => p + 1)}>
             Next →
           </button>
-        </div>
+        </nav>
       ) : null}
 
       {focus ? <MessageDetail id={focus} onClose={() => setFocus(null)} /> : null}
@@ -222,8 +212,65 @@ export default function CommunicationsPage() {
   );
 }
 
+function MessageRow({ message, onOpen }: { message: Communication; onOpen: (id: string) => void }) {
+  const tone = COMM_STATUS_STYLE[message.status];
+  const date = message.sentAt ?? message.createdAt;
+  const title = message.subject || message.bodyPreview || 'Untitled message';
+
+  return (
+    <tr role="row" onClick={() => onOpen(message.id)}>
+      <td role="cell" className={styles.channel}>
+        <span className={`badge ${message.channel === 'EMAIL' ? styles.email : styles.whatsapp}`}>
+          {message.channel === 'EMAIL' ? 'Email' : 'WhatsApp'}
+        </span>
+      </td>
+      <td role="cell" className={styles.message}>
+        <button
+          type="button"
+          className={styles.messageTitle}
+          onClick={(event) => {
+            event.stopPropagation();
+            onOpen(message.id);
+          }}
+        >
+          {title}
+        </button>
+        {message.subject && message.bodyPreview ? (
+          <p className="mt-1 line-clamp-2 text-xs text-ink-3">{message.bodyPreview}</p>
+        ) : null}
+      </td>
+      <td role="cell" className={styles.recipient}>
+        <span className={styles.mobileLabel}>Recipient</span>
+        {message.contact
+          ? [message.contact.firstName, message.contact.lastName].filter(Boolean).join(' ')
+          : message.toAddress}
+      </td>
+      <td role="cell" className={styles.task}>
+        <span className={styles.mobileLabel}>Task</span>
+        {message.task ? (
+          <Link
+            href={`/tasks/${message.task.key}`}
+            className="issue-key hover:underline"
+            onClick={(event) => event.stopPropagation()}
+          >
+            {message.task.key}
+          </Link>
+        ) : (
+          <span className="text-ink-3">—</span>
+        )}
+      </td>
+      <td role="cell" className={styles.status}>
+        <span className="badge" style={{ background: tone.bg, color: tone.color }}>{message.status}</span>
+      </td>
+      <td role="cell" className={styles.when}>
+        <time dateTime={date} title={formatDateTime(date)}>{relative(date)}</time>
+      </td>
+    </tr>
+  );
+}
+
 function MessageDetail({ id, onClose }: { id: string; onClose: () => void }) {
-  const { data: message } = useQuery({
+  const { data: message, isError } = useQuery({
     queryKey: ['communication', id],
     queryFn: () => api<Communication>(`/communications/${id}`),
   });
@@ -231,7 +278,7 @@ function MessageDetail({ id, onClose }: { id: string; onClose: () => void }) {
   if (!message) {
     return (
       <Modal title="Message" onClose={onClose}>
-        <Loading rows={3} />
+        {isError ? <ErrorNote message="Could not load this message." /> : <Loading rows={3} />}
       </Modal>
     );
   }
