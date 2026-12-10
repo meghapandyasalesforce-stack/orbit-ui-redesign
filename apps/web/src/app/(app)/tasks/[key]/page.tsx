@@ -481,21 +481,27 @@ export default function TaskPage() {
                 : null}
             </div>
 
-            <div className={styles.timestamps}>
-              <p title={formatDateTime(task.createdAt)}>Created {relative(task.createdAt)}</p>
-              <p title={formatDateTime(task.updatedAt)}>Updated {relative(task.updatedAt)}</p>
-              {task.completedAt ? <p>Completed {relative(task.completedAt)}</p> : null}
-            </div>
+            <footer className={styles.detailsFooter}>
+              <div className={styles.timestamps}>
+                <p title={formatDateTime(task.createdAt)}>Created {relative(task.createdAt)}</p>
+                <p title={formatDateTime(task.updatedAt)}>Updated {relative(task.updatedAt)}</p>
+                {task.completedAt ? <p>Completed {relative(task.completedAt)}</p> : null}
+              </div>
+              {can('tasks.delete') ? (
+                <button
+                  type="button"
+                  className={`btn btn-ghost ${styles.delete}`}
+                  onClick={() => setConfirmDelete(true)}
+                >
+                  Delete task
+                </button>
+              ) : null}
+            </footer>
           </section>
 
           <div className={styles.activity}>
             <TaskTimeline taskKey={task.key} />
           </div>
-          {can('tasks.delete') ? (
-            <button type="button" className={`btn btn-danger ${styles.delete}`} onClick={() => setConfirmDelete(true)}>
-              Delete task
-            </button>
-          ) : null}
         </aside>
       </div>
 
