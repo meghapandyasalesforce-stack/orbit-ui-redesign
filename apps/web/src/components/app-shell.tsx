@@ -12,6 +12,7 @@ import type { Notification } from '@/lib/types';
 import { Avatar } from './ui';
 import { GlobalSearch } from './global-search';
 import { QuickCreate } from './quick-create';
+import styles from './app-shell.module.css';
 
 interface NavItem {
   href: string;
@@ -115,11 +116,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen">
       <aside
         className={clsx(
-          'fixed inset-y-0 left-0 z-40 flex w-[240px] flex-col border-r bg-surface md:translate-x-0',
+          'fixed inset-y-0 left-0 z-40 flex w-[240px] max-w-[calc(100vw-2rem)] flex-col border-r bg-surface md:translate-x-0',
+          styles.sidebar,
           sidebarOpen ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <div className="flex h-16 items-center gap-3 border-b px-4">
+        <div className={styles.brand}>
           <span
             className="flex h-9 w-9 items-center justify-center rounded-xl text-[16px] font-bold"
             style={{ background: 'var(--accent)', color: 'var(--accent-ink)' }}
@@ -132,13 +134,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-4">
+        <nav aria-label="Workspace" className={styles.navigation}>
           {NAV.map((group) => {
             const items = group.items.filter((item) => !item.permission || can(item.permission));
             if (items.length === 0) return null;
             return (
-              <div key={group.title ?? 'root'} className="mb-3">
-                {group.title ? <p className="label px-2 pb-1">{group.title}</p> : null}
+              <div key={group.title ?? 'root'} className={styles.group}>
+                {group.title ? <p className={styles.caption}>{group.title}</p> : null}
                 {items.map((item) => {
                   const active =
                     pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -146,20 +148,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <Link
                       key={item.href}
                       href={item.href}
-                      className={clsx(
-                        'mb-0.5 flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px]',
-                        active
-                          ? 'font-semibold'
-                          : 'text-ink-2 hover:bg-surface-3 hover:text-ink',
-                      )}
+                      className={styles.destination}
                       aria-current={active ? 'page' : undefined}
-                      style={
-                        active
-                          ? { background: 'var(--accent-soft)', color: 'var(--accent)' }
-                          : undefined
-                      }
                     >
-                      <span className="w-4 text-center text-[13px]">{item.glyph}</span>
+                      <span className={styles.glyph} aria-hidden="true">{item.glyph}</span>
                       {item.label}
                     </Link>
                   );
@@ -169,11 +161,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        <div className="border-t px-3 py-2.5">
-          <p className="label">Shortcuts</p>
-          <p className="mt-1 text-[11px] text-ink-3">
-            <kbd className="figure">/</kbd> search · <kbd className="figure">C</kbd> create
-          </p>
+        <div className={styles.shortcuts}>
+          <span>Shortcuts</span>
+          <span><kbd>/</kbd> Search</span>
+          <span><kbd>C</kbd> Create</span>
         </div>
       </aside>
 
@@ -256,7 +247,7 @@ function NotificationBell() {
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
           <div
-            className="card absolute right-0 z-50 mt-1 w-[330px] overflow-hidden"
+            className="card fixed inset-x-3 top-16 z-50 mt-1 min-w-0 overflow-hidden sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:w-[330px]"
             style={{ boxShadow: 'var(--shadow)' }}
           >
             <div className="flex items-center justify-between border-b px-3 py-2">
@@ -306,12 +297,12 @@ function ProfileMenu() {
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
           <div
-            className="card absolute right-0 z-50 mt-1 w-[236px] overflow-hidden"
+            className="card fixed inset-x-3 top-16 z-50 mt-1 min-w-0 overflow-hidden sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:w-[236px]"
             style={{ boxShadow: 'var(--shadow)' }}
           >
             <div className="border-b px-3 py-2.5">
               <p className="text-[13px] font-medium">{user.name}</p>
-              <p className="text-[12px] text-ink-3">{user.email}</p>
+              <p className="text-[12px] text-ink-3 [overflow-wrap:anywhere]">{user.email}</p>
               <p className="label mt-1.5">{user.role.replace('_', ' ')}</p>
             </div>
             <button

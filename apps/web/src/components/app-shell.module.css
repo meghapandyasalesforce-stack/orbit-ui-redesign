@@ -1,0 +1,100 @@
+.sidebar {
+  border-color: var(--line);
+}
+
+.brand {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 11px;
+  min-height: 64px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(125deg, var(--surface), var(--surface-2));
+}
+
+.navigation {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 12px;
+}
+
+.group + .group {
+  margin-top: 16px;
+}
+
+.caption {
+  padding: 0 10px 5px;
+  color: var(--ink-3);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.destination {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  margin-bottom: 2px;
+  padding: 5px 9px;
+  border-radius: 9px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.destination:is(:hover, :focus-visible) {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.destination[aria-current='page'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.destination[aria-current='page']::before {
+  position: absolute;
+  inset: 9px auto 9px 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent);
+  content: '';
+}
+
+.glyph {
+  display: grid;
+  width: 24px;
+  min-height: 24px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--accent);
+}
+
+.destination[aria-current='page'] .glyph {
+  background: var(--surface);
+}
+
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 9px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: 11px;
+}
+
+.shortcuts kbd {
+  padding: 1px 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+}

@@ -111,7 +111,7 @@ export default function AdminPage() {
             testing={testSfmc.isPending}
             onTest={() => testSfmc.mutate()}
             extra={
-              <div className="mt-3 flex gap-2">
+              <div className="mt-3 flex flex-wrap gap-2">
                 <button className="btn btn-sm" disabled={provision.isPending} onClick={() => provision.mutate()}>
                   {provision.isPending ? 'Creating…' : 'Provision Data Extensions'}
                 </button>

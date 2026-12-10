@@ -155,7 +155,7 @@ export default function FlightPlanPage() {
         />
       ) : (
         <>
-          <section className="grid grid-cols-2 gap-3 md:grid-cols-6">
+          <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
             {[
               ['Items', plan.summary.total, undefined],
               ['Scheduled', plan.summary.scheduled, undefined],
@@ -415,7 +415,7 @@ function AddPlanItem({
           />
         </Field>
 
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Field label="Start">
             <input
               type="date"
@@ -443,7 +443,7 @@ function AddPlanItem({
           </Field>
         </div>
 
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Field label="Type">
             <select
               className="select"
@@ -591,7 +591,7 @@ function RowDetail({
       <div className="flex flex-col gap-3">
         {error ? <ErrorNote message={error} /> : null}
 
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Field label="Start">
             <input
               type="date"

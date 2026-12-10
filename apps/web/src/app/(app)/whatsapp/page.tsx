@@ -134,7 +134,7 @@ export default function WhatsAppInboxPage() {
         />
       ) : (
         <div className="grid gap-3 lg:grid-cols-[290px_minmax(0,1fr)]">
-          <div className="card max-h-[70vh] overflow-y-auto">
+          <div className="card min-w-0 max-h-[30vh] overflow-y-auto lg:max-h-[70vh]">
             {rows.map((row) => (
               <button
                 key={row.contactId}
@@ -186,7 +186,7 @@ export default function WhatsAppInboxPage() {
             ))}
           </div>
 
-          <div className="card flex max-h-[70vh] flex-col">
+          <div className="card flex min-w-0 max-h-[70vh] flex-col">
             {!thread || !current ? (
               <div className="p-6">
                 <Loading rows={3} />
@@ -223,7 +223,7 @@ export default function WhatsAppInboxPage() {
                           className={clsx('flex', outbound ? 'justify-end' : 'justify-start')}
                         >
                           <div
-                            className="max-w-[78%] rounded-lg px-3 py-2"
+                            className="min-w-0 max-w-[92%] rounded-lg px-3 py-2 sm:max-w-[78%] [overflow-wrap:anywhere]"
                             style={{
                               background: outbound ? 'var(--accent-soft)' : 'var(--surface-3)',
                             }}
@@ -231,7 +231,7 @@ export default function WhatsAppInboxPage() {
                             <p className="whitespace-pre-wrap text-[13px] leading-relaxed">
                               {message.body ?? message.bodyPreview}
                             </p>
-                            <p className="mt-1 flex items-center gap-1.5 text-[10px] text-ink-3">
+                            <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-ink-3">
                               <span title={formatDateTime(message.sentAt ?? message.createdAt)}>
                                 {relative(message.sentAt ?? message.createdAt)}
                               </span>
@@ -271,7 +271,7 @@ export default function WhatsAppInboxPage() {
                     </p>
                   ) : thread.window.open ? (
                     <>
-                      <div className="mb-2 flex items-center justify-between">
+                      <div className="mb-2 flex flex-wrap items-center justify-between gap-1">
                         <span className="text-[11px]" style={{ color: 'var(--green)' }}>
                           Service window open — {formatWindow(thread.window.minutesRemaining)} left to
                           reply freely

@@ -302,7 +302,7 @@ function CreateSprintModal({
         <Field label="Goal" hint="One sentence the team can hold in their head.">
           <textarea className="textarea" value={goal} onChange={(event) => setGoal(event.target.value)} />
         </Field>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Start">
             <input type="date" className="input" value={startDate} onChange={(event) => setStartDate(event.target.value)} />
           </Field>

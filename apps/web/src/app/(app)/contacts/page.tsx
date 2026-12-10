@@ -346,7 +346,7 @@ function ContactModal({
       <div className="flex flex-col gap-3">
         {error ? <ErrorNote message={error} /> : null}
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="First name" required>
             <input
               className="input"
@@ -363,7 +363,7 @@ function ContactModal({
           </Field>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Email">
             <input
               type="email"
@@ -381,7 +381,7 @@ function ContactModal({
           </Field>
         </div>
 
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Field label="Company">
             <input
               className="input"

@@ -154,7 +154,7 @@ export function Modal({
     >
       <div
         ref={ref}
-        className={clsx('card w-full', appearance === 'create' && 'orbit-create-dialog')}
+        className={clsx('card w-full min-w-0 [overflow-wrap:anywhere]', appearance === 'create' && 'orbit-create-dialog')}
         style={{ maxWidth: width, boxShadow: 'var(--shadow)' }}
         role="dialog"
         aria-modal="true"
@@ -171,7 +171,7 @@ export function Modal({
         </header>
         <div className="px-5 py-4">{children}</div>
         {footer ? (
-          <footer className="flex items-center justify-end gap-2 border-t px-5 py-3">{footer}</footer>
+          <footer className="flex flex-wrap items-center justify-end gap-2 border-t px-5 py-3">{footer}</footer>
         ) : null}
       </div>
     </div>
@@ -211,13 +211,15 @@ export function Tabs<T extends string>({
   onChange: (key: T) => void;
 }) {
   return (
-    <div className="flex gap-1 border-b">
+    <div className="flex min-w-0 flex-wrap gap-x-1 gap-y-0.5 border-b">
       {tabs.map((tab) => (
         <button
           key={tab.key}
+          type="button"
+          aria-pressed={active === tab.key}
           onClick={() => onChange(tab.key)}
           className={clsx(
-            'relative px-3 py-2 text-[13px] font-medium transition-colors',
+            'relative min-h-10 max-w-full px-2 py-2 text-[13px] font-medium break-words sm:px-3',
             active === tab.key ? 'text-ink' : 'text-ink-3 hover:text-ink-2',
           )}
         >
@@ -255,11 +257,11 @@ export function Toggle({
       aria-checked={checked}
     >
       <span
-        className="relative inline-block h-[18px] w-[32px] rounded-full transition-colors"
+        className="relative inline-block h-[18px] w-[32px] rounded-full"
         style={{ background: checked ? 'var(--accent)' : 'var(--line-strong)' }}
       >
         <span
-          className="absolute top-0.5 h-[14px] w-[14px] rounded-full bg-white transition-all"
+          className="absolute top-0.5 h-[14px] w-[14px] rounded-full bg-white"
           style={{ left: checked ? 16 : 2 }}
         />
       </span>

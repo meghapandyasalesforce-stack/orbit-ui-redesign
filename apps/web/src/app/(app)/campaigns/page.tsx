@@ -87,7 +87,7 @@ export default function CampaignsPage() {
                   </span>
                 </div>
 
-                <div className="mt-2.5 grid grid-cols-4 gap-2 text-[12px]">
+                <div className="mt-2.5 grid grid-cols-2 gap-2 text-[12px] sm:grid-cols-4">
                   <Stat label="Channel" value={campaign.channel === 'EMAIL' ? 'Email' : 'WhatsApp'} />
                   <Stat label="List" value={campaign.contactList?.name ?? '—'} />
                   <Stat label="Sent" value={String(sent)} />
@@ -379,7 +379,7 @@ function CampaignModal({ onClose, onSaved }: { onClose: () => void; onSaved: () 
       <div className="flex flex-col gap-3">
         {error ? <ErrorNote message={error} /> : null}
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Code" required hint="Appears on every message this campaign sends">
             <input
               className="input font-mono uppercase"
@@ -411,7 +411,7 @@ function CampaignModal({ onClose, onSaved }: { onClose: () => void; onSaved: () 
           />
         </Field>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Template" hint="Only approved templates appear here">
             <select
               className="select"
@@ -442,7 +442,7 @@ function CampaignModal({ onClose, onSaved }: { onClose: () => void; onSaved: () 
           </Field>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Project">
             <select
               className="select"

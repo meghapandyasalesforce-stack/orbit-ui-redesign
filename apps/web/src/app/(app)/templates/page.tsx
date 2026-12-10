@@ -235,7 +235,7 @@ function TemplateModal({
       <div className="flex flex-col gap-3">
         {error ? <ErrorNote message={error} /> : null}
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Name" required>
             <input
               className="input"
@@ -281,7 +281,7 @@ function TemplateModal({
           </>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Language">
                 <input
                   className="input"
