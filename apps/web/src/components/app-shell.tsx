@@ -84,6 +84,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // Keyboard shortcuts, ignored while the user is typing somewhere.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSidebarOpen(false);
+        return;
+      }
       const target = event.target as HTMLElement | null;
       const typing =
         target?.tagName === 'INPUT' ||
@@ -115,6 +119,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen">
+      {sidebarOpen ? (
+        <button
+          type="button"
+          className={styles.backdrop}
+          aria-label="Close navigation"
+          tabIndex={-1}
+          onClick={() => setSidebarOpen(false)}
+        />
+      ) : null}
       <aside
         id="workspace-sidebar"
         className={clsx(
@@ -199,7 +212,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full min-w-0 max-w-[1440px] flex-1 p-4 md:px-8 md:py-6">{children}</main>
+        <main className="mx-auto w-full min-w-0 max-w-[1720px] flex-1 px-[clamp(12px,2vw,32px)] py-[clamp(12px,1.6vw,24px)]">{children}</main>
       </div>
 
       {searchOpen ? <GlobalSearch onClose={() => setSearchOpen(false)} /> : null}

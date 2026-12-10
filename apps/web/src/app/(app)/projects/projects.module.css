@@ -2,7 +2,7 @@
   container-type: inline-size;
   display: grid;
   min-width: 0;
-  gap: clamp(14px, 1.8vw, 24px);
+  gap: clamp(12px, 1.6vw, 22px);
 }
 
 .hero,
@@ -352,9 +352,40 @@
   text-decoration: underline;
 }
 
+@container (max-width: 479px) {
+  .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+
+  .summary > div {
+    padding: 9px 10px;
+  }
+
+  .summary > div:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .cardBottom {
+    padding-top: 12px;
+  }
+}
+
 @container (min-width: 480px) {
   .summary {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 430px) and (width < 660px) {
+  .filters {
+    grid-template-columns: minmax(0, 2fr) minmax(110px, 1fr);
+  }
+
+  .filters input {
+    grid-column: 1 / -1;
   }
 }
 

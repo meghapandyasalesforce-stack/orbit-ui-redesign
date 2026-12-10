@@ -1,3 +1,10 @@
+.backdrop {
+  position: fixed;
+  z-index: 35;
+  inset: 4rem 0 0;
+  background: rgb(15 41 45 / 25%);
+}
+
 .sidebar {
   border-color: var(--line);
 }
@@ -100,6 +107,10 @@
 }
 
 @media (min-width: 48rem) {
+  .backdrop {
+    display: none;
+  }
+
   .sidebar.rail {
     width: 68px;
   }
