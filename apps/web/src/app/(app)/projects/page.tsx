@@ -315,7 +315,6 @@ function CreateProjectModal({
   return (
     <Modal
       title="New project"
-      appearance="create"
       subtitle="The key becomes the prefix on every issue — pick one you can say out loud."
       onClose={onClose}
       footer={
@@ -344,16 +343,21 @@ function CreateProjectModal({
           />
         </Field>
 
-        <Field label="Key" required hint="2–10 characters. Issues will read like FNP-101.">
-          <input
-            className="input font-mono uppercase"
-            value={key}
-            onChange={(event) => {
-              setKeyTouched(true);
-              setKey(event.target.value.toUpperCase());
-            }}
-            maxLength={10}
-          />
+        <Field label="Key" required hint="2–10 characters. Start with a letter and use only letters or numbers.">
+          <span className={styles.keyField}>
+            <input
+              className="input font-mono uppercase"
+              value={key}
+              onChange={(event) => {
+                setKeyTouched(true);
+                setKey(event.target.value.toUpperCase());
+              }}
+              maxLength={10}
+            />
+            {/^[A-Z][A-Z0-9]{1,9}$/.test(key) ? (
+              <span className={styles.keyPreview} aria-hidden="true">{key}-101</span>
+            ) : null}
+          </span>
         </Field>
 
         <Field label="Description">

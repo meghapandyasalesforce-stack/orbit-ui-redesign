@@ -11,6 +11,7 @@ import {
   TYPE_GLYPH,
 } from '@/lib/format';
 import type { Priority, StatusCategory } from '@/lib/types';
+import dialogStyles from './modal.module.css';
 
 export function Avatar({
   name,
@@ -119,7 +120,6 @@ export function Modal({
   children,
   footer,
   width = 560,
-  appearance,
 }: {
   title: string;
   subtitle?: string;
@@ -127,10 +127,10 @@ export function Modal({
   children: React.ReactNode;
   footer?: React.ReactNode;
   width?: number;
-  appearance?: 'create';
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  const subtitleId = useId();
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -143,35 +143,35 @@ export function Modal({
 
   return (
     <div
-      className={clsx(
-        'fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4',
-        appearance === 'create' ? 'orbit-create-backdrop' : 'pt-[6vh]',
-      )}
-      style={{ background: 'rgba(12, 15, 22, 0.45)' }}
+      className={dialogStyles.backdrop}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
       <div
         ref={ref}
-        className={clsx('card w-full min-w-0 [overflow-wrap:anywhere]', appearance === 'create' && 'orbit-create-dialog')}
-        style={{ maxWidth: width, boxShadow: 'var(--shadow)' }}
+        className={dialogStyles.dialog}
+        style={{ maxWidth: width }}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        aria-describedby={subtitle ? subtitleId : undefined}
       >
-        <header className="flex items-start justify-between gap-4 border-b px-5 py-3.5">
-          <div>
-            <h2 id={titleId} className="text-[15px] font-semibold">{title}</h2>
-            {subtitle ? <p className="mt-0.5 text-[12px] text-ink-3">{subtitle}</p> : null}
+        <header className={dialogStyles.header}>
+          <div className="min-w-0">
+            <h2 id={titleId}>{title}</h2>
+            {subtitle ? <p id={subtitleId}>{subtitle}</p> : null}
           </div>
-          <button className="btn btn-ghost btn-sm" onClick={onClose} aria-label="Close">
-            ✕
+          <button type="button" className={`btn btn-ghost ${dialogStyles.close}`} onClick={onClose} aria-label="Close">
+            ×
           </button>
         </header>
-        <div className="px-5 py-4">{children}</div>
+        <div className={dialogStyles.body}>{children}</div>
         {footer ? (
-          <footer className="flex flex-wrap items-center justify-end gap-2 border-t px-5 py-3">{footer}</footer>
+          <footer className={dialogStyles.footer}>
+            <span className={dialogStyles.shortcut}><kbd>Esc</kbd> to close</span>
+            <div className={dialogStyles.actions}>{footer}</div>
+          </footer>
         ) : null}
       </div>
     </div>

@@ -498,3 +498,26 @@
     grid-column: auto;
   }
 }
+
+.keyField {
+  position: relative;
+  display: block;
+}
+
+.keyField:has(.keyPreview) input {
+  padding-inline-end: 110px;
+}
+
+.keyPreview {
+  position: absolute;
+  inset-inline-end: 9px;
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 2px 5px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: 600 10px var(--mono);
+}

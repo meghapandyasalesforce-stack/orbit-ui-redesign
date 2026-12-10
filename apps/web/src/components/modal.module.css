@@ -1,0 +1,198 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  padding-block: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-bottom));
+  padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+  background: rgb(12 35 41 / 34%);
+  backdrop-filter: blur(3px);
+}
+
+.dialog {
+  --dialog-padding: clamp(15px, 3vw, 24px);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 16px 45px rgb(0 25 31 / 23%);
+}
+
+.header {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 15px var(--dialog-padding);
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(155deg, var(--surface-2), var(--surface));
+}
+
+.header h2 {
+  font-size: clamp(18px, 3vw, 22px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.header p {
+  margin-top: 5px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.header .close {
+  flex-shrink: 0;
+  width: 36px;
+  min-height: 36px;
+  margin: -5px -5px -5px 0;
+  padding: 0;
+  border-radius: 9px;
+  color: var(--ink-2);
+  font-size: 22px;
+}
+
+.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px var(--dialog-padding);
+}
+
+.body :global(.label) {
+  color: var(--ink-2);
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .055em;
+}
+
+.body :is(:global(.input), :global(.select), :global(.textarea)) {
+  min-height: 42px;
+  border-color: var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+.body :global(.textarea) {
+  min-height: 96px;
+}
+
+.body :is(:global(.input), :global(.select), :global(.textarea)):focus {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent-soft);
+}
+
+.footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px var(--dialog-padding);
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.shortcut {
+  color: var(--ink-2);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.shortcut kbd {
+  margin-right: 3px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 1px 4px;
+  background: var(--surface);
+  font-family: var(--mono);
+}
+
+.actions {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.actions :global(.btn) {
+  min-height: 40px;
+  height: auto;
+  max-width: 100%;
+  border-radius: 10px;
+  padding: 7px 12px;
+  white-space: normal;
+  text-align: center;
+}
+
+.actions :global(.btn-primary):disabled {
+  opacity: 1;
+  border-color: var(--surface-3);
+  background: var(--surface-3);
+  color: var(--ink-2);
+}
+
+.footer:has(.actions > :nth-child(3)) .shortcut {
+  display: none;
+}
+
+@media (max-width: 36rem), (pointer: coarse), (max-height: 420px) {
+  .shortcut {
+    display: none;
+  }
+}
+
+@media (max-width: 36rem) {
+  .backdrop {
+    padding: 8px;
+    padding-block: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom));
+    padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
+  }
+
+  .dialog {
+    border-radius: 15px;
+  }
+
+  .header .close {
+    width: 44px;
+    min-height: 44px;
+  }
+
+  .body :is(:global(.input), :global(.select), :global(.textarea)) {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .actions > :global(.btn) {
+    flex: 1 1 auto;
+    min-height: 44px;
+    margin-inline: 0;
+  }
+}
+
+@media (max-height: 420px) {
+  .header,
+  .footer {
+    padding-block: 7px;
+  }
+
+  .body {
+    padding-block: 10px;
+  }
+}

@@ -314,29 +314,6 @@ h3 {
   max-width: 100%;
 }
 
-.orbit-create-backdrop {
-  backdrop-filter: blur(3px);
-}
-
-.orbit-create-dialog {
-  margin-block: auto;
-  border-radius: 20px;
-}
-
-.orbit-create-dialog > header,
-.orbit-create-dialog > footer {
-  padding: 16px 24px;
-}
-
-.orbit-create-dialog > header h2 {
-  font-size: 18px;
-}
-
-.orbit-create-dialog > header + div {
-  padding: 20px 24px;
-}
-
-.orbit-create-dialog .btn-primary,
 .orbit-login .btn-primary {
   height: 42px;
 }

@@ -87,7 +87,6 @@ export function QuickCreate({
   return (
     <Modal
       title="Create task"
-      appearance="create"
       width={600}
       subtitle="The issue key is allocated from the project."
       onClose={onClose}
