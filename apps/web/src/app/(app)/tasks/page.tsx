@@ -3,13 +3,13 @@
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { StatTile } from '@/components/charts';
 import { QuickCreate } from '@/components/quick-create';
 import { TaskTable } from '@/components/task-table';
 import { EmptyState, Loading, useToast } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
 import type { Label, Page, Project, Task, TeamMemberSummary, WorkflowStatus } from '@/lib/types';
+import styles from './tasks.module.css';
 
 const DEFAULT_FILTERS = {
   projectId: '',
@@ -63,7 +63,7 @@ export default function TasksPage() {
         api<Page<Task>>('/tasks', { query: { ...query, statusCategory: 'DONE' } }),
         api<Page<Task>>('/tasks', { query: { ...query, overdue: true } }),
       ]);
-      return { open: toDo.total + inProgress.total, completed: completed.total, overdue: overdue.total };
+      return { toDo: toDo.total, inProgress: inProgress.total, completed: completed.total, overdue: overdue.total };
     },
   });
   const { data: statuses } = useQuery({
@@ -80,97 +80,123 @@ export default function TasksPage() {
   });
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className={styles.page}>
       {toast}
 
-      <header className="orbit-page-header flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold md:text-[28px]">Tasks</h1>
-          <p className="mt-0.5 text-[13px] text-ink-3">
-            {(projects?.items ?? []).length === 0
-              ? 'Issues live in a project — create one to start'
-              : data
-                ? `${data.total} issue${data.total === 1 ? '' : 's'} match these filters`
-                : '—'}
-          </p>
+      <header className={styles.hero}>
+        <div className={styles.heroTop}>
+          <div>
+            <p className={styles.eyebrow}>Issue tracker</p>
+            <h1>Tasks</h1>
+            <p className={styles.caption}>
+              {projects && projects.items.length === 0
+                ? 'Create a project to start adding issues'
+                : data
+                  ? `${data.total} issue${data.total === 1 ? ' matches' : 's match'} these filters`
+                  : 'Browse and filter project issues'}
+            </p>
+          </div>
+          {can('tasks.manage') ? (
+            <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>
+              + Create issue
+            </button>
+          ) : null}
         </div>
-        {can('tasks.manage') ? (
-          <button className="btn btn-primary" onClick={() => setCreating(true)}>
-            + Create task
-          </button>
+
+        {totals ? (
+          <dl aria-label="Task totals" className={styles.summary}>
+            <div>
+              <dt>Open issues</dt>
+              <dd><strong>{totals.toDo + totals.inProgress}</strong><span>{totals.toDo} to do · {totals.inProgress} in progress</span></dd>
+            </div>
+            <div>
+              <dt>Completed</dt>
+              <dd><strong>{totals.completed}</strong><span>{totals.completed === 1 ? 'Issue' : 'Issues'} done</span></dd>
+            </div>
+            <div>
+              <dt>Attention needed</dt>
+              <dd><strong className={styles.overdueCount}>{totals.overdue}</strong><span>Overdue</span></dd>
+            </div>
+          </dl>
         ) : null}
       </header>
 
-      {totals ? (
-        <section aria-label="Task totals" className="grid gap-3 sm:grid-cols-3">
-          <StatTile label="Open issues" value={totals.open} />
-          <StatTile label="Completed" value={totals.completed} tone="good" />
-          <StatTile label="Overdue" value={totals.overdue} tone={totals.overdue ? 'bad' : 'default'} />
-        </section>
-      ) : null}
-
-      <div className="card orbit-filter-bar flex flex-wrap items-center gap-2 p-3">
-        <input
-          className="input max-w-[240px]"
-          placeholder="Search key, title or description"
-          value={filters.search}
-          onChange={(event) => set('search', event.target.value)}
-        />
-        <select className="select w-auto" value={filters.projectId} onChange={(event) => set('projectId', event.target.value)}>
-          <option value="">All projects</option>
-          {(projects?.items ?? []).map((project) => (
-            <option key={project.id} value={project.id}>
-              {project.key}
-            </option>
-          ))}
-        </select>
-        <select className="select w-auto" value={filters.statusId} onChange={(event) => set('statusId', event.target.value)}>
-          <option value="">Any status</option>
-          {(statuses ?? []).map((status) => (
-            <option key={status.id} value={status.id}>
-              {status.name}
-            </option>
-          ))}
-        </select>
-        <select className="select w-auto" value={filters.assigneeId} onChange={(event) => set('assigneeId', event.target.value)}>
-          <option value="">Anyone</option>
-          {(people ?? []).map((person) => (
-            <option key={person.id} value={person.id}>
-              {person.name}
-            </option>
-          ))}
-        </select>
-        <select className="select w-auto" value={filters.type} onChange={(event) => set('type', event.target.value)}>
-          <option value="">Any type</option>
-          {['EPIC', 'STORY', 'TASK', 'BUG', 'SUBTASK', 'CAMPAIGN', 'COMMUNICATION'].map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </select>
-        <select className="select w-auto" value={filters.priority} onChange={(event) => set('priority', event.target.value)}>
-          <option value="">Any priority</option>
-          {['HIGHEST', 'HIGH', 'MEDIUM', 'LOW', 'LOWEST'].map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </select>
-        <select className="select w-auto" value={filters.labelId} onChange={(event) => set('labelId', event.target.value)}>
-          <option value="">Any label</option>
-          {(labels ?? []).map((label) => (
-            <option key={label.id} value={label.id}>
-              {label.name}
-            </option>
-          ))}
-        </select>
-        <label className="flex items-center gap-1.5 text-[13px]">
-          <input type="checkbox" checked={filters.overdue} onChange={(event) => set('overdue', event.target.checked)} />
-          Overdue only
-        </label>
+      <section aria-label="Issue filters" className={styles.filterPanel}>
+        <div className={styles.filterTop}>
+          <div role="group" aria-label="Issue status" className={styles.statusFilters}>
+            <button type="button" aria-pressed={filters.statusId === ''} onClick={() => set('statusId', '')}>
+              All
+            </button>
+            {(statuses ?? []).map((status) => (
+              <button
+                key={status.id}
+                type="button"
+                aria-pressed={filters.statusId === status.id}
+                onClick={() => set('statusId', status.id)}
+              >
+                {status.name}
+              </button>
+            ))}
+          </div>
+          <label className={styles.overdue}>
+            <input type="checkbox" checked={filters.overdue} onChange={(event) => set('overdue', event.target.checked)} />
+            Overdue only
+          </label>
+        </div>
+        <div className={styles.fields}>
+          <input
+            type="search"
+            className="input"
+            aria-label="Search issues"
+            placeholder="Search key, title or description"
+            value={filters.search}
+            onChange={(event) => set('search', event.target.value)}
+          />
+          <select className="select" aria-label="Project" value={filters.projectId} onChange={(event) => set('projectId', event.target.value)}>
+            <option value="">All projects</option>
+            {(projects?.items ?? []).map((project) => (
+              <option key={project.id} value={project.id}>
+                {project.key}
+              </option>
+            ))}
+          </select>
+          <select className="select" aria-label="Assignee" value={filters.assigneeId} onChange={(event) => set('assigneeId', event.target.value)}>
+            <option value="">Anyone</option>
+            {(people ?? []).map((person) => (
+              <option key={person.id} value={person.id}>
+                {person.name}
+              </option>
+            ))}
+          </select>
+          <select className="select" aria-label="Issue type" value={filters.type} onChange={(event) => set('type', event.target.value)}>
+            <option value="">Any type</option>
+            {['EPIC', 'STORY', 'TASK', 'BUG', 'SUBTASK', 'CAMPAIGN', 'COMMUNICATION'].map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+          <select className="select" aria-label="Priority" value={filters.priority} onChange={(event) => set('priority', event.target.value)}>
+            <option value="">Any priority</option>
+            {['HIGHEST', 'HIGH', 'MEDIUM', 'LOW', 'LOWEST'].map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+          <select className="select" aria-label="Label" value={filters.labelId} onChange={(event) => set('labelId', event.target.value)}>
+            <option value="">Any label</option>
+            {(labels ?? []).map((label) => (
+              <option key={label.id} value={label.id}>
+                {label.name}
+              </option>
+            ))}
+          </select>
+        </div>
         {Object.values(filters).some(Boolean) ? (
           <button
-            className="btn btn-ghost ml-auto"
+            type="button"
+            className="btn btn-ghost self-end"
             onClick={() => {
               setFilters(DEFAULT_FILTERS);
               setPage(1);
@@ -179,7 +205,7 @@ export default function TasksPage() {
             Reset filters
           </button>
         ) : null}
-      </div>
+      </section>
 
       {isLoading ? (
         <Loading rows={8} />
@@ -199,15 +225,17 @@ export default function TasksPage() {
           }
         />
       ) : (
-        <TaskTable
-          tasks={data?.items ?? []}
-          emptyTitle="No matching tasks"
-          emptyHint="Try clearing a filter or searching another issue key."
-        />
+        <div className={styles.results}>
+          <TaskTable
+            tasks={data?.items ?? []}
+            emptyTitle="No matching tasks"
+            emptyHint="Try clearing a filter or searching another issue key."
+          />
+        </div>
       )}
 
       {data && data.pages > 1 ? (
-        <div className="flex items-center justify-center gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-2">
           <button className="btn btn-sm" disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
             ← Previous
           </button>
