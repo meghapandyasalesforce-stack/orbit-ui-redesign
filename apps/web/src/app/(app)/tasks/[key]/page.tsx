@@ -211,106 +211,134 @@ export default function TaskPage() {
       </header>
 
       <div className={styles.layout}>
-        <section className={`${styles.panel} ${styles.overview}`}>
-          <div className={styles.panelHeading}>
-            <h2 className="label">Description</h2>
-            {editable && !editingDescription ? (
-              <button
-                type="button"
-                className={`btn ${styles.editDescription}`}
-                onClick={() => setEditingDescription(true)}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="m16 3 5 5L9 20l-6 1 1-6L16 3ZM13 6l5 5" />
-                </svg>
-                Edit
-              </button>
-            ) : null}
-          </div>
-
-          {editingDescription ? (
-            <div className="flex flex-col gap-2">
-              <textarea
-                className="textarea"
-                aria-label="Task description"
-                value={description}
-                autoFocus
-                onChange={(event) => setDescription(event.target.value)}
-                style={{ minHeight: 160 }}
-              />
-              <div className="flex justify-end gap-2">
+        <div className={styles.content}>
+          <section className={`${styles.panel} ${styles.overview}`}>
+            <div className={styles.panelHeading}>
+              <h2 className="label">Description</h2>
+              {editable && !editingDescription ? (
                 <button
-                  className="btn btn-sm"
-                  onClick={() => {
-                    setDescription(task.description ?? '');
-                    setEditingDescription(false);
-                  }}
+                  type="button"
+                  className={`btn ${styles.editDescription}`}
+                  onClick={() => setEditingDescription(true)}
                 >
-                  Cancel
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="m16 3 5 5L9 20l-6 1 1-6L16 3ZM13 6l5 5" />
+                  </svg>
+                  Edit
                 </button>
-                <button
-                  className="btn btn-sm btn-primary"
-                  onClick={() => {
-                    update.mutate({ description });
-                    setEditingDescription(false);
-                  }}
-                >
-                  Save
-                </button>
-              </div>
-            </div>
-          ) : task.description ? (
-            <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-ink-2">
-              {task.description}
-            </p>
-          ) : (
-            <p className="text-[13px] text-ink-3">No description yet.</p>
-          )}
-
-          {subtasks.length ? (
-            <div className={styles.subsection}>
-              <div className={styles.panelHeading}>
-                <h2 className="label">Subtasks</h2>
-                <span className="figure text-xs text-ink-2">{completedSubtasks}/{subtasks.length} done</span>
-              </div>
-              <span className={styles.progress} aria-hidden="true">
-                <span style={{ width: `${completedSubtasks / subtasks.length * 100}%` }} />
-              </span>
-              <ul className={styles.subtasks}>
-                {subtasks.map((child) => (
-                  <li key={child.id}>
-                    <Link href={`/tasks/${child.key}`}>
-                      <span aria-hidden="true" className={styles.check} data-done={child.status.category === 'DONE'}>
-                        {child.status.category === 'DONE' ? '✓' : null}
-                      </span>
-                      <span className="issue-key">{child.key}</span>
-                      <span>{child.title}</span>
-                      <StatusBadge name={child.status.name} category={child.status.category} />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-
-          {attachments.length > 0 || can('attachments.write') ? (
-            <div className={styles.subsection}>
-              <div className={styles.panelHeading}>
-                <h2 className="label">Attachments · {attachments.length}</h2>
-                <button type="button" className="btn btn-ghost btn-sm" onClick={showAttachments}>
-                  {can('attachments.write') ? 'Manage attachments' : 'View attachments'}
-                </button>
-              </div>
-              {attachments.length ? (
-                <div className="flex flex-wrap gap-2">
-                  {attachments.map((file) => (
-                    <span key={file.id} className={styles.file}>{file.fileName}</span>
-                  ))}
-                </div>
               ) : null}
             </div>
-          ) : null}
-        </section>
+
+            {editingDescription ? (
+              <div className="flex flex-col gap-2">
+                <textarea
+                  className="textarea"
+                  aria-label="Task description"
+                  value={description}
+                  autoFocus
+                  onChange={(event) => setDescription(event.target.value)}
+                  style={{ minHeight: 160 }}
+                />
+                <div className="flex justify-end gap-2">
+                  <button
+                    className="btn btn-sm"
+                    onClick={() => {
+                      setDescription(task.description ?? '');
+                      setEditingDescription(false);
+                    }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    className="btn btn-sm btn-primary"
+                    onClick={() => {
+                      update.mutate({ description });
+                      setEditingDescription(false);
+                    }}
+                  >
+                    Save
+                  </button>
+                </div>
+              </div>
+            ) : task.description ? (
+              <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-ink-2">
+                {task.description}
+              </p>
+            ) : (
+              <p className="text-[13px] text-ink-3">No description yet.</p>
+            )}
+
+            {subtasks.length ? (
+              <div className={styles.subsection}>
+                <div className={styles.panelHeading}>
+                  <h2 className="label">Subtasks</h2>
+                  <span className="figure text-xs text-ink-2">{completedSubtasks}/{subtasks.length} done</span>
+                </div>
+                <span className={styles.progress} aria-hidden="true">
+                  <span style={{ width: `${completedSubtasks / subtasks.length * 100}%` }} />
+                </span>
+                <ul className={styles.subtasks}>
+                  {subtasks.map((child) => (
+                    <li key={child.id}>
+                      <Link href={`/tasks/${child.key}`}>
+                        <span aria-hidden="true" className={styles.check} data-done={child.status.category === 'DONE'}>
+                          {child.status.category === 'DONE' ? '✓' : null}
+                        </span>
+                        <span className="issue-key">{child.key}</span>
+                        <span>{child.title}</span>
+                        <StatusBadge name={child.status.name} category={child.status.category} />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
+            {attachments.length > 0 || can('attachments.write') ? (
+              <div className={styles.subsection}>
+                <div className={styles.panelHeading}>
+                  <h2 className="label">Attachments · {attachments.length}</h2>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={showAttachments}>
+                    {can('attachments.write') ? 'Manage attachments' : 'View attachments'}
+                  </button>
+                </div>
+                {attachments.length ? (
+                  <div className="flex flex-wrap gap-2">
+                    {attachments.map((file) => (
+                      <span key={file.id} className={styles.file}>{file.fileName}</span>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </section>
+
+          <section aria-label="Task workspace" className={`${styles.panel} ${styles.workspace}`}>
+            <div role="group" aria-label="Workspace view" className={styles.tabs}>
+              {workspaceTabs.map(({ key, label }) => (
+                <button
+                  key={key}
+                  ref={key === 'attachments' ? attachmentsTab : undefined}
+                  type="button"
+                  aria-pressed={activeTab === key}
+                  aria-controls={`task-workspace-${key}`}
+                  onClick={() => setActiveTab(key)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div id="task-workspace-comments" hidden={activeTab !== 'comments'} className={styles.comments}>
+              <TaskComments taskId={task.id} />
+            </div>
+            <div id="task-workspace-attachments" hidden={activeTab !== 'attachments'}>
+              <TaskAttachments taskId={task.id} />
+            </div>
+            <div id="task-workspace-communication" hidden={activeTab !== 'communication'}>
+              <TaskCommunications task={task} />
+            </div>
+          </section>
+        </div>
 
         <aside className={styles.sidebar} aria-label="Task details and activity">
           <section className={`${styles.panel} ${styles.details}`}>
@@ -475,32 +503,6 @@ export default function TaskPage() {
             <TaskTimeline taskKey={task.key} />
           </div>
         </aside>
-
-        <section aria-label="Task workspace" className={`${styles.panel} ${styles.workspace}`}>
-          <div role="group" aria-label="Workspace view" className={styles.tabs}>
-            {workspaceTabs.map(({ key, label }) => (
-              <button
-                key={key}
-                ref={key === 'attachments' ? attachmentsTab : undefined}
-                type="button"
-                aria-pressed={activeTab === key}
-                aria-controls={`task-workspace-${key}`}
-                onClick={() => setActiveTab(key)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <div id="task-workspace-comments" hidden={activeTab !== 'comments'} className={styles.comments}>
-            <TaskComments taskId={task.id} />
-          </div>
-          <div id="task-workspace-attachments" hidden={activeTab !== 'attachments'}>
-            <TaskAttachments taskId={task.id} />
-          </div>
-          <div id="task-workspace-communication" hidden={activeTab !== 'communication'}>
-            <TaskCommunications task={task} />
-          </div>
-        </section>
       </div>
 
       {confirmDelete ? (
