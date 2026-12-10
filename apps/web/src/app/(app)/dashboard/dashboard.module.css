@@ -1,0 +1,248 @@
+.dashboard {
+  container-type: inline-size;
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  padding: clamp(20px, 3vw, 36px);
+  border-radius: 20px;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at top right, #207f83, transparent 56%),
+    linear-gradient(115deg, #0b3f46, #115e67);
+}
+
+.title {
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 700;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.scope {
+  margin-top: 8px;
+  font-size: 14px;
+  color: #d4eeed;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.filters select {
+  width: clamp(128px, 14vw, 210px);
+  max-width: 100%;
+  min-height: 34px;
+}
+
+.filters button {
+  min-height: 32px;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.metrics > div {
+  min-width: 0;
+  min-height: 88px;
+  padding: 14px 16px;
+  border-radius: 14px;
+}
+
+.metrics > div:first-child {
+  grid-column: span 2;
+}
+
+@container (min-width: 540px) {
+  .metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 930px) {
+  .metrics {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .metrics > div:first-child {
+    grid-column: auto;
+  }
+}
+
+@container (max-width: 430px) {
+  .filters {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .filters select {
+    width: 100%;
+  }
+
+  .filters > div {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .filters button {
+    padding-inline: 3px;
+    white-space: normal;
+  }
+}
+
+.metrics p:nth-child(2) {
+  color: var(--ink-2);
+}
+
+.insights {
+  display: grid;
+  gap: 16px;
+}
+
+@container (min-width: 860px) {
+  .insights {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  }
+}
+
+.panel {
+  min-width: 0;
+  padding: clamp(16px, 2vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 2px 8px rgb(15 41 45 / 4%);
+}
+
+.panelHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.panelHeader h2,
+.panelHeader h3,
+.panelTitle {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.panelTitle {
+  margin-bottom: 14px;
+}
+
+.rangeLabel,
+.projectKey {
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 7px;
+}
+
+.workList {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+}
+
+.person,
+.project {
+  display: grid;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 0;
+}
+
+.person {
+  grid-template-columns: max-content minmax(0, 1fr) minmax(28px, 1fr) minmax(22px, max-content);
+  border-bottom: 1px solid var(--surface-3);
+}
+
+.project {
+  grid-template-columns: max-content minmax(0, 1fr) minmax(22px, max-content);
+  padding-inline: 8px;
+  border-radius: 10px;
+}
+
+.project:hover,
+.project:focus-visible {
+  background: var(--surface-2);
+}
+
+.workBar {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-3);
+}
+
+.workBar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.project .workBar {
+  grid-column: 2 / 4;
+}
+
+.unassigned {
+  width: fit-content;
+  margin-top: 12px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: var(--amber);
+  background: var(--amber-soft);
+  font-size: 12px;
+}
+
+.channelMetrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.channelMetrics > div {
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+@container (min-width: 540px) and (max-width: 780px) {
+  .channelMetrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 930px) {
+  .channelMetrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

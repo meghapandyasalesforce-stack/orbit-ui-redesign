@@ -8,6 +8,7 @@ import { Avatar, Loading } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
 import type { Page, Project } from '@/lib/types';
+import styles from './dashboard.module.css';
 
 interface Summary {
   range: { from: string; to: string; label: string };
@@ -59,15 +60,15 @@ export default function DashboardPage() {
 
   const query = { range, projectId: projectId || undefined };
 
-  const { data: summary, isLoading } = useQuery({
+  const { data: summary, isLoading, isError, refetch } = useQuery({
     queryKey: ['dashboard', 'summary', range, projectId],
     queryFn: () => api<Summary>('/dashboard', { query }),
   });
-  const { data: trends } = useQuery({
+  const { data: trends, isPending: trendsPending, isError: trendsError } = useQuery({
     queryKey: ['dashboard', 'trends', range, projectId],
     queryFn: () => api<Trends>('/dashboard/trends', { query }),
   });
-  const { data: breakdown } = useQuery({
+  const { data: breakdown, isPending: breakdownPending } = useQuery({
     queryKey: ['dashboard', 'breakdown', range, projectId],
     queryFn: () => api<Breakdown>('/dashboard/breakdown', { query }),
   });
@@ -76,28 +77,38 @@ export default function DashboardPage() {
     queryFn: () => api<Page<Project>>('/projects', { query: { limit: 100 } }),
   });
 
+  const projectName = projects?.items.find((project) => project.id === projectId)?.name;
+  const firstName = user?.name.split(' ')[0];
+  const assigneeMax = Math.max(1, ...(breakdown?.byAssignee.map((row) => row.count) ?? []));
+  const projectMax = Math.max(1, ...(breakdown?.byProject.map((row) => row.count) ?? []));
+  const hasActivity = trends?.buckets.some(({ created, completed, email, whatsapp }) =>
+    created || completed || email || whatsapp,
+  );
+  const breakdownMessage = breakdownPending ? 'Loading work…' : 'Could not load work breakdown.';
+
   return (
-    <div className="flex flex-col gap-5">
-      <header className="orbit-page-header flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold md:text-[28px]">
-            {greeting()}, {user?.name.split(' ')[0]}
+    <div className={styles.dashboard}>
+      <header className={styles.hero}>
+        <div className="min-w-0">
+          <h1 className={styles.title}>
+            {greeting()}{firstName ? `, ${firstName}` : ''}
           </h1>
-          <p className="mt-0.5 text-[13px] text-ink-3">
-            {summary?.range.label ?? '—'} across{' '}
-            {projectId ? projects?.items.find((p) => p.id === projectId)?.name : 'every project'}
+          <p className={styles.scope}>
+            {summary?.range.label && `${summary.range.label} · `}
+            {projectName ?? 'All projects'}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className={styles.filters}>
           <select
-            className="select w-auto"
+            aria-label="Project"
+            className="select"
             value={projectId}
             onChange={(event) => setProjectId(event.target.value)}
           >
             <option value="">All projects</option>
             {(projects?.items ?? []).map((project) => (
               <option key={project.id} value={project.id}>
-                {project.key}
+                {project.name}
               </option>
             ))}
           </select>
@@ -105,13 +116,18 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      {isLoading || !summary ? (
+      {isLoading ? (
         <Loading rows={3} />
+      ) : isError || !summary ? (
+        <div className={styles.panel} role="alert">
+          <p>Could not load the dashboard.</p>
+          <button type="button" className="btn mt-3" onClick={() => void refetch()}>Try again</button>
+        </div>
       ) : summary.work.projects === 0 ? (
         <GetStarted />
       ) : (
         <>
-          <section className="orbit-metrics grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7">
+          <section aria-label="Work overview" className={styles.metrics}>
             <StatTile label="Open tasks" value={summary.work.openTasks} />
             <StatTile
               label="Overdue"
@@ -125,16 +141,17 @@ export default function DashboardPage() {
             <StatTile label="Projects" value={summary.work.activeProjects} hint={`${summary.work.projects} total`} />
           </section>
 
-          <section className="grid gap-4 lg:grid-cols-3">
-            <div className="card p-5 md:p-6 lg:col-span-2">
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-[14px] font-semibold">Throughput</h2>
-                <span className="label">{summary.range.label}</span>
+          <section className={styles.insights}>
+            <div className={styles.panel}>
+              <div className={styles.panelHeader}>
+                <h2>Throughput</h2>
+                <span className={styles.rangeLabel}>{summary.range.label}</span>
               </div>
-              {trends && trends.buckets.length > 0 ? (
+              {trends && hasActivity ? (
                 <BarSeries
                   data={trends.buckets}
-                  height={140}
+                  height={156}
+                  formatDateLabel={formatChartDate}
                   series={[
                     { key: 'created', label: 'Created', color: 'var(--line-strong)' },
                     { key: 'completed', label: 'Completed', color: 'var(--green)' },
@@ -143,12 +160,14 @@ export default function DashboardPage() {
                   ]}
                 />
               ) : (
-                <p className="py-8 text-center text-[13px] text-ink-3">No activity in this window</p>
+                <p className="py-8 text-center text-[13px] text-ink-3">
+                  {trendsPending ? 'Loading activity…' : trendsError ? 'Could not load activity.' : 'No activity in this window'}
+                </p>
               )}
             </div>
 
-            <div className="card bg-surface-2 p-5 md:p-6">
-              <h2 className="mb-3 text-[14px] font-semibold">Work by status</h2>
+            <div className={styles.panel}>
+              <h2 className={styles.panelTitle}>Work by status</h2>
               {breakdown ? (
                 <ProportionBar
                   segments={breakdown.byStatus.map((row) => ({
@@ -157,61 +176,57 @@ export default function DashboardPage() {
                     color: row.extra?.color ?? 'var(--ink-3)',
                   }))}
                 />
-              ) : null}
+              ) : (
+                <p className="text-sm text-ink-3">{breakdownMessage}</p>
+              )}
             </div>
           </section>
 
           <section className="grid gap-4 lg:grid-cols-2">
-            <div className="card p-5 md:p-6">
-              <h2 className="mb-3 text-[14px] font-semibold">Open work per person</h2>
-              {breakdown && breakdown.byAssignee.length > 0 ? (
-                <div className="flex flex-col gap-2">
-                  {breakdown.byAssignee.map((row) => {
-                    const max = Math.max(...breakdown.byAssignee.map((r) => r.count));
-                    return (
-                      <div key={row.key} className="flex items-center gap-2.5">
-                        <Avatar name={row.label} hue={row.extra?.avatarHue ?? 0} size={22} />
-                        <span className="w-28 truncate text-[13px]">{row.label}</span>
-                        <div className="h-2 flex-1 overflow-hidden rounded-full" style={{ background: 'var(--surface-3)' }}>
-                          <div
-                            className="h-full rounded-full"
-                            style={{ width: `${(row.count / max) * 100}%`, background: 'var(--accent)' }}
-                          />
-                        </div>
-                        <span className="figure w-6 text-right text-[12px]">{row.count}</span>
-                      </div>
-                    );
-                  })}
-                  {breakdown.unassigned > 0 ? (
-                    <p className="mt-1 text-[12px]" style={{ color: 'var(--amber)' }}>
-                      {breakdown.unassigned} open task{breakdown.unassigned === 1 ? '' : 's'} with nobody on it
-                    </p>
-                  ) : null}
-                </div>
+            <div className={styles.panel}>
+              <h2 className={styles.panelTitle}>Open work per person</h2>
+              {breakdown?.byAssignee.length ? (
+                <ul className={styles.workList}>
+                  {breakdown.byAssignee.map((row) => (
+                    <li key={row.key} className={styles.person}>
+                      <Avatar name={row.label} hue={row.extra?.avatarHue ?? 0} size={26} />
+                      <span className="min-w-0 break-words">{row.label}</span>
+                      <WorkBar value={row.count} max={assigneeMax} />
+                      <span className="figure text-right">{row.count}</span>
+                    </li>
+                  ))}
+                </ul>
               ) : (
-                <p className="text-[13px] text-ink-3">Nothing assigned</p>
+                <p className="text-sm text-ink-3">{breakdown ? 'Nothing assigned' : breakdownMessage}</p>
               )}
+              {breakdown && breakdown.unassigned > 0 ? (
+                <p className={styles.unassigned}>
+                  {breakdown.unassigned} unassigned open {breakdown.unassigned === 1 ? 'task' : 'tasks'}
+                </p>
+              ) : null}
             </div>
 
-            <div className="card bg-surface-2 p-5 md:p-6">
-              <h2 className="mb-3 text-[14px] font-semibold">Work by project</h2>
-              {breakdown && breakdown.byProject.length > 0 ? (
-                <div className="flex flex-col gap-1.5">
+            <div className={styles.panel}>
+              <h2 className={styles.panelTitle}>Work by project</h2>
+              {breakdown?.byProject.length ? (
+                <ul className={styles.workList}>
                   {breakdown.byProject.map((row) => (
-                    <Link
-                      key={row.key}
-                      href={row.extra?.id ? `/projects/${row.extra.id}` : '/projects'}
-                      className="flex items-center justify-between rounded-md px-2 py-1.5 hover:bg-surface-2"
-                    >
-                      <span className="flex items-center gap-2 text-[13px]">
-                        <span className="issue-key">{row.key}</span>
-                        <span className="truncate">{row.label}</span>
-                      </span>
-                      <span className="figure text-[12px] text-ink-2">{row.count}</span>
-                    </Link>
+                    <li key={row.key}>
+                      <Link
+                        href={row.extra?.id ? `/projects/${row.extra.id}` : '/projects'}
+                        className={styles.project}
+                      >
+                        <span className={styles.projectKey}>{row.key}</span>
+                        <span className="min-w-0 break-words">{row.label}</span>
+                        <span className="figure text-right">{row.count}</span>
+                        <WorkBar value={row.count} max={projectMax} />
+                      </Link>
+                    </li>
                   ))}
-                </div>
-              ) : null}
+                </ul>
+              ) : (
+                <p className="text-sm text-ink-3">{breakdown ? 'No project activity' : breakdownMessage}</p>
+              )}
             </div>
           </section>
 
@@ -222,10 +237,10 @@ export default function DashboardPage() {
           */}
           {summary.email.sent + summary.whatsapp.sent > 0 ? (
             <section>
-              <div className="mb-2 flex items-center justify-between">
-                <h2 className="label">Client messaging</h2>
-                <Link className="link text-[12px]" href="/settings">
-                  Contacts, templates and history →
+              <div className={styles.panelHeader}>
+                <h2>Client messaging</h2>
+                <Link className="link text-sm" href="/communications">
+                  Message history →
                 </Link>
               </div>
               <div className="grid gap-4 lg:grid-cols-2">
@@ -237,6 +252,24 @@ export default function DashboardPage() {
         </>
       )}
     </div>
+  );
+}
+
+const chartDate = new Intl.DateTimeFormat(undefined, {
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+
+function formatChartDate(value: string): string {
+  return chartDate.format(new Date(value));
+}
+
+function WorkBar({ value, max }: { value: number; max: number }) {
+  return (
+    <span className={styles.workBar} aria-hidden="true">
+      <span style={{ width: `${(value / max) * 100}%` }} />
+    </span>
   );
 }
 
@@ -254,15 +287,15 @@ function ChannelCard({
   const engagementRate = kind === 'email' ? stats.openRate : stats.readRate;
 
   return (
-    <div className="card p-4">
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-[14px] font-semibold">{title}</h2>
+    <div className={styles.panel}>
+      <div className={styles.panelHeader}>
+        <h3>{title}</h3>
         <Link className="link text-[12px]" href={`/communications?channel=${kind.toUpperCase()}`}>
           View all →
         </Link>
       </div>
 
-      <div className="grid grid-cols-4 gap-3">
+      <div className={styles.channelMetrics}>
         <Metric label="Sent" value={stats.sent} />
         <Metric label="Delivered" value={stats.delivered} sub={`${stats.deliveryRate}%`} tone="good" />
         <Metric label={engagementLabel} value={engagementValue} sub={`${engagementRate}%`} />

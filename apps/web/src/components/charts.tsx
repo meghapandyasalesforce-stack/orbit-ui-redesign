@@ -52,9 +52,11 @@ export function BarSeries({
   data,
   height = 120,
   series,
+  formatDateLabel,
 }: {
   data: Record<string, number | string>[];
   height?: number;
+  formatDateLabel?: (value: string) => string;
   series: { key: string; label: string; color: string }[];
 }) {
   const max = Math.max(
@@ -62,6 +64,13 @@ export function BarSeries({
     ...data.flatMap((row) => series.map((s) => Number(row[s.key] ?? 0))),
   );
   const barGroupWidth = 100 / Math.max(1, data.length);
+  const labelIndices = [...new Set([0, Math.floor((data.length - 1) / 2), data.length - 1])];
+  const dateLabels = formatDateLabel
+    ? labelIndices.flatMap((index) => {
+        const date = data[index]?.date;
+        return typeof date === 'string' ? [{ index, label: formatDateLabel(date) }] : [];
+      })
+    : [];
 
   return (
     <div>
@@ -100,6 +109,11 @@ export function BarSeries({
           </g>
         ))}
       </svg>
+      {dateLabels.length > 0 ? (
+        <div className="figure flex justify-between border-t pt-2 text-[11px] text-ink-3">
+          {dateLabels.map(({ index, label }) => <span key={index}>{label}</span>)}
+        </div>
+      ) : null}
       <div className="mt-2 flex flex-wrap gap-3">
         {series.map((s) => (
           <span key={s.key} className="flex items-center gap-1.5 text-[11px] text-ink-2">
@@ -249,6 +263,8 @@ export function RangePicker({
       {options.map(([key, label]) => (
         <button
           key={key}
+          type="button"
+          aria-pressed={value === key}
           onClick={() => onChange(key)}
           /* whitespace-nowrap: "30 days" wrapped inside its own button and
              made the group two lines tall, which then pushed the filter row
