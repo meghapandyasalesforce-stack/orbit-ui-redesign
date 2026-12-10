@@ -78,7 +78,6 @@ export default function CommunicationsPage() {
           </p>
         </div>
         <div className={styles.actions}>
-          <Link className="btn" href="/whatsapp">WhatsApp inbox</Link>
           {can('comms.send.email') ? (
             <button type="button" className="btn btn-primary" onClick={() => setComposing('EMAIL')}>
               New email
@@ -89,6 +88,7 @@ export default function CommunicationsPage() {
               New WhatsApp
             </button>
           ) : null}
+          <Link className={`btn ${styles.inbox}`} href="/whatsapp">WhatsApp inbox</Link>
         </div>
       </header>
 
