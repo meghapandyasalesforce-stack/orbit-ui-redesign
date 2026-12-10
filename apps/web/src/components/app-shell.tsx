@@ -115,24 +115,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen">
       <aside
         className={clsx(
-          'fixed inset-y-0 left-0 z-40 flex w-[232px] flex-col border-r bg-surface transition-transform md:translate-x-0',
+          'fixed inset-y-0 left-0 z-40 flex w-[240px] flex-col border-r bg-surface md:translate-x-0',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <div className="flex h-14 items-center gap-2 border-b px-4">
+        <div className="flex h-16 items-center gap-3 border-b px-4">
           <span
-            className="flex h-6 w-6 items-center justify-center rounded-md text-[12px] font-bold"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-[16px] font-bold"
             style={{ background: 'var(--accent)', color: 'var(--accent-ink)' }}
           >
             O
           </span>
           <div className="min-w-0">
-            <p className="truncate text-[13px] font-semibold leading-tight">Orbit</p>
+            <p className="truncate text-[15px] font-bold leading-tight">Orbit</p>
             <p className="truncate text-[10px] text-ink-3">{user.organization.name}</p>
           </div>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-2 py-3">
+        <nav className="flex-1 overflow-y-auto px-3 py-4">
           {NAV.map((group) => {
             const items = group.items.filter((item) => !item.permission || can(item.permission));
             if (items.length === 0) return null;
@@ -147,11 +147,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       key={item.href}
                       href={item.href}
                       className={clsx(
-                        'mb-0.5 flex items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] transition-colors',
+                        'mb-0.5 flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px]',
                         active
-                          ? 'font-medium'
+                          ? 'font-semibold'
                           : 'text-ink-2 hover:bg-surface-3 hover:text-ink',
                       )}
+                      aria-current={active ? 'page' : undefined}
                       style={
                         active
                           ? { background: 'var(--accent-soft)', color: 'var(--accent)' }
@@ -176,8 +177,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col md:pl-[232px]">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-surface px-4">
+      <div className="flex min-w-0 flex-1 flex-col md:pl-[240px]">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-surface px-4 md:px-8">
           <button
             className="btn btn-ghost btn-sm md:hidden"
             onClick={() => setSidebarOpen((open) => !open)}
@@ -187,7 +188,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </button>
 
           <button
-            className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border px-3 text-[13px] text-ink-3 hover:bg-surface-2 md:max-w-md"
+            className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-lg border bg-surface-2 px-3 text-[13px] text-ink-3 hover:bg-surface-2 md:max-w-md"
             onClick={() => setSearchOpen(true)}
           >
             <span>⌕</span>
@@ -204,7 +205,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 p-4 md:p-6">{children}</main>
+        <main className="mx-auto w-full min-w-0 max-w-[1440px] flex-1 p-4 md:px-8 md:py-6">{children}</main>
       </div>
 
       {searchOpen ? <GlobalSearch onClose={() => setSearchOpen(false)} /> : null}

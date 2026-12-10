@@ -116,47 +116,47 @@ export default function TaskPage() {
 
       {error ? <ErrorNote message={error} /> : null}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="flex flex-col gap-4">
-          <div className="flex items-start gap-2.5">
-            <span className="mt-1.5">
-              <TypeIcon type={task.type} size={17} />
-            </span>
-            {editingTitle && editable ? (
-              <div className="flex-1">
-                <input
-                  className="input text-[18px] font-semibold"
-                  value={title}
-                  autoFocus
-                  onChange={(event) => setTitle(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') {
-                      update.mutate({ title: title.trim() });
-                      setEditingTitle(false);
-                    }
-                    if (event.key === 'Escape') {
-                      setTitle(task.title);
-                      setEditingTitle(false);
-                    }
-                  }}
-                  onBlur={() => {
-                    if (title.trim() && title !== task.title) update.mutate({ title: title.trim() });
-                    setEditingTitle(false);
-                  }}
-                />
-              </div>
-            ) : (
-              <h1
-                className="flex-1 text-[19px] font-semibold leading-snug"
-                onClick={() => editable && setEditingTitle(true)}
-                style={editable ? { cursor: 'text' } : undefined}
-              >
-                {task.title}
-              </h1>
-            )}
+      <div className="orbit-page-header flex items-start gap-3">
+        <span className="mt-1.5">
+          <TypeIcon type={task.type} size={17} />
+        </span>
+        {editingTitle && editable ? (
+          <div className="flex-1">
+            <input
+              className="input text-[18px] font-semibold"
+              value={title}
+              autoFocus
+              onChange={(event) => setTitle(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  update.mutate({ title: title.trim() });
+                  setEditingTitle(false);
+                }
+                if (event.key === 'Escape') {
+                  setTitle(task.title);
+                  setEditingTitle(false);
+                }
+              }}
+              onBlur={() => {
+                if (title.trim() && title !== task.title) update.mutate({ title: title.trim() });
+                setEditingTitle(false);
+              }}
+            />
           </div>
+        ) : (
+          <h1
+            className="min-w-0 flex-1 break-words text-2xl font-bold leading-snug md:text-[28px]"
+            onClick={() => editable && setEditingTitle(true)}
+            style={editable ? { cursor: 'text' } : undefined}
+          >
+            {task.title}
+          </h1>
+        )}
+      </div>
 
-          <section className="card p-4">
+      <div className="grid gap-4 lg:grid-cols-12">
+        <div className="min-w-0 space-y-4 lg:col-span-8">
+          <section className="card p-5">
             <div className="mb-2 flex items-center justify-between">
               <h2 className="label">Description</h2>
               {editable && !editingDescription ? (
@@ -238,7 +238,7 @@ export default function TaskPage() {
           <TaskTimeline taskKey={task.key} />
         </div>
 
-        <aside className="flex flex-col gap-3">
+        <aside className="min-w-0 space-y-3 lg:col-span-4">
           <div className="card p-3.5">
             <h2 className="label mb-2.5">Details</h2>
             <div className="flex flex-col gap-2.5 text-[13px]">

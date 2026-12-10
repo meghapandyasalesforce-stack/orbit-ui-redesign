@@ -1,7 +1,7 @@
 'use client';
 
 import clsx from 'clsx';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   avatarStyle,
   initials,
@@ -119,6 +119,7 @@ export function Modal({
   children,
   footer,
   width = 560,
+  appearance,
 }: {
   title: string;
   subtitle?: string;
@@ -126,8 +127,10 @@ export function Modal({
   children: React.ReactNode;
   footer?: React.ReactNode;
   width?: number;
+  appearance?: 'create';
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const titleId = useId();
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -140,7 +143,10 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 pt-[6vh]"
+      className={clsx(
+        'fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4',
+        appearance === 'create' ? 'orbit-create-backdrop' : 'pt-[6vh]',
+      )}
       style={{ background: 'rgba(12, 15, 22, 0.45)' }}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -148,14 +154,15 @@ export function Modal({
     >
       <div
         ref={ref}
-        className="card w-full"
+        className={clsx('card w-full', appearance === 'create' && 'orbit-create-dialog')}
         style={{ maxWidth: width, boxShadow: 'var(--shadow)' }}
         role="dialog"
         aria-modal="true"
+        aria-labelledby={titleId}
       >
         <header className="flex items-start justify-between gap-4 border-b px-5 py-3.5">
           <div>
-            <h2 className="text-[15px] font-semibold">{title}</h2>
+            <h2 id={titleId} className="text-[15px] font-semibold">{title}</h2>
             {subtitle ? <p className="mt-0.5 text-[12px] text-ink-3">{subtitle}</p> : null}
           </div>
           <button className="btn btn-ghost btn-sm" onClick={onClose} aria-label="Close">

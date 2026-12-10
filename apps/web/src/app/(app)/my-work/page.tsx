@@ -42,8 +42,8 @@ export default function MyWorkPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <header>
-        <h1 className="text-[20px] font-semibold">My work</h1>
+      <header className="orbit-page-header flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-2xl font-bold md:text-[28px]">My work</h1>
         <p className="mt-0.5 text-[13px] text-ink-3">Everything assigned to you, and everything you raised.</p>
       </header>
 

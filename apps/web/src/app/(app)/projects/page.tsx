@@ -7,6 +7,7 @@ import { api, ApiError } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
 import { formatDate } from '@/lib/format';
 import type { Page, Project, TeamMemberSummary } from '@/lib/types';
+import { StatTile } from '@/components/charts';
 import { Avatar, EmptyState, ErrorNote, Field, Loading, Modal, PriorityBadge, useToast } from '@/components/ui';
 
 const STATUS_TONE: Record<string, { bg: string; color: string }> = {
@@ -32,13 +33,22 @@ export default function ProjectsPage() {
       }),
   });
 
+  const projects = data?.items ?? [];
+  const scheduled = projects
+    .filter((project): project is Project & { endDate: string } => project.endDate !== null)
+    .sort((a, b) => a.endDate.localeCompare(b.endDate));
+  const openTasks = projects.reduce((total, project) => total + (project.taskCounts?.open ?? 0), 0);
+  const doneTasks = projects.reduce((total, project) => total + (project.taskCounts?.done ?? 0), 0);
+  const totalTasks = openTasks + doneTasks;
+  const leads = projects.filter((project) => project.lead);
+
   return (
     <div className="flex flex-col gap-4">
       {toast}
 
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header className="orbit-page-header flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-[20px] font-semibold">Projects</h1>
+          <h1 className="text-2xl font-bold md:text-[28px]">Projects</h1>
           <p className="mt-0.5 text-[13px] text-ink-3">
             Every project owns its issue-key prefix and its board.
           </p>
@@ -50,7 +60,19 @@ export default function ProjectsPage() {
         ) : null}
       </header>
 
-      <div className="flex flex-wrap gap-2">
+      {data && projects.length > 0 ? (
+        <section aria-label="Portfolio overview" className="grid gap-3 sm:grid-cols-3">
+          <StatTile label="Matching projects" value={data.total} />
+          <StatTile
+            label="Completion"
+            value={totalTasks ? `${Math.round((doneTasks / totalTasks) * 100)}%` : '—'}
+            hint={`${doneTasks} of ${totalTasks} tasks done`}
+          />
+          <StatTile label="Scheduled projects" value={scheduled.length} />
+        </section>
+      ) : null}
+
+      <div className="card orbit-filter-bar flex flex-wrap items-center gap-2 p-3">
         <input
           className="input max-w-[260px]"
           placeholder="Search name or key"
@@ -82,18 +104,18 @@ export default function ProjectsPage() {
           }
         />
       ) : (
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {data?.items.map((project) => {
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {projects.map((project) => {
             const tone = STATUS_TONE[project.status];
             const total = (project.taskCounts?.open ?? 0) + (project.taskCounts?.done ?? 0);
             const donePercent = total === 0 ? 0 : Math.round(((project.taskCounts?.done ?? 0) / total) * 100);
 
             return (
-              <Link key={project.id} href={`/projects/${project.id}`} className="card p-4 hover:border-[var(--line-strong)]">
+              <Link key={project.id} href={`/projects/${project.id}`} className="card flex flex-col p-5 hover:border-[var(--accent)]">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <span className="issue-key">{project.key}</span>
-                    <h2 className="mt-0.5 truncate text-[15px] font-semibold">{project.name}</h2>
+                    <h2 className="mt-1 break-words text-lg font-semibold">{project.name}</h2>
                   </div>
                   <span className="badge" style={{ background: tone.bg, color: tone.color }}>
                     {project.status.replace('_', ' ')}
@@ -106,7 +128,7 @@ export default function ProjectsPage() {
                   </p>
                 ) : null}
 
-                <div className="mt-3">
+                <div className="mt-auto pt-4">
                   <div className="flex items-center justify-between text-[11px] text-ink-3">
                     <span className="figure">
                       {project.taskCounts?.done ?? 0}/{total} done
@@ -116,12 +138,12 @@ export default function ProjectsPage() {
                   <div className="mt-1 h-1.5 overflow-hidden rounded-full" style={{ background: 'var(--surface-3)' }}>
                     <div
                       className="h-full rounded-full"
-                      style={{ width: `${donePercent}%`, background: 'var(--green)' }}
+                      style={{ width: `${donePercent}%`, background: 'var(--accent)' }}
                     />
                   </div>
                 </div>
 
-                <div className="mt-3 flex items-center gap-2">
+                <div className="mt-4 flex items-center gap-2 border-t pt-3">
                   {project.lead ? (
                     <>
                       <Avatar name={project.lead.name} hue={project.lead.avatarHue} size={20} />
@@ -143,6 +165,39 @@ export default function ProjectsPage() {
           })}
         </div>
       )}
+
+      {scheduled.length || leads.length ? (
+        <div className="grid gap-4 lg:grid-cols-2">
+          {scheduled.length > 0 ? (
+            <section className="card p-5">
+              <h2 className="text-lg font-semibold">Delivery timeline</h2>
+              <ul className="mt-3 divide-y">
+                {scheduled.map((project) => (
+                  <li key={project.id} className="flex flex-wrap items-center gap-3 py-2.5">
+                    <span className="issue-key">{project.key}</span>
+                    <Link href={`/projects/${project.id}`} className="link text-sm">{project.name}</Link>
+                    <span className="figure ml-auto text-xs text-ink-2">{formatDate(project.endDate)}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          {leads.length > 0 ? (
+            <section className="card p-5">
+              <h2 className="text-lg font-semibold">Project leads</h2>
+              <ul className="mt-3 divide-y">
+                {leads.map(({ id, key, lead }) => lead && (
+                  <li key={id} className="flex items-center gap-3 py-2.5">
+                    <Avatar name={lead.name} hue={lead.avatarHue} size={24} />
+                    <span className="text-sm">{lead.name}</span>
+                    <Link href={`/projects/${id}`} className="link issue-key ml-auto">{key}</Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </div>
+      ) : null}
 
       {creating ? (
         <CreateProjectModal
@@ -215,6 +270,7 @@ function CreateProjectModal({
   return (
     <Modal
       title="New project"
+      appearance="create"
       subtitle="The key becomes the prefix on every issue — pick one you can say out loud."
       onClose={onClose}
       footer={

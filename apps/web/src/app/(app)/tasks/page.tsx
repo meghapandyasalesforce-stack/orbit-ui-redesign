@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { StatTile } from '@/components/charts';
 import { QuickCreate } from '@/components/quick-create';
 import { TaskTable } from '@/components/task-table';
 import { EmptyState, Loading, useToast } from '@/components/ui';
@@ -10,20 +11,22 @@ import { api } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
 import type { Label, Page, Project, Task, TeamMemberSummary, WorkflowStatus } from '@/lib/types';
 
+const DEFAULT_FILTERS = {
+  projectId: '',
+  statusId: '',
+  assigneeId: '',
+  type: '',
+  priority: '',
+  labelId: '',
+  search: '',
+  overdue: false,
+};
+
 export default function TasksPage() {
   const { can } = useAuthStore();
   const { toast } = useToast();
 
-  const [filters, setFilters] = useState({
-    projectId: '',
-    statusId: '',
-    assigneeId: '',
-    type: '',
-    priority: '',
-    labelId: '',
-    search: '',
-    overdue: false,
-  });
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false);
 
@@ -49,6 +52,20 @@ export default function TasksPage() {
     queryKey: ['projects', 'options'],
     queryFn: () => api<Page<Project>>('/projects', { query: { limit: 100 } }),
   });
+  const { data: totals } = useQuery({
+    queryKey: ['tasks', 'overview', filters.projectId],
+    enabled: Boolean(projects?.items.length),
+    queryFn: async () => {
+      const query = { projectId: filters.projectId, limit: 1 };
+      const [toDo, inProgress, completed, overdue] = await Promise.all([
+        api<Page<Task>>('/tasks', { query: { ...query, statusCategory: 'TODO' } }),
+        api<Page<Task>>('/tasks', { query: { ...query, statusCategory: 'IN_PROGRESS' } }),
+        api<Page<Task>>('/tasks', { query: { ...query, statusCategory: 'DONE' } }),
+        api<Page<Task>>('/tasks', { query: { ...query, overdue: true } }),
+      ]);
+      return { open: toDo.total + inProgress.total, completed: completed.total, overdue: overdue.total };
+    },
+  });
   const { data: statuses } = useQuery({
     queryKey: ['statuses', filters.projectId],
     queryFn: () => api<WorkflowStatus[]>('/workflow/statuses', { query: { projectId: filters.projectId } }),
@@ -66,9 +83,9 @@ export default function TasksPage() {
     <div className="flex flex-col gap-4">
       {toast}
 
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header className="orbit-page-header flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-[20px] font-semibold">Tasks</h1>
+          <h1 className="text-2xl font-bold md:text-[28px]">Tasks</h1>
           <p className="mt-0.5 text-[13px] text-ink-3">
             {(projects?.items ?? []).length === 0
               ? 'Issues live in a project — create one to start'
@@ -79,12 +96,20 @@ export default function TasksPage() {
         </div>
         {can('tasks.manage') ? (
           <button className="btn btn-primary" onClick={() => setCreating(true)}>
-            + Create issue
+            + Create task
           </button>
         ) : null}
       </header>
 
-      <div className="flex flex-wrap gap-2">
+      {totals ? (
+        <section aria-label="Task totals" className="grid gap-3 sm:grid-cols-3">
+          <StatTile label="Open issues" value={totals.open} />
+          <StatTile label="Completed" value={totals.completed} tone="good" />
+          <StatTile label="Overdue" value={totals.overdue} tone={totals.overdue ? 'bad' : 'default'} />
+        </section>
+      ) : null}
+
+      <div className="card orbit-filter-bar flex flex-wrap items-center gap-2 p-3">
         <input
           className="input max-w-[240px]"
           placeholder="Search key, title or description"
@@ -143,6 +168,17 @@ export default function TasksPage() {
           <input type="checkbox" checked={filters.overdue} onChange={(event) => set('overdue', event.target.checked)} />
           Overdue only
         </label>
+        {Object.values(filters).some(Boolean) ? (
+          <button
+            className="btn btn-ghost ml-auto"
+            onClick={() => {
+              setFilters(DEFAULT_FILTERS);
+              setPage(1);
+            }}
+          >
+            Reset filters
+          </button>
+        ) : null}
       </div>
 
       {isLoading ? (
@@ -163,7 +199,11 @@ export default function TasksPage() {
           }
         />
       ) : (
-        <TaskTable tasks={data?.items ?? []} emptyTitle="No issues match" />
+        <TaskTable
+          tasks={data?.items ?? []}
+          emptyTitle="No matching tasks"
+          emptyHint="Try clearing a filter or searching another issue key."
+        />
       )}
 
       {data && data.pages > 1 ? (

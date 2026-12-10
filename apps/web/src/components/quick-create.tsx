@@ -87,6 +87,8 @@ export function QuickCreate({
   return (
     <Modal
       title="Create task"
+      appearance="create"
+      width={600}
       subtitle="The issue key is allocated from the project."
       onClose={onClose}
       footer={
@@ -107,7 +109,7 @@ export function QuickCreate({
         </>
       }
     >
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-4">
         {error ? <ErrorNote message={error} /> : null}
 
         <Field label="Project" required>
@@ -139,7 +141,7 @@ export function QuickCreate({
           />
         </Field>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Type">
             <select className="select" value={type} onChange={(event) => setType(event.target.value)}>
               {['EPIC', 'STORY', 'TASK', 'BUG', 'CAMPAIGN', 'COMMUNICATION'].map((option) => (
@@ -164,7 +166,7 @@ export function QuickCreate({
           </Field>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Assignee">
             <select
               className="select"

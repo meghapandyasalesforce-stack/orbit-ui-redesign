@@ -39,6 +39,7 @@ function LoginCard() {
   );
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [newPassword, setNewPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -107,23 +108,22 @@ function LoginCard() {
   };
 
   return (
-    <div className="flex min-h-screen">
-      <div className="hidden flex-1 flex-col justify-between border-r bg-surface p-10 lg:flex">
+    <div className="orbit-login grid min-h-screen lg:grid-cols-2">
+      <section className="orbit-login-brand flex flex-col justify-between gap-10 p-6 sm:p-10 lg:p-12">
         <div className="flex items-center gap-2">
           <span
-            className="flex h-7 w-7 items-center justify-center rounded-md text-[13px] font-bold"
-            style={{ background: 'var(--accent)', color: 'var(--accent-ink)' }}
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-lg font-bold text-accent"
           >
             O
           </span>
           <span className="text-[15px] font-semibold">Orbit</span>
         </div>
 
-        <div className="max-w-md">
-          <h1 className="text-[28px] font-semibold leading-tight">
+        <div className="hidden max-w-xl lg:block">
+          <h1 className="text-[clamp(2rem,3.3vw,2.75rem)] font-bold leading-tight">
             The task and the message that answered it, in one place.
           </h1>
-          <p className="mt-4 text-[14px] leading-relaxed text-ink-2">
+          <p className="mt-4 text-base leading-relaxed text-white/90">
             Plan work on a board that behaves like the one your team already knows. Then send the
             email or WhatsApp message from the task itself — through Salesforce Marketing Cloud and
             the Meta Cloud API — and watch delivery, opens and reads land back on the timeline.
@@ -134,20 +134,20 @@ function LoginCard() {
               ['Contacts', 'Consent tracked per channel'],
               ['Messages', 'Linked to task and campaign'],
             ].map(([title, hint]) => (
-              <div key={title} className="card px-3 py-2.5">
-                <p className="label">{title}</p>
-                <p className="mt-1 text-[12px] text-ink-2">{hint}</p>
+              <div key={title} className="rounded-xl border border-white/25 bg-white/10 px-3 py-3">
+                <p className="text-xs font-semibold">{title}</p>
+                <p className="mt-1 text-[12px] text-white/90">{hint}</p>
               </div>
             ))}
           </div>
         </div>
 
-        <p className="text-[12px] text-ink-3">Paarsiv Technologies</p>
-      </div>
+        <p className="hidden text-xs text-white/90 lg:block">Paarsiv Technologies</p>
+      </section>
 
-      <div className="flex flex-1 items-center justify-center p-6">
-        <div className="w-full max-w-[360px]">
-          <h2 className="text-[20px] font-semibold">{heading[mode][0]}</h2>
+      <main className="flex items-center justify-center px-6 py-10 lg:p-12">
+        <div className="w-full max-w-sm">
+          <h2 className="text-2xl font-bold md:text-[28px]">{heading[mode][0]}</h2>
           {heading[mode][1] ? (
             <p className="mt-1 text-[13px] text-ink-3">{heading[mode][1]}</p>
           ) : null}
@@ -174,17 +174,29 @@ function LoginCard() {
                   required
                 />
               </label>
-              <label className="flex flex-col gap-1.5">
-                <span className="label">Password</span>
-                <input
-                  className="input"
-                  type="password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  autoComplete="current-password"
-                  required
-                />
-              </label>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="login-password" className="label">Password</label>
+                <div className="relative">
+                  <input
+                    id="login-password"
+                    className="input pr-16"
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    autoComplete="current-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="absolute inset-y-0 right-0 px-3 text-xs font-semibold text-accent hover:underline"
+                    aria-controls="login-password"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    onClick={() => setShowPassword((visible) => !visible)}
+                  >
+                    {showPassword ? 'Hide' : 'Show'}
+                  </button>
+                </div>
+              </div>
               <div className="-mt-1 text-right">
                 <button
                   type="button"
@@ -306,7 +318,7 @@ function LoginCard() {
             </form>
           ) : null}
         </div>
-      </div>
+      </main>
     </div>
   );
 }

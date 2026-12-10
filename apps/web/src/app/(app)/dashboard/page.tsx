@@ -78,9 +78,9 @@ export default function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
+      <header className="orbit-page-header flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-[20px] font-semibold">
+          <h1 className="text-2xl font-bold md:text-[28px]">
             {greeting()}, {user?.name.split(' ')[0]}
           </h1>
           <p className="mt-0.5 text-[13px] text-ink-3">
@@ -111,7 +111,7 @@ export default function DashboardPage() {
         <GetStarted />
       ) : (
         <>
-          <section className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">
+          <section className="orbit-metrics grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7">
             <StatTile label="Open tasks" value={summary.work.openTasks} />
             <StatTile
               label="Overdue"
@@ -126,7 +126,7 @@ export default function DashboardPage() {
           </section>
 
           <section className="grid gap-4 lg:grid-cols-3">
-            <div className="card p-4 lg:col-span-2">
+            <div className="card p-5 md:p-6 lg:col-span-2">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-[14px] font-semibold">Throughput</h2>
                 <span className="label">{summary.range.label}</span>
@@ -147,7 +147,7 @@ export default function DashboardPage() {
               )}
             </div>
 
-            <div className="card p-4">
+            <div className="card bg-surface-2 p-5 md:p-6">
               <h2 className="mb-3 text-[14px] font-semibold">Work by status</h2>
               {breakdown ? (
                 <ProportionBar
@@ -162,7 +162,7 @@ export default function DashboardPage() {
           </section>
 
           <section className="grid gap-4 lg:grid-cols-2">
-            <div className="card p-4">
+            <div className="card p-5 md:p-6">
               <h2 className="mb-3 text-[14px] font-semibold">Open work per person</h2>
               {breakdown && breakdown.byAssignee.length > 0 ? (
                 <div className="flex flex-col gap-2">
@@ -193,7 +193,7 @@ export default function DashboardPage() {
               )}
             </div>
 
-            <div className="card p-4">
+            <div className="card bg-surface-2 p-5 md:p-6">
               <h2 className="mb-3 text-[14px] font-semibold">Work by project</h2>
               {breakdown && breakdown.byProject.length > 0 ? (
                 <div className="flex flex-col gap-1.5">
