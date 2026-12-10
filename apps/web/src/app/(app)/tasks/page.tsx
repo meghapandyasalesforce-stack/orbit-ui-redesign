@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { QuickCreate } from '@/components/quick-create';
 import { TaskTable } from '@/components/task-table';
 import { EmptyState, Loading, useToast } from '@/components/ui';
@@ -22,6 +22,10 @@ const DEFAULT_FILTERS = {
   overdue: false,
 };
 
+function statusLabel(name: string) {
+  return name === name.toUpperCase() ? name.toLowerCase().replace(/^./, (letter) => letter.toUpperCase()) : name;
+}
+
 export default function TasksPage() {
   const { can } = useAuthStore();
   const { toast } = useToast();
@@ -29,6 +33,10 @@ export default function TasksPage() {
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false);
+  const [showMoreFilters, setShowMoreFilters] = useState(false);
+  const moreFiltersId = useId();
+  const extraFilterCount = Object.entries(filters)
+    .filter(([key, value]) => key !== 'search' && key !== 'statusId' && Boolean(value)).length;
 
   const set = (key: keyof typeof filters, value: string | boolean) => {
     setFilters((current) => ({ ...current, [key]: value }));
@@ -134,7 +142,7 @@ export default function TasksPage() {
                 aria-pressed={filters.statusId === status.id}
                 onClick={() => set('statusId', status.id)}
               >
-                {status.name}
+                {statusLabel(status.name)}
               </button>
             ))}
           </div>
@@ -152,46 +160,74 @@ export default function TasksPage() {
             value={filters.search}
             onChange={(event) => set('search', event.target.value)}
           />
-          <select className="select" aria-label="Project" value={filters.projectId} onChange={(event) => set('projectId', event.target.value)}>
-            <option value="">All projects</option>
-            {(projects?.items ?? []).map((project) => (
-              <option key={project.id} value={project.id}>
-                {project.key}
-              </option>
-            ))}
-          </select>
-          <select className="select" aria-label="Assignee" value={filters.assigneeId} onChange={(event) => set('assigneeId', event.target.value)}>
-            <option value="">Anyone</option>
-            {(people ?? []).map((person) => (
-              <option key={person.id} value={person.id}>
-                {person.name}
-              </option>
-            ))}
-          </select>
-          <select className="select" aria-label="Issue type" value={filters.type} onChange={(event) => set('type', event.target.value)}>
-            <option value="">Any type</option>
-            {['EPIC', 'STORY', 'TASK', 'BUG', 'SUBTASK', 'CAMPAIGN', 'COMMUNICATION'].map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-          <select className="select" aria-label="Priority" value={filters.priority} onChange={(event) => set('priority', event.target.value)}>
-            <option value="">Any priority</option>
-            {['HIGHEST', 'HIGH', 'MEDIUM', 'LOW', 'LOWEST'].map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-          <select className="select" aria-label="Label" value={filters.labelId} onChange={(event) => set('labelId', event.target.value)}>
-            <option value="">Any label</option>
-            {(labels ?? []).map((label) => (
-              <option key={label.id} value={label.id}>
-                {label.name}
-              </option>
-            ))}
-          </select>
+          <div className={styles.mobileFilters}>
+            <select
+              className="select"
+              aria-label="Issue status"
+              value={filters.statusId}
+              onChange={(event) => set('statusId', event.target.value)}
+            >
+              <option value="">All statuses</option>
+              {(statuses ?? []).map((status) => (
+                <option key={status.id} value={status.id}>{statusLabel(status.name)}</option>
+              ))}
+            </select>
+            <button
+              type="button"
+              className="btn"
+              aria-expanded={showMoreFilters}
+              aria-controls={moreFiltersId}
+              onClick={() => setShowMoreFilters((visible) => !visible)}
+            >
+              {showMoreFilters ? 'Hide filters' : 'Filters'}{extraFilterCount ? ` (${extraFilterCount})` : ''}
+            </button>
+          </div>
+          <div id={moreFiltersId} className={styles.extraFields} data-open={showMoreFilters}>
+            <select className="select" aria-label="Project" value={filters.projectId} onChange={(event) => set('projectId', event.target.value)}>
+              <option value="">All projects</option>
+              {(projects?.items ?? []).map((project) => (
+                <option key={project.id} value={project.id}>
+                  {project.key}
+                </option>
+              ))}
+            </select>
+            <select className="select" aria-label="Assignee" value={filters.assigneeId} onChange={(event) => set('assigneeId', event.target.value)}>
+              <option value="">Anyone</option>
+              {(people ?? []).map((person) => (
+                <option key={person.id} value={person.id}>
+                  {person.name}
+                </option>
+              ))}
+            </select>
+            <select className="select" aria-label="Issue type" value={filters.type} onChange={(event) => set('type', event.target.value)}>
+              <option value="">Any type</option>
+              {['EPIC', 'STORY', 'TASK', 'BUG', 'SUBTASK', 'CAMPAIGN', 'COMMUNICATION'].map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+            <select className="select" aria-label="Priority" value={filters.priority} onChange={(event) => set('priority', event.target.value)}>
+              <option value="">Any priority</option>
+              {['HIGHEST', 'HIGH', 'MEDIUM', 'LOW', 'LOWEST'].map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+            <select className="select" aria-label="Label" value={filters.labelId} onChange={(event) => set('labelId', event.target.value)}>
+              <option value="">Any label</option>
+              {(labels ?? []).map((label) => (
+                <option key={label.id} value={label.id}>
+                  {label.name}
+                </option>
+              ))}
+            </select>
+            <label className={`${styles.overdue} ${styles.mobileOverdue}`}>
+              <input type="checkbox" checked={filters.overdue} onChange={(event) => set('overdue', event.target.checked)} />
+              Overdue only
+            </label>
+          </div>
         </div>
         {Object.values(filters).some(Boolean) ? (
           <button

@@ -121,32 +121,47 @@
   background: var(--surface);
 }
 
+.filterTop {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 5px;
+}
+
 .statusFilters {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px;
+  gap: 2px 7px;
   min-width: 0;
-  padding: 3px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface-2);
 }
 
 .statusFilters button {
   max-width: 100%;
-  min-height: 35px;
-  padding: 3px 9px;
-  border-radius: 9px;
+  min-height: 36px;
+  padding: 5px 8px 3px;
+  border-bottom: 2px solid transparent;
   color: var(--ink-2);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   overflow-wrap: anywhere;
   cursor: pointer;
 }
 
-.statusFilters button:is(:hover, [aria-pressed='true']) {
-  background: var(--surface-3);
+.statusFilters button:hover {
+  color: var(--ink);
+}
+
+.statusFilters button[aria-pressed='true'] {
+  border-bottom-color: var(--accent);
   color: var(--accent);
+  font-weight: 750;
+}
+
+.mobileFilters,
+.mobileOverdue {
+  display: none;
+}
+
+.extraFields {
+  display: contents;
 }
 
 .overdue {
@@ -156,11 +171,15 @@
   min-height: 36px;
   padding: 4px 10px;
   border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface-2);
+  border-radius: 8px;
+  background: var(--surface);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+}
+
+.extraFields .mobileOverdue {
+  display: none;
 }
 
 .overdue input {
@@ -173,14 +192,14 @@
   gap: 8px;
 }
 
-.fields :is(input, select) {
+.fields :is(input[type="search"], select) {
   min-height: 42px;
   border-color: var(--line);
   border-radius: 12px;
   background: var(--paper);
 }
 
-.fields input {
+.fields input[type="search"] {
   grid-column: 1 / -1;
 }
 
@@ -248,33 +267,35 @@
     font-size: 19px;
   }
 
-  .statusFilters {
-    width: 100%;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: thin;
-    scroll-padding-inline: 3px;
+  .filterTop {
+    display: none;
   }
 
-  .statusFilters button {
-    flex: 1 0 auto;
-    min-height: 40px;
-    padding-inline: 11px;
-    white-space: nowrap;
-  }
-
-  .statusFilters button[aria-pressed='true'] {
-    background: var(--accent);
-    color: var(--accent-ink);
-  }
-
-  .statusFilters button:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
-  }
-
-  .fields select:last-child {
+  .mobileFilters {
     grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .mobileFilters button {
+    min-height: 42px;
+    border-radius: 10px;
+    border-color: var(--line);
+  }
+
+  .mobileFilters button[aria-expanded='true'] {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .extraFields:not([data-open='true']) {
+    display: none;
+  }
+
+  .extraFields .mobileOverdue {
+    display: inline-flex;
+    justify-self: start;
   }
 }
 
@@ -283,7 +304,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .fields input {
+  .fields input[type="search"] {
     grid-column: auto;
   }
 }
