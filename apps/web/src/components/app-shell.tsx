@@ -115,8 +115,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen">
       <aside
+        id="workspace-sidebar"
         className={clsx(
-          'fixed inset-y-0 left-0 z-40 flex w-[240px] max-w-[calc(100vw-2rem)] flex-col border-r bg-surface md:translate-x-0',
+          'fixed bottom-0 left-0 top-16 z-40 flex w-[240px] max-w-[calc(100vw-2rem)] flex-col border-r bg-surface md:top-0 md:translate-x-0',
           styles.sidebar,
           sidebarOpen ? 'translate-x-0' : '-translate-x-full',
         )}
@@ -174,6 +175,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className="btn btn-ghost btn-sm md:hidden"
             onClick={() => setSidebarOpen((open) => !open)}
             aria-label="Toggle navigation"
+            aria-controls="workspace-sidebar"
+            aria-expanded={sidebarOpen}
           >
             ☰
           </button>
