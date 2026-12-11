@@ -176,6 +176,34 @@
   .layout {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   }
+
+  .chart {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+  }
+
+  .plot {
+    display: grid;
+    flex: 1;
+  }
+
+  .plot > div {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(175px, 1fr) auto;
+  }
+
+  .plot svg {
+    position: absolute;
+    grid-row: 1 / 2;
+    inset: 0;
+    height: 100%;
+  }
+
+  .plot svg + div {
+    grid-row: 2;
+  }
 }
 
 .chart h3 {
