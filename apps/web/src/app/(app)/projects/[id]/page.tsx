@@ -128,10 +128,11 @@ export default function ProjectPage() {
       {tab === 'board' ? (
         <>
           {(sprints?.length ?? 0) > 0 ? (
-            <div className="flex items-center gap-2">
-              <span className="label">Sprint</span>
+            <div className={styles.boardFilter}>
+              <label htmlFor="board-sprint-filter">Sprint</label>
               <select
-                className="select w-auto"
+                id="board-sprint-filter"
+                className="select"
                 value={sprintFilter}
                 onChange={(event) => setSprintFilter(event.target.value)}
               >
