@@ -121,7 +121,7 @@ export default function ReportsPage() {
       ) : tab === 'tasks' ? (
         <TaskReport data={data as TaskReportData} />
       ) : (
-        <Table rows={(data as Record<string, unknown>[]) ?? []} campaignLayout={tab === 'campaigns'} />
+        <Table rows={(data as Record<string, unknown>[]) ?? []} campaignLayout={tab === 'campaigns'} rowTitle={tab === 'team' ? 'name' : undefined} />
       )}
     </div>
   );
@@ -134,31 +134,42 @@ interface ChannelReportData {
   failureReasons: { code: string; count: number }[];
 }
 
+const channelRateKeys: Record<string, string> = {
+  delivered: 'delivery',
+  opened: 'open',
+  clicked: 'click',
+  read: 'read',
+  failed: 'failure',
+};
+
 function ChannelReport({ data }: { data?: ChannelReportData }) {
   if (!data) return null;
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
-        {Object.entries(data.totals).map(([key, value]) => (
-          <div key={key} className="card px-3 py-2.5">
-            <p className="label">{key}</p>
-            <p className="figure mt-1 text-[20px] font-semibold">{value}</p>
-            {data.rates[key] !== undefined ? (
-              <p className="figure mt-0.5 text-[11px] text-ink-3">{data.rates[key]}%</p>
-            ) : null}
-          </div>
-        ))}
-      </div>
+      <section className={styles.channelSummary} aria-labelledby="message-summary">
+        <h2 id="message-summary">Message activity</h2>
+        <dl>
+          {Object.entries(data.totals).map(([key, value]) => {
+            const rate = data.rates[channelRateKeys[key]];
+            return (
+              <div key={key} data-failed={key === 'failed' && value > 0}>
+                <dt>{key}</dt>
+                <dd>{value}{rate !== undefined ? <small>{rate}% of sent</small> : null}</dd>
+              </div>
+            );
+          })}
+        </dl>
+      </section>
 
       <section>
-        <h2 className="label mb-2">By template</h2>
-        <Table rows={data.byTemplate} />
+        <h2 className={styles.reportSectionTitle}>By template</h2>
+        <Table rows={data.byTemplate} rowTitle="template" />
       </section>
 
       {data.failureReasons.length > 0 ? (
         <section>
-          <h2 className="label mb-2">Why messages failed</h2>
-          <Table rows={data.failureReasons} />
+          <h2 className={styles.reportSectionTitle}>Why messages failed</h2>
+          <Table rows={data.failureReasons} rowTitle="code" />
         </section>
       ) : null}
     </div>
@@ -190,24 +201,29 @@ function TaskReport({ data }: { data?: TaskReportData }) {
           </div>
         ))}
       </div>
-      <Table rows={data.rows} />
+      <Table rows={data.rows} rowTitle="title" />
     </div>
   );
 }
 
 /** Renders whatever shape a report returns; the API decides the columns. */
-function Table({ rows, campaignLayout = false }: { rows: Record<string, unknown>[]; campaignLayout?: boolean }) {
+function Table({ rows, campaignLayout = false, rowTitle }: {
+  rows: Record<string, unknown>[];
+  campaignLayout?: boolean;
+  rowTitle?: string;
+}) {
   if (!rows || rows.length === 0) {
     return <p className="card px-4 py-8 text-center text-[13px] text-ink-3">Nothing in this window</p>;
   }
 
   const columns = Object.keys(rows[0]);
-  const primary = campaignLayout && columns.includes('name') ? 'name' : columns.includes('project') ? 'project' : columns[0];
+  const titleColumn = campaignLayout ? 'name' : rowTitle ?? 'project';
+  const primary = columns.includes(titleColumn) ? titleColumn : columns[0];
   const projectLayout = primary === 'project';
   const projectMetrics = ['total', 'open', 'done', 'overdue'].filter((column) => columns.includes(column));
   const rateColumns = campaignLayout ? ['deliveryRate', 'engagementRate'].filter((column) => columns.includes(column)) : [];
   const detailColumns = columns.filter((column) =>
-    column !== primary && !rateColumns.includes(column) &&
+    column !== primary && !(rowTitle === 'title' && column === 'key') && !rateColumns.includes(column) &&
     (!projectLayout || (column !== 'completion' && !projectMetrics.includes(column))),
   );
   const label = (column: string) => column.replace(/([A-Z])/g, ' $1');
@@ -251,9 +267,10 @@ function Table({ rows, campaignLayout = false }: { rows: Record<string, unknown>
       <ul className={campaignLayout ? styles.campaignEntries : styles.entries} aria-label="Report rows">
         {rows.map((row, index) => {
           return (
-            <li key={index} className={projectLayout ? styles.projectEntry : undefined}>
-              <div className={projectLayout ? styles.projectHeading : undefined}>
+            <li key={index} className={projectLayout ? styles.projectEntry : rowTitle ? styles.summaryEntry : undefined}>
+              <div className={projectLayout ? styles.projectHeading : rowTitle ? styles.summaryHeading : undefined}>
                 <h3>{format(primary, row[primary])}</h3>
+                {rowTitle === 'title' && row.key != null ? <span className={styles.taskKey}>{String(row.key)}</span> : null}
                 {projectLayout && typeof row.completion === 'number' ? (
                   <div className={styles.projectProgress}>
                     <span>{format('completion', row.completion)} complete</span>
