@@ -278,6 +278,13 @@ h3 {
   overflow-x: auto;
   padding-bottom: 8px;
   align-items: flex-start;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--line-strong) 60%, transparent) transparent;
+}
+.board::-webkit-scrollbar { height: 6px; }
+.board::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--line-strong) 60%, transparent);
+  border: 0;
 }
 .board-column {
   flex: 0 0 288px;
