@@ -104,7 +104,7 @@ export default function ReportsPage() {
       ) : tab === 'tasks' ? (
         <TaskReport data={data as TaskReportData} />
       ) : (
-        <Table rows={(data as Record<string, unknown>[]) ?? []} />
+        <Table rows={(data as Record<string, unknown>[]) ?? []} campaignLayout={tab === 'campaigns'} />
       )}
     </div>
   );
@@ -179,16 +179,17 @@ function TaskReport({ data }: { data?: TaskReportData }) {
 }
 
 /** Renders whatever shape a report returns; the API decides the columns. */
-function Table({ rows }: { rows: Record<string, unknown>[] }) {
+function Table({ rows, campaignLayout = false }: { rows: Record<string, unknown>[]; campaignLayout?: boolean }) {
   if (!rows || rows.length === 0) {
     return <p className="card px-4 py-8 text-center text-[13px] text-ink-3">Nothing in this window</p>;
   }
 
   const columns = Object.keys(rows[0]);
+  const primary = campaignLayout && columns.includes('name') ? 'name' : columns.includes('project') ? 'project' : columns[0];
   const label = (column: string) => column.replace(/([A-Z])/g, ' $1');
   const format = (column: string, value: unknown): string => {
     if (value === null || value === undefined) return '—';
-    if (column === 'completion' && typeof value === 'number') return `${value}%`;
+    if (typeof value === 'number' && ['completion', 'deliveryRate', 'engagementRate'].includes(column)) return `${value}%`;
     if (typeof value === 'boolean') return value ? 'Yes' : 'No';
     if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value)) return formatDate(value);
     return String(value);
@@ -196,34 +197,35 @@ function Table({ rows }: { rows: Record<string, unknown>[] }) {
 
   return (
     <div className={styles.results}>
-      <div className={styles.tableFrame} tabIndex={0} role="region" aria-label="Report table">
-        <table className="table">
-          <thead>
-            <tr>
-              {columns.map((column) => (
-                <th key={column} scope="col">{label(column)}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row, index) => (
-              <tr key={index}>
+      {!campaignLayout ? (
+        <div className={styles.tableFrame} tabIndex={0} role="region" aria-label="Report table">
+          <table className="table">
+            <thead>
+              <tr>
                 {columns.map((column) => (
-                  <td
-                    key={column}
-                    className={typeof row[column] === 'number' ? 'figure' : undefined}
-                  >
-                    {format(column, row[column])}
-                  </td>
+                  <th key={column} scope="col">{label(column)}</th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <ul className={styles.entries} aria-label="Report rows">
+            </thead>
+            <tbody>
+              {rows.map((row, index) => (
+                <tr key={index}>
+                  {columns.map((column) => (
+                    <td
+                      key={column}
+                      className={typeof row[column] === 'number' ? 'figure' : undefined}
+                    >
+                      {format(column, row[column])}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
+      <ul className={campaignLayout ? styles.campaignEntries : styles.entries} aria-label="Report rows">
         {rows.map((row, index) => {
-          const primary = columns.includes('project') ? 'project' : columns[0];
           return (
             <li key={index}>
               <h3>{format(primary, row[primary])}</h3>

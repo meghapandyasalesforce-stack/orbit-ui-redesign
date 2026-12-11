@@ -124,3 +124,29 @@
     display: none;
   }
 }
+
+.campaignEntries {
+  composes: entries;
+}
+
+.campaignEntries > li {
+  padding: clamp(14px, 2vw, 22px);
+}
+
+.campaignEntries h3 {
+  font-size: 17px;
+}
+
+.campaignEntries dl {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
+  gap: 10px 16px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+@container (min-width: 58rem) {
+  .campaignEntries {
+    display: block;
+  }
+}
