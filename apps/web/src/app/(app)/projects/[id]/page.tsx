@@ -67,7 +67,7 @@ export default function ProjectPage() {
     <div className="flex flex-col gap-4">
       {toast}
 
-      <div className={tab === 'sprints' ? styles.sprintOverview : 'contents'}>
+      <div className={(tab === 'sprints' || tab === 'details') ? styles.overview : 'contents'}>
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
@@ -158,41 +158,41 @@ export default function ProjectPage() {
       {tab === 'sprints' ? <SprintPanel projectId={params.id} sprints={sprints ?? []} /> : null}
 
       {tab === 'details' ? (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <div className="card p-4">
-            <h2 className="mb-3 text-[14px] font-semibold">Project</h2>
-            <dl className="flex flex-col gap-2 text-[13px]">
-              {[
-                ['Key', project.key],
-                ['Status', project.status.replace('_', ' ')],
-                ['Priority', project.priority],
-                ['Lead', project.lead?.name ?? '—'],
-                ['Team', project.team?.name ?? '—'],
-                ['Start', formatDate(project.startDate)],
-                ['End', formatDate(project.endDate)],
-                ['Issues', String(project._count?.tasks ?? 0)],
-              ].map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-4 border-b pb-2 last:border-0">
-                  <dt className="label">{label}</dt>
-                  <dd className="text-right">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+        <section className={styles.details} aria-labelledby="project-details-heading">
+          <h2 id="project-details-heading">Project details</h2>
+          <dl className={styles.facts}>
+            {[
+              ['Key', project.key],
+              ['Status', project.status.replaceAll('_', ' ')],
+              ['Priority', project.priority],
+              ['Issues', String(project._count?.tasks ?? 0)],
+              ['Lead', project.lead?.name ?? '—'],
+              ['Team', project.team?.name ?? '—'],
+              ['Start date', formatDate(project.startDate)],
+              ['End date', formatDate(project.endDate)],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd data-field={label} data-value={value}>{value}</dd>
+              </div>
+            ))}
+          </dl>
 
           {can('projects.delete') ? (
-            <div className="card p-4">
-              <h2 className="text-[14px] font-semibold">Archive</h2>
-              <p className="mt-1 text-[13px] leading-relaxed text-ink-2">
-                Archiving hides the project from the active list and keeps every issue key intact.
-                A project with no issues is deleted outright.
-              </p>
-              <button className="btn btn-danger mt-3" onClick={() => archive.mutate()} disabled={archive.isPending}>
+            <footer className={styles.archive}>
+              <div>
+                <h3>Archive project</h3>
+                <p>
+                  Archiving removes the project from the active list and preserves its issue keys.
+                  Projects with no issues are permanently deleted.
+                </p>
+              </div>
+              <button className="btn btn-danger" onClick={() => archive.mutate()} disabled={archive.isPending}>
                 {archive.isPending ? 'Archiving…' : 'Archive project'}
               </button>
-            </div>
+            </footer>
           ) : null}
-        </div>
+        </section>
       ) : null}
 
       {board && tab === 'board' && board.columns.every((column) => column.count === 0) ? (

@@ -1,4 +1,4 @@
-.sprintOverview {
+.overview {
   display: grid;
   min-width: 0;
   gap: 12px;
@@ -9,13 +9,104 @@
   overflow-wrap: anywhere;
 }
 
-.sprintOverview h1 {
+.overview h1 {
   font-size: clamp(23px, 3vw, 32px);
   line-height: 1.18;
 }
 
-.sprintOverview > div {
+.overview > div {
   gap: 6px 14px;
   border-top: 1px solid var(--line);
   padding-top: 10px;
+}
+
+.details {
+  min-width: 0;
+  padding: clamp(13px, 2vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  container-type: inline-size;
+}
+
+.details h2 {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.facts > div {
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  overflow-wrap: anywhere;
+}
+
+.facts dt {
+  margin-bottom: 4px;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.facts dd {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.facts dd:is([data-field='Key'], [data-field='Status'], [data-field='Priority']) {
+  display: inline-block;
+  max-width: 100%;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.facts dd[data-field='Status'][data-value='ACTIVE'] {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.facts dd[data-field='Priority']:is([data-value='HIGH'], [data-value='URGENT']) {
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.archive {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+}
+
+.archive h3 {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.archive p {
+  max-width: 62ch;
+  margin-top: 3px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+@container (min-width: 42rem) {
+  .facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
