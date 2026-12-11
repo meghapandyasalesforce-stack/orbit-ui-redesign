@@ -8,6 +8,7 @@ import { api } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
 import { isOverdue, relative } from '@/lib/format';
 import type { Page, Sprint, Task, TeamMemberSummary, WorkflowStatus } from '@/lib/types';
+import styles from './backlog.module.css';
 import { Avatar, EmptyState, Loading, PriorityBadge, StatusBadge, TypeIcon } from './ui';
 
 /**
@@ -102,31 +103,26 @@ export function Backlog({ projectId, sprints }: { projectId: string; sprints: Sp
   if (isLoading) return <Loading rows={6} />;
 
   return (
-    <div className="flex flex-col gap-3">
+    <section className={styles.backlog} aria-labelledby="backlog-heading">
       {error ? (
         <p className="text-[12px]" style={{ color: 'var(--red)' }}>
           {error}
         </p>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex overflow-hidden rounded-md border">
+      <div className={styles.toolbar}>
+        <h2 id="backlog-heading">Backlog <span aria-live="polite">{tasks.length} {tasks.length === 1 ? 'issue' : 'issues'}</span></h2>
+        <div className={styles.scope} role="group" aria-label="Issue scope">
           {(['backlog', 'all'] as const).map((option) => (
             <button
               key={option}
-              className="border-r px-2.5 py-1 text-[12px] last:border-r-0"
-              style={
-                scope === option
-                  ? { background: 'var(--accent-soft)', color: 'var(--accent)', fontWeight: 500 }
-                  : { color: 'var(--ink-2)' }
-              }
+              aria-pressed={scope === option}
               onClick={() => setScope(option)}
             >
               {option === 'backlog' ? 'Backlog only' : 'All issues'}
             </button>
           ))}
         </div>
-        <span className="figure text-[12px] text-ink-3">{tasks.length} issues</span>
       </div>
 
       {selected.size > 0 && can('tasks.manage') ? (
@@ -139,7 +135,7 @@ export function Backlog({ projectId, sprints }: { projectId: string; sprints: Sp
           </span>
 
           <select
-            className="select w-auto"
+            className={clsx("select", styles.bulkSelect)}
             value=""
             onChange={(event) => event.target.value && bulk.mutate({ statusId: event.target.value })}
           >
@@ -152,7 +148,7 @@ export function Backlog({ projectId, sprints }: { projectId: string; sprints: Sp
           </select>
 
           <select
-            className="select w-auto"
+            className={clsx("select", styles.bulkSelect)}
             value=""
             onChange={(event) => event.target.value && bulk.mutate({ assigneeId: event.target.value })}
           >
@@ -165,7 +161,7 @@ export function Backlog({ projectId, sprints }: { projectId: string; sprints: Sp
           </select>
 
           <select
-            className="select w-auto"
+            className={clsx("select", styles.bulkSelect)}
             value=""
             onChange={(event) => event.target.value && bulk.mutate({ sprintId: event.target.value === '__none' ? '' : event.target.value })}
           >
@@ -181,7 +177,7 @@ export function Backlog({ projectId, sprints }: { projectId: string; sprints: Sp
           </select>
 
           <select
-            className="select w-auto"
+            className={clsx("select", styles.bulkSelect)}
             value=""
             onChange={(event) => event.target.value && bulk.mutate({ priority: event.target.value })}
           >
@@ -205,9 +201,9 @@ export function Backlog({ projectId, sprints }: { projectId: string; sprints: Sp
           hint="Everything here is unscheduled work, ranked in the order you would pick it up."
         />
       ) : (
-        <div className="card overflow-hidden">
+        <ul className={styles.list}>
           {tasks.map((task) => (
-            <div
+            <li
               key={task.id}
               draggable={can('tasks.manage')}
               onDragStart={() => setDragging(task)}
@@ -215,69 +211,70 @@ export function Backlog({ projectId, sprints }: { projectId: string; sprints: Sp
               onDragOver={(event) => event.preventDefault()}
               onDrop={() => dropOn(task)}
               className={clsx(
-                'flex items-center gap-2.5 border-b px-3 py-2 last:border-0 hover:bg-surface-2',
+                styles.row,
                 dragging?.id === task.id && 'dragging',
               )}
             >
-              {can('tasks.manage') ? (
-                <input
-                  type="checkbox"
-                  checked={selected.has(task.id)}
-                  onChange={() => toggle(task.id)}
-                  aria-label={`Select ${task.key}`}
-                />
-              ) : null}
+              <div className={styles.identity}>
+                {can('tasks.manage') ? (
+                  <input
+                    type="checkbox"
+                    checked={selected.has(task.id)}
+                    onChange={() => toggle(task.id)}
+                    aria-label={`Select ${task.key}`}
+                  />
+                ) : null}
 
-              <span className="cursor-grab text-ink-3" title="Drag to reorder">
-                ⠿
-              </span>
+                {can('tasks.manage') ? <span className={styles.handle} title="Drag to reorder" aria-hidden="true">⠿</span> : null}
 
-              <TypeIcon type={task.type} />
-              <Link href={`/tasks/${task.key}`} className="issue-key w-[76px] shrink-0 hover:underline">
-                {task.key}
-              </Link>
+                <TypeIcon type={task.type} />
+                <Link href={`/tasks/${task.key}`} className={clsx("issue-key", styles.key)}>
+                  {task.key}
+                </Link>
 
-              <Link href={`/tasks/${task.key}`} className="min-w-0 flex-1 truncate text-[13px] hover:underline">
+              </div>
+
+              <Link href={`/tasks/${task.key}`} className={styles.title}>
                 {task.title}
               </Link>
 
-              {task.sprint ? (
-                <span className="badge hidden md:inline-flex" style={{ background: 'var(--violet-soft)', color: 'var(--violet)' }}>
-                  {task.sprint.name}
-                </span>
-              ) : null}
+              <div className={styles.meta}>
+                {task.sprint ? (
+                  <span className="badge" style={{ background: 'var(--violet-soft)', color: 'var(--violet)' }}>
+                    {task.sprint.name}
+                  </span>
+                ) : null}
 
-              {task.dueDate ? (
-                <span
-                  className="hidden text-[11px] md:inline"
-                  style={{
-                    color: isOverdue(task.dueDate, task.status.category) ? 'var(--red)' : 'var(--ink-3)',
-                  }}
-                >
-                  {relative(task.dueDate)}
-                </span>
-              ) : null}
+                {task.dueDate ? (
+                  <span
+                    className="text-[11px]"
+                    style={{
+                      color: isOverdue(task.dueDate, task.status.category) ? 'var(--red)' : 'var(--ink-3)',
+                    }}
+                  >
+                    {relative(task.dueDate)}
+                  </span>
+                ) : null}
 
-              {task.storyPoints ? (
-                <span className="figure text-[11px] text-ink-3">{task.storyPoints}p</span>
-              ) : null}
+                {task.storyPoints ? (
+                  <span className="figure text-[11px] text-ink-3">{task.storyPoints}p</span>
+                ) : null}
 
-              <span className="hidden md:inline">
                 <PriorityBadge priority={task.priority} />
-              </span>
-              <StatusBadge name={task.status.name} category={task.status.category} />
+                <StatusBadge name={task.status.name} category={task.status.category} />
 
-              {task.assignee ? (
-                <Avatar name={task.assignee.name} hue={task.assignee.avatarHue} size={20} />
-              ) : (
-                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-dashed text-[10px] text-ink-3">
-                  ?
-                </span>
-              )}
-            </div>
+                {task.assignee ? (
+                  <Avatar name={task.assignee.name} hue={task.assignee.avatarHue} size={20} />
+                ) : (
+                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-dashed text-[10px] text-ink-3">
+                    ?
+                  </span>
+                )}
+              </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-    </div>
+    </section>
   );
 }

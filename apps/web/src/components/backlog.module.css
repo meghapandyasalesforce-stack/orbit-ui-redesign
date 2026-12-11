@@ -1,0 +1,141 @@
+.backlog {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  container-type: inline-size;
+}
+
+.toolbar,
+.identity,
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toolbar {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.toolbar h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.toolbar h2 span {
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.scope {
+  display: flex;
+  max-width: 100%;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.scope button {
+  min-height: 34px;
+  padding-inline: 10px;
+  border-radius: 7px;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.scope button:is(:hover, [aria-pressed='true']) {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.list {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.row {
+  display: grid;
+  gap: 6px;
+  padding: 11px 13px;
+  overflow-wrap: anywhere;
+}
+
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.row:is(:hover, :focus-within) {
+  background: var(--surface-2);
+}
+
+.row:first-child {
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+
+.row:last-child {
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+}
+
+.identity input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+
+.handle {
+  cursor: grab;
+  color: var(--ink-3);
+}
+
+.key {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.title {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.title:hover,
+.key:hover {
+  text-decoration: underline;
+}
+
+.meta {
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+}
+
+.bulkSelect {
+  width: auto;
+  max-width: 100%;
+}
+
+@container (min-width: 42rem) {
+  .row {
+    grid-template-columns: minmax(126px, auto) minmax(0, 1fr) minmax(0, 42%);
+    align-items: center;
+    gap: 12px;
+  }
+
+  .meta {
+    justify-content: flex-end;
+  }
+}

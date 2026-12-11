@@ -67,7 +67,7 @@ export default function ProjectPage() {
     <div className="flex flex-col gap-4">
       {toast}
 
-      <div className={(tab === 'sprints' || tab === 'details') ? styles.overview : 'contents'}>
+      <div className={(tab !== 'board') ? styles.overview : 'contents'}>
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
