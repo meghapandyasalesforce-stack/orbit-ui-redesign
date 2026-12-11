@@ -148,17 +148,28 @@ function ChannelReport({ data }: { data?: ChannelReportData }) {
     <div className="flex flex-col gap-4">
       <section className={styles.channelSummary} aria-labelledby="message-summary">
         <h2 id="message-summary">Message activity</h2>
-        <dl>
-          {Object.entries(data.totals).map(([key, value]) => {
-            const rate = data.rates[channelRateKeys[key]];
-            return (
-              <div key={key} data-failed={key === 'failed' && value > 0}>
-                <dt>{key}</dt>
-                <dd>{value}{rate !== undefined ? <small>{rate}% of sent</small> : null}</dd>
-              </div>
-            );
-          })}
-        </dl>
+        <div className={styles.channelGroups}>
+          {[
+            { title: 'Delivery', keys: ['created', 'sent', 'delivered', 'failed'] },
+            { title: 'Engagement', keys: ['opened', 'clicked', 'read'] },
+          ].map(({ title, keys }) => (
+            <div key={title}>
+              <h3>{title}</h3>
+              <dl>
+                {keys.filter((key) => data.totals[key] !== undefined).map((key) => {
+                  const value = data.totals[key];
+                  const rate = data.rates[channelRateKeys[key]];
+                  return (
+                    <div key={key} data-failed={key === 'failed' && value > 0}>
+                      <dt>{key}</dt>
+                      <dd>{value}{rate !== undefined ? <small>{rate}% of sent</small> : null}</dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </div>
+          ))}
+        </div>
       </section>
 
       <section>
