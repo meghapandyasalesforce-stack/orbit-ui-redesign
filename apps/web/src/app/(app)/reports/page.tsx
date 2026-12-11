@@ -6,7 +6,9 @@ import { RangePicker } from '@/components/charts';
 import { api, buildUrl } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
 import { formatDate } from '@/lib/format';
-import { Loading, Tabs, useToast } from '@/components/ui';
+import { ErrorNote, Loading, Tabs, useToast } from '@/components/ui';
+
+import styles from './reports.module.css';
 
 type TabKey = 'projects' | 'tasks' | 'team' | 'email' | 'whatsapp' | 'campaigns';
 
@@ -34,7 +36,7 @@ export default function ReportsPage() {
     campaigns: '/reports/campaigns',
   };
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ['report', tab, range],
     queryFn: () => api<unknown>(endpoint[tab], { query: { range } }),
   });
@@ -45,6 +47,7 @@ export default function ReportsPage() {
       const response = await fetch(buildUrl(`/reports/export/${EXPORT_NAME[tab]}`, { range }), {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
+      if (!response.ok) throw new Error('Export request failed');
       const csv = await response.text();
       const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
       const link = document.createElement('a');
@@ -58,18 +61,20 @@ export default function ReportsPage() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className={styles.page}>
       {toast}
 
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header className={styles.header}>
         <div>
-          <h1 className="text-[20px] font-semibold">Reports</h1>
-          <p className="mt-0.5 text-[13px] text-ink-3">Delivery, throughput and workload.</p>
+          <h1>Reports</h1>
+          <p>Delivery, throughput and workload.</p>
         </div>
-        <div className="flex items-center gap-2">
-          <RangePicker value={range} onChange={setRange} />
+        <div className={styles.controls}>
+          <div className={styles.range} role="group" aria-label="Report date range">
+            <RangePicker value={range} onChange={setRange} />
+          </div>
           {can('reports.export') ? (
-            <button className="btn" onClick={download}>
+            <button className="btn btn-primary" onClick={download}>
               Export CSV
             </button>
           ) : null}
@@ -77,6 +82,7 @@ export default function ReportsPage() {
       </header>
 
       <Tabs<TabKey>
+        className={styles.tabs}
         active={tab}
         onChange={setTab}
         tabs={[
@@ -91,6 +97,8 @@ export default function ReportsPage() {
 
       {isLoading ? (
         <Loading rows={6} />
+      ) : isError ? (
+        <ErrorNote message="Could not load this report." />
       ) : tab === 'email' || tab === 'whatsapp' ? (
         <ChannelReport data={data as ChannelReportData} />
       ) : tab === 'tasks' ? (
@@ -177,38 +185,60 @@ function Table({ rows }: { rows: Record<string, unknown>[] }) {
   }
 
   const columns = Object.keys(rows[0]);
-  const format = (value: unknown): string => {
+  const label = (column: string) => column.replace(/([A-Z])/g, ' $1');
+  const format = (column: string, value: unknown): string => {
     if (value === null || value === undefined) return '—';
+    if (column === 'completion' && typeof value === 'number') return `${value}%`;
     if (typeof value === 'boolean') return value ? 'Yes' : 'No';
     if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value)) return formatDate(value);
     return String(value);
   };
 
   return (
-    <div className="card overflow-x-auto">
-      <table className="table">
-        <thead>
-          <tr>
-            {columns.map((column) => (
-              <th key={column}>{column.replace(/([A-Z])/g, ' $1')}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, index) => (
-            <tr key={index}>
+    <div className={styles.results}>
+      <div className={styles.tableFrame} tabIndex={0} role="region" aria-label="Report table">
+        <table className="table">
+          <thead>
+            <tr>
               {columns.map((column) => (
-                <td
-                  key={column}
-                  className={typeof row[column] === 'number' ? 'figure' : undefined}
-                >
-                  {format(row[column])}
-                </td>
+                <th key={column} scope="col">{label(column)}</th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((row, index) => (
+              <tr key={index}>
+                {columns.map((column) => (
+                  <td
+                    key={column}
+                    className={typeof row[column] === 'number' ? 'figure' : undefined}
+                  >
+                    {format(column, row[column])}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul className={styles.entries} aria-label="Report rows">
+        {rows.map((row, index) => {
+          const primary = columns.includes('project') ? 'project' : columns[0];
+          return (
+            <li key={index}>
+              <h3>{format(primary, row[primary])}</h3>
+              <dl>
+                {columns.filter((column) => column !== primary).map((column) => (
+                  <div key={column}>
+                    <dt>{label(column)}</dt>
+                    <dd>{format(column, row[column])}</dd>
+                  </div>
+                ))}
+              </dl>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
