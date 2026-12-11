@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { api } from '@/lib/api';
 import { formatDate, isOverdue, relative } from '@/lib/format';
 import type { Board, Task } from '@/lib/types';
@@ -33,6 +33,36 @@ export function KanbanBoard({
   const [dragging, setDragging] = useState<Task | null>(null);
   const [overColumn, setOverColumn] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const boardId = useId();
+  const boardViewport = useRef<HTMLDivElement>(null);
+  const [scrollEdges, setScrollEdges] = useState({ left: false, right: false });
+
+  useEffect(() => {
+    const viewport = boardViewport.current;
+    if (!viewport) return;
+
+    const updateEdges = () => {
+      const left = viewport.scrollLeft > 1;
+      const right = viewport.scrollWidth - viewport.clientWidth - viewport.scrollLeft > 1;
+      setScrollEdges((current) => current.left === left && current.right === right ? current : { left, right });
+    };
+
+    updateEdges();
+    const observer = new ResizeObserver(updateEdges);
+    observer.observe(viewport);
+    viewport.addEventListener('scroll', updateEdges, { passive: true });
+    return () => {
+      observer.disconnect();
+      viewport.removeEventListener('scroll', updateEdges);
+    };
+  }, [board.columns.length]);
+
+  const scrollColumns = (direction: number) => {
+    const viewport = boardViewport.current;
+    if (!viewport) return;
+    viewport.scrollBy({ left: direction * viewport.clientWidth * 0.8 });
+  };
 
   const move = useMutation({
     mutationFn: (input: { id: string; statusId: string; afterId?: string; beforeId?: string }) =>
@@ -68,7 +98,24 @@ export function KanbanBoard({
         </p>
       ) : null}
 
-      <div className="board">
+      {scrollEdges.left || scrollEdges.right ? (
+        <div className="board-navigation" role="group" aria-label="Browse board columns">
+          <button type="button" className="btn btn-sm" aria-label="Scroll board left" aria-controls={boardId} disabled={!scrollEdges.left} onClick={() => scrollColumns(-1)}>
+            <span aria-hidden="true">←</span>
+          </button>
+          <button type="button" className="btn btn-sm" aria-label="Scroll board right" aria-controls={boardId} disabled={!scrollEdges.right} onClick={() => scrollColumns(1)}>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      ) : null}
+      <div
+        id={boardId}
+        ref={boardViewport}
+        className="board"
+        role="region"
+        aria-label="Board columns"
+        tabIndex={scrollEdges.left || scrollEdges.right ? 0 : undefined}
+      >
         {board.columns.map((column) => (
           <div
             key={column.status.id}
