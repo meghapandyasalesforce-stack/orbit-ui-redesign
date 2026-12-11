@@ -14,6 +14,8 @@ import { useAuthStore } from '@/lib/auth-store';
 import { formatDate } from '@/lib/format';
 import type { Board, Project, Sprint } from '@/lib/types';
 
+import styles from './project.module.css';
+
 type TabKey = 'board' | 'backlog' | 'sprints' | 'details';
 
 export default function ProjectPage() {
@@ -65,46 +67,48 @@ export default function ProjectPage() {
     <div className="flex flex-col gap-4">
       {toast}
 
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <Link href="/projects" className="link text-[12px]">
-              Projects
-            </Link>
-            <span className="text-ink-3">/</span>
-            <span className="issue-key">{project.key}</span>
+      <div className={tab === 'sprints' ? styles.sprintOverview : 'contents'}>
+        <header className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <Link href="/projects" className="link text-[12px]">
+                Projects
+              </Link>
+              <span className="text-ink-3">/</span>
+              <span className="issue-key">{project.key}</span>
+            </div>
+            <h1 className="mt-1 text-[20px] font-semibold">{project.name}</h1>
+            {project.description ? (
+              <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-ink-2">{project.description}</p>
+            ) : null}
           </div>
-          <h1 className="mt-1 text-[20px] font-semibold">{project.name}</h1>
-          {project.description ? (
-            <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-ink-2">{project.description}</p>
-          ) : null}
-        </div>
 
-        <div className="flex items-center gap-2">
-          {can('tasks.manage') ? (
-            <button className="btn btn-primary" onClick={() => setCreating(true)}>
-              + Create issue
-            </button>
-          ) : null}
-        </div>
-      </header>
+          <div className="flex items-center gap-2">
+            {can('tasks.manage') ? (
+              <button className="btn btn-primary" onClick={() => setCreating(true)}>
+                + Create issue
+              </button>
+            ) : null}
+          </div>
+        </header>
 
-      <div className="flex flex-wrap items-center gap-4 text-[12px] text-ink-2">
-        {project.lead ? (
-          <span className="flex items-center gap-1.5">
-            <Avatar name={project.lead.name} hue={project.lead.avatarHue} size={20} />
-            {project.lead.name}
-          </span>
-        ) : null}
-        {project.team ? <span>Team {project.team.name}</span> : null}
-        {activeSprint ? (
+        <div className="flex flex-wrap items-center gap-4 text-[12px] text-ink-2">
+          {project.lead ? (
+            <span className="flex items-center gap-1.5">
+              <Avatar name={project.lead.name} hue={project.lead.avatarHue} size={20} />
+              {project.lead.name}
+            </span>
+          ) : null}
+          {project.team ? <span>Team {project.team.name}</span> : null}
+          {activeSprint ? (
+            <span>
+              Active sprint <span className="font-medium text-ink">{activeSprint.name}</span>
+            </span>
+          ) : null}
           <span>
-            Active sprint <span className="font-medium text-ink">{activeSprint.name}</span>
+            {formatDate(project.startDate)} → {formatDate(project.endDate)}
           </span>
-        ) : null}
-        <span>
-          {formatDate(project.startDate)} → {formatDate(project.endDate)}
-        </span>
+        </div>
       </div>
 
       <Tabs<TabKey>

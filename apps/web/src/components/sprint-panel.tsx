@@ -1,12 +1,13 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { LineChart } from './charts';
 import { api, ApiError } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
 import { formatDate } from '@/lib/format';
 import type { Sprint } from '@/lib/types';
+import styles from './sprint-panel.module.css';
 import { ConfirmDialog, EmptyState, ErrorNote, Field, Modal, useToast } from './ui';
 
 interface Burndown {
@@ -16,17 +17,12 @@ interface Burndown {
   points: { date: string; ideal: number; remaining: number | null }[];
 }
 
-const STATE_TONE: Record<string, { bg: string; color: string }> = {
-  PLANNED: { bg: 'var(--surface-3)', color: 'var(--ink-2)' },
-  ACTIVE: { bg: 'var(--green-soft)', color: 'var(--green)' },
-  COMPLETED: { bg: 'var(--blue-soft)', color: 'var(--blue)' },
-};
-
 export function SprintPanel({ projectId, sprints }: { projectId: string; sprints: Sprint[] }) {
   const queryClient = useQueryClient();
   const { can } = useAuthStore();
   const { toast, success, failure } = useToast();
 
+  const chartHeading = useRef<HTMLHeadingElement>(null);
   const [creating, setCreating] = useState(false);
   const [completing, setCompleting] = useState<Sprint | null>(null);
   const [moveTo, setMoveTo] = useState('');
@@ -35,7 +31,7 @@ export function SprintPanel({ projectId, sprints }: { projectId: string; sprints
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const burndownId = selectedId ?? active?.id ?? null;
 
-  const { data: burndown } = useQuery({
+  const { data: burndown, isFetching, isError } = useQuery({
     queryKey: ['burndown', burndownId],
     queryFn: () => api<Burndown>(`/sprints/${burndownId}/burndown`),
     enabled: Boolean(burndownId),
@@ -71,13 +67,13 @@ export function SprintPanel({ projectId, sprints }: { projectId: string; sprints
   });
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className={styles.panel}>
       {toast}
 
-      <div className="flex items-center justify-between">
-        <h2 className="text-[14px] font-semibold">Sprints</h2>
+      <div className={styles.toolbar}>
+        <h2>Sprints <span>{sprints.length}</span></h2>
         {can('sprints.manage') ? (
-          <button className="btn btn-sm" onClick={() => setCreating(true)}>
+          <button className="btn btn-primary" onClick={() => setCreating(true)}>
             + New sprint
           </button>
         ) : null}
@@ -86,105 +82,96 @@ export function SprintPanel({ projectId, sprints }: { projectId: string; sprints
       {sprints.length === 0 ? (
         <EmptyState
           title="No sprints yet"
-          hint="A sprint gives the backlog a boundary — pull work in, start it, and the burndown starts telling you the truth."
+          hint="Create a sprint to plan issues from the backlog."
         />
       ) : (
-        <div className="grid gap-3 lg:grid-cols-2">
-          <div className="flex flex-col gap-2">
+        <div className={styles.layout}>
+          <div className={styles.list}>
             {sprints.map((sprint) => {
-              const tone = STATE_TONE[sprint.state];
+              const selected = burndownId === sprint.id;
               const done = sprint.completedPoints ?? 0;
               const total = sprint.totalPoints ?? 0;
+              const percent = total > 0 ? Math.min(100, Math.max(0, (done / total) * 100)) : 0;
+
               return (
-                <div
-                  key={sprint.id}
-                  className="card cursor-pointer p-3.5"
-                  style={burndownId === sprint.id ? { borderColor: 'var(--accent)' } : undefined}
-                  onClick={() => setSelectedId(sprint.id)}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-[14px] font-medium">{sprint.name}</p>
-                      {sprint.goal ? (
-                        <p className="mt-0.5 text-[12px] leading-relaxed text-ink-2">{sprint.goal}</p>
-                      ) : null}
+                <article key={sprint.id} className={styles.card} data-selected={selected}>
+                  <div className={styles.cardHeading}>
+                    <h3>{sprint.name}</h3>
+                    <span className={styles.status} data-state={sprint.state}>{sprint.state}</span>
+                  </div>
+                  {sprint.goal ? <p className={styles.goal}>{sprint.goal}</p> : null}
+
+                  <div className={styles.metadata}>
+                    <span>{formatDate(sprint.startDate)} → {formatDate(sprint.endDate)}</span>
+                    <span>{sprint.taskCount ?? 0} issues</span>
+                  </div>
+
+                  <div className={styles.progress}>
+                    <span>Completed points</span>
+                    <strong>{done}/{total}</strong>
+                    <div className={styles.track} aria-hidden="true">
+                      <div style={{ width: `${percent}%` }} />
                     </div>
-                    <span className="badge" style={{ background: tone.bg, color: tone.color }}>
-                      {sprint.state}
-                    </span>
                   </div>
 
-                  <div className="mt-2.5 flex items-center gap-3 text-[11px] text-ink-3">
-                    <span>
-                      {formatDate(sprint.startDate)} → {formatDate(sprint.endDate)}
-                    </span>
-                    <span className="figure">{sprint.taskCount ?? 0} issues</span>
-                    <span className="figure">
-                      {done}/{total} pts
-                    </span>
-                  </div>
-
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full" style={{ background: 'var(--surface-3)' }}>
-                    <div
-                      className="h-full rounded-full"
-                      style={{
-                        width: `${total === 0 ? 0 : (done / total) * 100}%`,
-                        background: 'var(--green)',
+                  <div className={styles.actions}>
+                    <button
+                      className={styles.chartButton}
+                      type="button"
+                      aria-pressed={selected}
+                      aria-controls="project-sprint-burndown"
+                      aria-label={`View burndown for ${sprint.name}`}
+                      onClick={() => {
+                        setSelectedId(sprint.id);
+                        chartHeading.current?.scrollIntoView({ block: 'nearest' });
                       }}
-                    />
+                    >
+                      {selected ? 'Viewing burndown' : 'View burndown'}
+                    </button>
+                    {can('sprints.manage') && sprint.state === 'PLANNED' ? (
+                      <button
+                        className="btn btn-sm btn-primary"
+                        onClick={() => start.mutate(sprint.id)}
+                        disabled={start.isPending}
+                      >
+                        Start sprint
+                      </button>
+                    ) : null}
+                    {can('sprints.manage') && sprint.state === 'ACTIVE' ? (
+                      <button
+                        className="btn btn-sm"
+                        onClick={() => {
+                          setCompleting(sprint);
+                          setMoveTo('');
+                        }}
+                      >
+                        Complete sprint
+                      </button>
+                    ) : null}
                   </div>
-
-                  {can('sprints.manage') ? (
-                    <div className="mt-3 flex gap-2">
-                      {sprint.state === 'PLANNED' ? (
-                        <button
-                          className="btn btn-sm btn-primary"
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            start.mutate(sprint.id);
-                          }}
-                          disabled={start.isPending}
-                        >
-                          Start sprint
-                        </button>
-                      ) : null}
-                      {sprint.state === 'ACTIVE' ? (
-                        <button
-                          className="btn btn-sm"
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            setCompleting(sprint);
-                            setMoveTo('');
-                          }}
-                        >
-                          Complete sprint
-                        </button>
-                      ) : null}
-                    </div>
-                  ) : null}
-                </div>
+                </article>
               );
             })}
           </div>
 
-          <div className="card p-4">
-            <h3 className="text-[14px] font-semibold">
-              Burndown {burndown ? `· ${burndown.sprint.name}` : ''}
-            </h3>
+          <section id="project-sprint-burndown" className={styles.chart} aria-labelledby="sprint-burndown-title" aria-busy={isFetching}>
+            <h3 id="sprint-burndown-title" ref={chartHeading}>Burndown</h3>
             {burndown ? (
               <>
-                <div className="mt-1 flex gap-4 text-[12px] text-ink-3">
-                  <span className="figure">Committed {burndown.committed} pts</span>
-                  <span className="figure">Current scope {burndown.scope} pts</span>
-                </div>
+                <p className={styles.chartSubtitle}>{burndown.sprint.name}</p>
+                <dl className={styles.metrics}>
+                  <div><dt>Committed</dt><dd>{burndown.committed} pts</dd></div>
+                  <div><dt>Current scope</dt><dd>{burndown.scope} pts</dd></div>
+                </dl>
                 {burndown.scope > burndown.committed ? (
-                  <p className="mt-1.5 text-[12px]" style={{ color: 'var(--amber)' }}>
+                  <p className={styles.scopeNote}>
                     {burndown.scope - burndown.committed} points were added after the sprint started.
                   </p>
                 ) : null}
-                <div className="mt-3">
+                <div className={styles.plot}>
                   <LineChart
                     points={burndown.points}
+                    height={175}
                     lines={[
                       { key: 'ideal', label: 'Ideal', color: 'var(--line-strong)', dashed: true },
                       { key: 'remaining', label: 'Remaining', color: 'var(--accent)' },
@@ -193,9 +180,11 @@ export function SprintPanel({ projectId, sprints }: { projectId: string; sprints
                 </div>
               </>
             ) : (
-              <p className="mt-3 text-[13px] text-ink-3">Pick a sprint to see its burndown.</p>
+              <p className={styles.chartSubtitle} role="status">
+                {isFetching ? 'Loading burndown…' : isError ? 'Could not load the burndown.' : 'Choose a sprint to see its burndown.'}
+              </p>
             )}
-          </div>
+          </section>
         </div>
       )}
 
