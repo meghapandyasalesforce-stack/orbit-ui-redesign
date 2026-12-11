@@ -131,9 +131,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <aside
         id="workspace-sidebar"
         className={clsx(
-          'fixed bottom-0 left-0 top-16 z-40 flex w-[240px] max-w-[calc(100vw-2rem)] flex-col border-r bg-surface md:top-0 md:visible md:translate-x-0',
+          'fixed bottom-0 left-0 top-16 z-40 flex w-[240px] max-w-[calc(100vw-2rem)] flex-col border-r bg-surface',
           styles.sidebar,
-          sidebarOpen ? 'visible translate-x-0' : 'invisible -translate-x-full',
+          sidebarOpen && styles.drawerOpen,
           !desktopSidebarOpen && styles.rail,
         )}
       >
@@ -185,12 +185,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      <div className={clsx('flex min-w-0 flex-1 flex-col', desktopSidebarOpen ? 'md:pl-[240px]' : 'md:pl-[68px]')}>
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-surface px-4 md:px-8">
-          <div className="md:hidden">
+      <div className={clsx('flex min-w-0 flex-1 flex-col', styles.workspace, !desktopSidebarOpen && styles.workspaceRail)}>
+        <header className={clsx("sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-surface px-4 xl:px-8", styles.topbar)}>
+          <div className={styles.drawerToggle}>
             <SidebarToggle open={sidebarOpen} onToggle={() => setSidebarOpen((open) => !open)} />
           </div>
-          <div className="hidden md:block">
+          <div className={styles.desktopToggle}>
             <SidebarToggle open={desktopSidebarOpen} onToggle={() => setDesktopSidebarOpen((open) => !open)} />
           </div>
 

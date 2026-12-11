@@ -226,3 +226,16 @@
     padding-block: 10px;
   }
 }
+
+@media (min-width: 48rem) and (max-width: 87.49rem) and (min-height: 421px) and (pointer: coarse) {
+  .dialog {
+    max-height: min(100%, 82vh);
+    max-height: min(100%, 82dvh);
+  }
+
+  .header .close,
+  .body :is(:global(.input), :global(.select), :global(.textarea)),
+  .actions :global(.btn) {
+    min-height: 44px;
+  }
+}

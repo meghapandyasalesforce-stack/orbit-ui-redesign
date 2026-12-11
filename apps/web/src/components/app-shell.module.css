@@ -7,6 +7,17 @@
 
 .sidebar {
   border-color: var(--line);
+  visibility: hidden;
+  transform: translateX(-100%);
+}
+
+.sidebar.drawerOpen {
+  visibility: visible;
+  transform: none;
+}
+
+.desktopToggle {
+  display: none;
 }
 
 .brand {
@@ -106,7 +117,29 @@
   color: var(--ink-2);
 }
 
-@media (min-width: 48rem) {
+@media (min-width: 80rem) and (pointer: fine), (min-width: 87.5rem) {
+  .workspace {
+    padding-inline-start: 240px;
+  }
+
+  .workspaceRail {
+    padding-inline-start: 68px;
+  }
+
+  .sidebar {
+    top: 0;
+    visibility: visible;
+    transform: none;
+  }
+
+  .desktopToggle {
+    display: block;
+  }
+
+  .drawerToggle {
+    display: none;
+  }
+
   .backdrop {
     display: none;
   }
@@ -155,5 +188,23 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+@media (min-width: 48rem) and (max-width: 87.49rem) and (pointer: coarse) {
+  .topbar {
+    padding-inline: 20px;
+  }
+
+  .topbar button {
+    min-height: 44px;
+  }
+
+  .topbar button[aria-label] {
+    min-width: 44px;
+  }
+
+  .destination {
+    min-height: 44px;
   }
 }
