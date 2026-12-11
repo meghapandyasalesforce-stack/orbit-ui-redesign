@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import Link from 'next/link';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { api } from '@/lib/api';
 import { formatDate, isOverdue, relative } from '@/lib/format';
 import type { Board, Task } from '@/lib/types';
@@ -24,10 +24,12 @@ export function KanbanBoard({
   board,
   canMove,
   onOpenTask,
+  filter,
 }: {
   board: Board;
   canMove: boolean;
   onOpenTask?: (task: Task) => void;
+  filter?: ReactNode;
 }) {
   const queryClient = useQueryClient();
   const [dragging, setDragging] = useState<Task | null>(null);
@@ -98,14 +100,19 @@ export function KanbanBoard({
         </p>
       ) : null}
 
-      {scrollEdges.left || scrollEdges.right ? (
-        <div className="board-navigation" role="group" aria-label="Browse board columns">
-          <button type="button" className="btn btn-sm" aria-label="Scroll board left" aria-controls={boardId} disabled={!scrollEdges.left} onClick={() => scrollColumns(-1)}>
-            <span aria-hidden="true">←</span>
-          </button>
-          <button type="button" className="btn btn-sm" aria-label="Scroll board right" aria-controls={boardId} disabled={!scrollEdges.right} onClick={() => scrollColumns(1)}>
-            <span aria-hidden="true">→</span>
-          </button>
+      {filter || scrollEdges.left || scrollEdges.right ? (
+        <div className="board-toolbar">
+          {filter}
+          {scrollEdges.left || scrollEdges.right ? (
+            <div className="board-navigation" role="group" aria-label="Browse board columns">
+              <button type="button" className="btn btn-sm" aria-label="Scroll board left" aria-controls={boardId} disabled={!scrollEdges.left} onClick={() => scrollColumns(-1)}>
+                <span aria-hidden="true">←</span>
+              </button>
+              <button type="button" className="btn btn-sm" aria-label="Scroll board right" aria-controls={boardId} disabled={!scrollEdges.right} onClick={() => scrollColumns(1)}>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          ) : null}
         </div>
       ) : null}
       <div

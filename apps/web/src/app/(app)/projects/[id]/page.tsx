@@ -63,6 +63,25 @@ export default function ProjectPage() {
 
   const activeSprint = sprints?.find((sprint) => sprint.state === 'ACTIVE');
 
+  const boardFilter = (sprints?.length ?? 0) > 0 ? (
+    <div className={styles.boardFilter}>
+      <label htmlFor="board-sprint-filter">Sprint</label>
+      <select
+        id="board-sprint-filter"
+        className="select"
+        value={sprintFilter}
+        onChange={(event) => setSprintFilter(event.target.value)}
+      >
+        <option value="">All issues</option>
+        {sprints?.map((sprint) => (
+          <option key={sprint.id} value={sprint.id}>
+            {sprint.name} · {sprint.state}
+          </option>
+        ))}
+      </select>
+    </div>
+  ) : null;
+
   return (
     <div className="flex flex-col gap-4">
       {toast}
@@ -127,29 +146,13 @@ export default function ProjectPage() {
 
       {tab === 'board' ? (
         <>
-          {(sprints?.length ?? 0) > 0 ? (
-            <div className={styles.boardFilter}>
-              <label htmlFor="board-sprint-filter">Sprint</label>
-              <select
-                id="board-sprint-filter"
-                className="select"
-                value={sprintFilter}
-                onChange={(event) => setSprintFilter(event.target.value)}
-              >
-                <option value="">All issues</option>
-                {sprints?.map((sprint) => (
-                  <option key={sprint.id} value={sprint.id}>
-                    {sprint.name} · {sprint.state}
-                  </option>
-                ))}
-              </select>
-            </div>
-          ) : null}
-
           {boardLoading || !board ? (
-            <Loading rows={3} />
+            <>
+              {boardFilter}
+              <Loading rows={3} />
+            </>
           ) : (
-            <KanbanBoard board={board} canMove={can('tasks.transition')} />
+            <KanbanBoard board={board} canMove={can('tasks.transition')} filter={boardFilter} />
           )}
         </>
       ) : null}
