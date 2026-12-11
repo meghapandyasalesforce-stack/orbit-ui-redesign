@@ -278,6 +278,7 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--surface);
+  container-type: inline-size;
 }
 
 .channelSummary h2,
@@ -292,17 +293,42 @@
 
 .channelSummary dl {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1px;
   overflow: hidden;
   margin-top: 10px;
   border-radius: 9px;
-  background: var(--line);
 }
 
 .channelSummary dl > div {
   padding: 9px 10px;
   background: var(--surface-2);
+}
+
+@container (width < 26rem) {
+  .channelSummary dl > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (26rem <= width < 52rem) {
+  .channelSummary dl {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .channelSummary dl > div {
+    grid-column: span 3;
+  }
+
+  .channelSummary dl > :nth-child(-n + 3) {
+    grid-column: span 4;
+  }
+}
+
+@container (width >= 52rem) {
+  .channelSummary dl {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
 }
 
 .channelSummary dt {
