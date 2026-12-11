@@ -104,7 +104,6 @@ function SprintCard({ sprint }: { sprint: Sprint }) {
       </div>
       <div className={styles.progressBlock}>
         <p><span>{formatDate(sprint.startDate)} → {formatDate(sprint.endDate)}</span><strong>{done}/{total} pts</strong></p>
-        <span className={styles.track} aria-hidden="true"><span style={{ width: `${percent}%` }} /></span>
       </div>
       <div className={styles.cardFooter}>
         {sprint.project?.id ? 'Open project board' : 'View projects'}

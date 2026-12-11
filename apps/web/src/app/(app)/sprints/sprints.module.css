@@ -1,6 +1,9 @@
 .page {
   display: grid;
+  width: 100%;
+  max-width: 76rem;
   min-width: 0;
+  margin-inline: auto;
   gap: clamp(12px, 1.5vw, 20px);
 }
 
@@ -10,50 +13,51 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px 22px;
-  padding: clamp(14px, 2vw, 23px);
-  border: 1px solid #115e67;
-  border-radius: 18px;
-  color: white;
-  background: radial-gradient(ellipse at top right, #237d82, transparent 62%),
-    linear-gradient(125deg, #0b3f46, #115e67);
+  padding: clamp(14px, 1.8vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(115deg, var(--surface), var(--surface-2));
 }
 
 .hero h1 {
-  font-size: clamp(26px, 3vw, 36px);
+  font-size: clamp(25px, 2.5vw, 32px);
   font-weight: 750;
   line-height: 1.12;
 }
 
 .hero p {
   margin-top: 5px;
-  color: #d8eeee;
-  font-size: 13px;
+  color: var(--ink-2);
+  font-size: 14px;
 }
 
 .summary {
   display: grid;
-  width: min(100%, 290px);
+  width: min(100%, 310px);
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1px;
-  overflow: hidden;
-  border: 1px solid rgb(255 255 255 / 26%);
-  border-radius: 12px;
-  background: rgb(255 255 255 / 25%);
+  gap: 6px;
 }
 
 .summary > div {
+  min-width: 0;
   padding: 6px 9px;
-  background: #115e67;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+
+.summary > div[data-state='ACTIVE'] {
+  background: var(--accent-soft);
 }
 
 .summary dt {
-  color: #d8eeee;
+  color: var(--ink-2);
   font-size: 11px;
 }
 
 .summary dd {
-  color: white;
-  font-size: 19px;
+  color: var(--accent);
+  font-size: 20px;
   font-weight: 700;
 }
 
@@ -170,29 +174,13 @@
   justify-content: space-between;
   gap: 3px 8px;
   color: var(--ink-2);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .progressBlock strong {
   color: var(--status);
   font-family: var(--mono);
   font-weight: 650;
-}
-
-.track {
-  display: block;
-  height: 5px;
-  margin-top: 5px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--surface-3);
-}
-
-.track > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--status);
 }
 
 .lane[data-state='ACTIVE'] .card {
@@ -218,7 +206,7 @@
 
 .ring {
   display: grid;
-  width: clamp(44px, 5vw, 58px);
+  width: clamp(42px, 4vw, 50px);
   aspect-ratio: 1;
   flex-shrink: 0;
   place-items: center;
@@ -264,14 +252,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 9px;
     padding: 11px 12px;
-    border-color: var(--line);
     border-radius: 14px;
-    background: linear-gradient(135deg, var(--surface), var(--surface-2));
-    color: var(--ink);
-  }
-
-  .hero h1 {
-    font-size: 25px;
   }
 
   .hero p {
@@ -280,10 +261,7 @@
 
   .summary {
     width: 100%;
-    border: 0;
-    border-radius: 0;
     gap: 5px;
-    background: transparent;
   }
 
   .summary > div {
@@ -292,24 +270,14 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 2px 4px;
-    min-width: 0;
     padding: 4px 6px;
-    border: 1px solid var(--line);
-    border-radius: 7px;
-    background: var(--surface);
   }
 
   .summary dt {
-    color: var(--ink-2);
     font-size: 10px;
   }
 
   .summary dd {
-    color: var(--accent);
     font-size: 14px;
-  }
-
-  .summary > div[data-state='ACTIVE'] {
-    background: var(--accent-soft);
   }
 }
