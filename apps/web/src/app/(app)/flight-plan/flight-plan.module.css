@@ -64,20 +64,21 @@
 .metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: var(--surface);
+  background: var(--line);
 }
 
 .metrics > div {
   min-width: 0;
-  padding: 10px clamp(6px, 1.3vw, 15px);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px clamp(8px, 1.5vw, 16px);
+  background: var(--surface);
   overflow-wrap: anywhere;
-}
-
-.metrics > div:nth-child(even) {
-  background: var(--surface-2);
 }
 
 .metrics dt {
@@ -87,9 +88,9 @@
 }
 
 .metrics dd {
-  margin-top: 3px;
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 700;
+  line-height: 1.15;
 }
 
 .schedule {
@@ -133,9 +134,9 @@
   }
 }
 
-@container (width < 760px) {
-  .metrics > div:nth-child(-n+3) {
-    border-bottom: 1px solid var(--line);
+@container (width < 420px) {
+  .metrics dd {
+    font-size: 18px;
   }
 }
 

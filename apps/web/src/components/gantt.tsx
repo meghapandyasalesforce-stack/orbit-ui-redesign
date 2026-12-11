@@ -114,20 +114,23 @@ export function Gantt({
 
   return (
     <section aria-label="Timeline" className="card min-w-0 overflow-hidden rounded-2xl">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2">
         <h2 className="text-base font-semibold">Timeline</h2>
         <div className="flex items-center gap-2">
-          <span className="label">Zoom</span>
-          <input
-            type="range"
-            min={14}
-            max={56}
-            value={dayWidth}
-            onChange={(event) => setDayWidth(Number(event.target.value))}
-            className="w-[clamp(50px,12vw,90px)] accent-accent"
-            aria-label="Zoom"
-          />
+          <label className="flex items-center gap-1.5 rounded-md bg-surface-2 px-2 py-1">
+            <span className="text-[11px] font-medium text-ink-2">Zoom</span>
+            <input
+              type="range"
+              min={14}
+              max={56}
+              value={dayWidth}
+              onChange={(event) => setDayWidth(Number(event.target.value))}
+              className="w-[clamp(50px,12vw,90px)] accent-accent"
+              aria-label="Zoom"
+            />
+          </label>
           <button
+            type="button"
             className="btn btn-sm"
             onClick={() => {
               const today = scrollRef.current;
