@@ -160,13 +160,26 @@
 
 @media (max-width: 36rem) {
   .backdrop {
-    padding: 8px;
-    padding-block: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom));
-    padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
+    padding: 14px;
+    padding-block: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-bottom));
+    padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right));
+    background: rgb(12 35 41 / 24%);
+    backdrop-filter: blur(1px);
   }
 
   .dialog {
-    border-radius: 15px;
+    max-height: min(100%, 76vh);
+    max-height: min(100%, 76dvh);
+    border-radius: 16px;
+  }
+
+  .header,
+  .footer {
+    padding-block: 10px;
+  }
+
+  .body {
+    padding-block: 12px;
   }
 
   .header .close {
@@ -187,6 +200,11 @@
 }
 
 @media (max-height: 420px) {
+  .dialog {
+    max-height: min(100%, 88vh);
+    max-height: min(100%, 88dvh);
+  }
+
   .header,
   .footer {
     padding-block: 7px;
