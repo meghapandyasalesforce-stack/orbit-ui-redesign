@@ -91,11 +91,24 @@ function SprintCard({ sprint }: { sprint: Sprint }) {
           <span>{sprint.project.name}</span>
         </p>
       ) : null}
-      <h3>{sprint.name}</h3>
-      {sprint.goal ? <p className={styles.goal}>{sprint.goal}</p> : null}
+      <div className={styles.cardMain}>
+        <div>
+          <h3>{sprint.name}</h3>
+          {sprint.goal ? <p className={styles.goal}>{sprint.goal}</p> : null}
+        </div>
+        {total > 0 ? (
+          <span className={styles.ring} aria-hidden="true" style={{ background: `conic-gradient(var(--status) ${percent}%, var(--surface-3) 0)` }}>
+            <span>{Math.round(percent)}%</span>
+          </span>
+        ) : null}
+      </div>
       <div className={styles.progressBlock}>
         <p><span>{formatDate(sprint.startDate)} → {formatDate(sprint.endDate)}</span><strong>{done}/{total} pts</strong></p>
         <span className={styles.track} aria-hidden="true"><span style={{ width: `${percent}%` }} /></span>
+      </div>
+      <div className={styles.cardFooter}>
+        {sprint.project?.id ? 'Open project board' : 'View projects'}
+        <span aria-hidden="true" className={styles.arrow} />
       </div>
     </Link>
   );
