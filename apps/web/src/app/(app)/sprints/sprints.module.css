@@ -1,0 +1,197 @@
+.page {
+  display: grid;
+  min-width: 0;
+  gap: clamp(12px, 1.5vw, 20px);
+}
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 22px;
+  padding: clamp(14px, 2vw, 23px);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+  border-radius: 17px;
+  background: radial-gradient(ellipse at top right, var(--surface-3), transparent 60%),
+    linear-gradient(140deg, var(--surface), var(--surface-2));
+}
+
+.hero h1 {
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 750;
+  line-height: 1.12;
+}
+
+.hero p {
+  margin-top: 5px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.summary {
+  display: grid;
+  width: min(100%, 290px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--line);
+}
+
+.summary > div {
+  padding: 6px 9px;
+  background: var(--surface);
+}
+
+.summary dt {
+  color: var(--ink-2);
+  font-size: 11px;
+}
+
+.summary dd {
+  color: var(--accent);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.lane {
+  --status: var(--ink-2);
+  --status-soft: var(--surface-3);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface-2);
+}
+
+.lane[data-state='ACTIVE'] {
+  --status: var(--green);
+  --status-soft: var(--green-soft);
+}
+
+.lane[data-state='COMPLETED'] {
+  --status: var(--blue);
+  --status-soft: var(--blue-soft);
+}
+
+.lane header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 1px 3px 9px;
+}
+
+.lane h2 {
+  color: var(--status);
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.lane header > span {
+  border-radius: 7px;
+  padding: 1px 6px;
+  background: var(--status-soft);
+  color: var(--status);
+  font: 600 11px var(--mono);
+}
+
+.cards {
+  display: grid;
+  gap: 8px;
+}
+
+.lane:only-child .cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+}
+
+.card {
+  display: flex;
+  height: 100%;
+  min-width: 0;
+  flex-direction: column;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.card:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+}
+
+.project {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 7px;
+  color: var(--ink-2);
+  font-size: 11px;
+}
+
+.project > span:first-child {
+  border-radius: 5px;
+  padding: 2px 5px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: 600 11px var(--mono);
+}
+
+.card h3 {
+  margin-top: 6px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.goal {
+  margin-top: 3px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.progressBlock {
+  margin-top: auto;
+  padding-top: 11px;
+}
+
+.progressBlock p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 3px 8px;
+  color: var(--ink-2);
+  font-size: 11px;
+}
+
+.progressBlock strong {
+  color: var(--status);
+  font-family: var(--mono);
+  font-weight: 650;
+}
+
+.track {
+  display: block;
+  height: 5px;
+  margin-top: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-3);
+}
+
+.track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--status);
+}
