@@ -203,8 +203,13 @@ function Table({ rows, campaignLayout = false }: { rows: Record<string, unknown>
 
   const columns = Object.keys(rows[0]);
   const primary = campaignLayout && columns.includes('name') ? 'name' : columns.includes('project') ? 'project' : columns[0];
+  const projectLayout = primary === 'project';
+  const projectMetrics = ['total', 'open', 'done', 'overdue'].filter((column) => columns.includes(column));
   const rateColumns = campaignLayout ? ['deliveryRate', 'engagementRate'].filter((column) => columns.includes(column)) : [];
-  const detailColumns = columns.filter((column) => column !== primary && !rateColumns.includes(column));
+  const detailColumns = columns.filter((column) =>
+    column !== primary && !rateColumns.includes(column) &&
+    (!projectLayout || (column !== 'completion' && !projectMetrics.includes(column))),
+  );
   const label = (column: string) => column.replace(/([A-Z])/g, ' $1');
   const format = (column: string, value: unknown): string => {
     if (value === null || value === undefined) return '—';
@@ -246,8 +251,26 @@ function Table({ rows, campaignLayout = false }: { rows: Record<string, unknown>
       <ul className={campaignLayout ? styles.campaignEntries : styles.entries} aria-label="Report rows">
         {rows.map((row, index) => {
           return (
-            <li key={index}>
-              <h3>{format(primary, row[primary])}</h3>
+            <li key={index} className={projectLayout ? styles.projectEntry : undefined}>
+              <div className={projectLayout ? styles.projectHeading : undefined}>
+                <h3>{format(primary, row[primary])}</h3>
+                {projectLayout && typeof row.completion === 'number' ? (
+                  <div className={styles.projectProgress}>
+                    <span>{format('completion', row.completion)} complete</span>
+                    <progress aria-label={`Completion for ${format(primary, row[primary])}`} max={100} value={row.completion} />
+                  </div>
+                ) : null}
+              </div>
+              {projectLayout && projectMetrics.length > 0 ? (
+                <dl className={styles.projectMetrics}>
+                  {projectMetrics.map((column) => (
+                    <div key={column} data-overdue={column === 'overdue' && Number(row[column]) > 0}>
+                      <dt>{label(column)}</dt>
+                      <dd>{format(column, row[column])}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
               {rateColumns.length > 0 ? (
                 <dl className={styles.campaignRates}>
                   {rateColumns.map((column) => {
@@ -266,7 +289,7 @@ function Table({ rows, campaignLayout = false }: { rows: Record<string, unknown>
                   })}
                 </dl>
               ) : null}
-              <dl className={campaignLayout ? styles.campaignDetails : undefined}>
+              <dl className={campaignLayout ? styles.campaignDetails : projectLayout ? styles.projectDetails : undefined}>
                 {detailColumns.map((column) => (
                   <div key={column}>
                     <dt>{label(column)}</dt>
