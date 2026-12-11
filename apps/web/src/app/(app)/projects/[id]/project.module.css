@@ -36,27 +36,31 @@
 
 .facts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: clamp(24px, 4vw, 56px);
   margin-top: 12px;
 }
 
 .facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: baseline;
+  gap: 10px;
   min-width: 0;
-  padding: 9px 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface-2);
+  padding-block: 9px;
+  border-top: 1px solid var(--line);
   overflow-wrap: anywhere;
 }
 
 .facts dt {
-  margin-bottom: 4px;
   color: var(--ink-2);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .facts dd {
+  min-width: 0;
+  justify-self: end;
+  text-align: end;
   font-size: 14px;
   font-weight: 650;
 }
@@ -107,6 +111,6 @@
 
 @container (min-width: 42rem) {
   .facts {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
