@@ -1,0 +1,218 @@
+.page {
+  container-type: inline-size;
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+}
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+  border-radius: 18px;
+  padding: clamp(14px, 2vw, 24px);
+  background: radial-gradient(ellipse at top right, var(--surface-3), transparent 60%),
+    linear-gradient(140deg, var(--surface), var(--surface-2));
+}
+
+.hero h1 {
+  font-size: clamp(25px, 3vw, 36px);
+  font-weight: 750;
+  line-height: 1.15;
+}
+
+.hero p {
+  margin-top: 5px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.controls {
+  display: grid;
+  width: min(100%, 330px);
+  min-width: 0;
+  gap: 8px;
+}
+
+.controls label {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.controls select {
+  min-height: 40px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.actions :global(.btn) {
+  min-height: 38px;
+  border-radius: 999px;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.metrics > div {
+  min-width: 0;
+  padding: 10px clamp(6px, 1.3vw, 15px);
+  overflow-wrap: anywhere;
+}
+
+.metrics > div:nth-child(even) {
+  background: var(--surface-2);
+}
+
+.metrics dt {
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.metrics dd {
+  margin-top: 3px;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.schedule {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.schedule h2 {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.schedule thead {
+  background: var(--surface-2);
+}
+
+.schedule td {
+  overflow-wrap: anywhere;
+}
+
+.rowTitle {
+  max-width: 100%;
+  text-align: left;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.rowTitle:is(:hover, :focus-visible) {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+@container (min-width: 760px) {
+  .metrics {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@container (width < 760px) {
+  .metrics > div:nth-child(-n+3) {
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+@container (width < 950px) {
+  .schedule {
+    border: 0;
+    background: transparent;
+  }
+
+  .schedule h2 {
+    padding: 0 0 6px;
+    border: 0;
+  }
+
+  .schedule :is(table, tbody) {
+    display: block;
+    min-width: 0;
+  }
+
+  .schedule thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .schedule tbody {
+    display: grid;
+    gap: 8px;
+  }
+
+  .schedule tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      'key status owner'
+      'title title title'
+      'start end duration'
+      'expected slip dependencies';
+    gap: 9px 6px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+
+  .schedule tbody td {
+    min-width: 0;
+    border: 0;
+    padding: 0;
+    font-size: 12px;
+  }
+
+  .schedule td[data-label]::before {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--ink-3);
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 650;
+    content: attr(data-label);
+  }
+
+  .schedule td:nth-child(1) { grid-area: key; }
+  .schedule td:nth-child(2) { grid-area: title; }
+  .schedule td:nth-child(3) { grid-area: start; }
+  .schedule td:nth-child(4) { grid-area: end; }
+  .schedule td:nth-child(5) { grid-area: duration; }
+  .schedule td:nth-child(6) { grid-area: expected; }
+  .schedule td:nth-child(7) { grid-area: slip; }
+  .schedule td:nth-child(8) { grid-area: dependencies; }
+  .schedule td:nth-child(9) { grid-area: status; }
+  .schedule td:nth-child(10) { grid-area: owner; justify-self: end; }
+
+  .schedule :global(.badge) {
+    max-width: 100%;
+    white-space: normal;
+  }
+}

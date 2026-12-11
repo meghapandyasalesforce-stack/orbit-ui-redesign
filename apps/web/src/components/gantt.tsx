@@ -113,9 +113,9 @@ export function Gantt({
   };
 
   return (
-    <div className="card overflow-hidden">
-      <div className="flex items-center justify-between border-b px-3 py-2">
-        <span className="label">Timeline</span>
+    <section aria-label="Timeline" className="card min-w-0 overflow-hidden rounded-2xl">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2.5">
+        <h2 className="text-base font-semibold">Timeline</h2>
         <div className="flex items-center gap-2">
           <span className="label">Zoom</span>
           <input
@@ -124,7 +124,7 @@ export function Gantt({
             max={56}
             value={dayWidth}
             onChange={(event) => setDayWidth(Number(event.target.value))}
-            style={{ width: 90 }}
+            className="w-[clamp(50px,12vw,90px)] accent-accent"
             aria-label="Zoom"
           />
           <button
@@ -141,13 +141,13 @@ export function Gantt({
 
       <div className="flex">
         {/* The row labels stay put while the timeline scrolls. */}
-        <div className="shrink-0 border-r" style={{ width: 260 }}>
+        <div className="w-[clamp(94px,28%,260px)] shrink-0 border-r">
           <div className="h-[42px] border-b bg-surface-2" />
           {rows.map((row, index) => (
             <div
               key={row.id}
               className={clsx(
-                'flex h-[34px] items-center gap-1.5 border-b px-2.5 text-[12px]',
+                'flex h-[34px] min-w-0 items-center gap-1.5 overflow-hidden border-b px-1.5 text-[12px] sm:px-2.5',
                 selectedId === row.id && 'bg-surface-2',
               )}
               onClick={() => onSelect?.(row)}
@@ -174,12 +174,15 @@ export function Gantt({
 
         <div
           ref={scrollRef}
-          className="flex-1 overflow-x-auto"
+          className="min-w-0 flex-1 overflow-x-auto overscroll-x-contain"
+          tabIndex={0}
+          role="region"
+          aria-label="Timeline dates"
           onPointerMove={onPointerMove}
           onPointerUp={commit}
           onPointerLeave={() => drag && commit()}
         >
-          <div style={{ width: days * dayWidth, position: 'relative' }}>
+          <div style={{ width: days * dayWidth, minWidth: '100%', position: 'relative' }}>
             <div className="sticky top-0 z-10 h-[42px] border-b bg-surface-2">
               <div className="relative h-[21px]">
                 {months.map((month) => (
@@ -379,7 +382,7 @@ export function Gantt({
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
 

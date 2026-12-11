@@ -29,6 +29,8 @@ import {
  * row added here is a ticket the moment it is saved. There is no sync, because
  * there is nothing to sync.
  */
+import styles from './flight-plan.module.css';
+
 export default function FlightPlanPage() {
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
@@ -90,35 +92,37 @@ export default function FlightPlanPage() {
   const editable = can('tasks.manage');
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className={styles.page}>
       {toast}
 
-      <header className="flex flex-wrap items-end justify-between gap-3">
+      <header className={styles.hero}>
         <div>
-          <h1 className="text-[20px] font-semibold">Flight Plan</h1>
-          <p className="mt-0.5 text-[13px] text-ink-3">
-            The schedule for one project. Every row is a real ticket — add one here and it appears
-            on the board.
-          </p>
+          <h1>Flight Plan</h1>
+          <p>Plan and track the schedule for a project.</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            className="select w-auto"
-            value={projectId}
-            onChange={(event) => setProjectId(event.target.value)}
-          >
-            {(projects?.items ?? []).map((project) => (
-              <option key={project.id} value={project.id}>
-                {project.key} — {project.name}
-              </option>
-            ))}
-          </select>
-          <Toggle checked={includeDone} onChange={setIncludeDone} label="Show finished" />
-          {editable ? (
-            <button className="btn btn-primary" onClick={() => setAdding(true)}>
-              + Add to plan
-            </button>
-          ) : null}
+        <div className={styles.controls}>
+          <label>
+            <span className="label">Project</span>
+            <select
+              className="select"
+              value={projectId}
+              onChange={(event) => setProjectId(event.target.value)}
+            >
+              {(projects?.items ?? []).map((project) => (
+                <option key={project.id} value={project.id}>
+                  {project.key} — {project.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className={styles.actions}>
+            <Toggle checked={includeDone} onChange={setIncludeDone} label="Show finished" />
+            {editable ? (
+              <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}>
+                + Add to plan
+              </button>
+            ) : null}
+          </div>
         </div>
       </header>
 
@@ -155,7 +159,7 @@ export default function FlightPlanPage() {
         />
       ) : (
         <>
-          <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+          <dl aria-label="Schedule summary" className={styles.metrics}>
             {[
               ['Items', plan.summary.total, undefined],
               ['Scheduled', plan.summary.scheduled, undefined],
@@ -168,17 +172,17 @@ export default function FlightPlanPage() {
                 plan.summary.breachedDependencies > 0 ? 'var(--red)' : undefined,
               ],
             ].map(([label, value, colour]) => (
-              <div key={label as string} className="card px-3 py-2.5">
-                <p className="label">{label as string}</p>
-                <p
-                  className="figure mt-1 text-[20px] font-semibold"
+              <div key={label as string}>
+                <dt>{label as string}</dt>
+                <dd
+                  className="figure"
                   style={{ color: (colour as string) ?? 'var(--ink)' }}
                 >
                   {value as number}
-                </p>
+                </dd>
               </div>
             ))}
-          </section>
+          </dl>
 
           <Gantt
             rows={plan.rows}
@@ -190,31 +194,33 @@ export default function FlightPlanPage() {
             onReschedule={(id, startDate, dueDate) => reschedule.mutate({ id, startDate, dueDate })}
           />
 
-          <section className="card overflow-x-auto">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th style={{ width: 88 }}>Ticket</th>
-                  <th>Topic</th>
-                  <th style={{ width: 108 }}>Start</th>
-                  <th style={{ width: 108 }}>End</th>
-                  <th style={{ width: 62 }}>Days</th>
-                  <th style={{ width: 116 }}>Expected</th>
-                  <th style={{ width: 70 }}>Slip</th>
-                  <th style={{ width: 150 }}>Depends on</th>
-                  <th style={{ width: 118 }}>Status</th>
-                  <th style={{ width: 44 }}>Owner</th>
+          <section aria-label="Plan items" className={styles.schedule}>
+            <h2>Plan items</h2>
+            <table className="table" role="table" aria-label="Project schedule">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader" scope="col" style={{ width: 88 }}>Ticket</th>
+                  <th role="columnheader" scope="col">Topic</th>
+                  <th role="columnheader" scope="col" style={{ width: 108 }}>Start</th>
+                  <th role="columnheader" scope="col" style={{ width: 108 }}>End</th>
+                  <th role="columnheader" scope="col" style={{ width: 62 }}>Days</th>
+                  <th role="columnheader" scope="col" style={{ width: 116 }}>Expected</th>
+                  <th role="columnheader" scope="col" style={{ width: 70 }}>Slip</th>
+                  <th role="columnheader" scope="col" style={{ width: 150 }}>Depends on</th>
+                  <th role="columnheader" scope="col" style={{ width: 118 }}>Status</th>
+                  <th role="columnheader" scope="col" style={{ width: 44 }}>Owner</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {plan.rows.map((row) => (
                   <tr
                     key={row.id}
+                    role="row"
                     onClick={() => setSelected(row)}
                     style={{ cursor: 'pointer' }}
                     className={selected?.id === row.id ? 'bg-surface-2' : undefined}
                   >
-                    <td>
+                    <td role="cell">
                       <Link
                         href={`/tasks/${row.key}`}
                         className="issue-key hover:underline"
@@ -223,22 +229,35 @@ export default function FlightPlanPage() {
                         {row.key}
                       </Link>
                     </td>
-                    <td>
+                    <td role="cell">
                       {row.parentKey ? (
                         <span className="mr-1 text-[11px] text-ink-3">{row.parentKey} ›</span>
                       ) : null}
-                      {row.title}
+                      <button
+                        type="button"
+                        className={styles.rowTitle}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setSelected(row);
+                        }}
+                      >
+                        {row.title}
+                      </button>
                     </td>
-                    <td className="text-[12px]">{formatDate(row.startDate)}</td>
+                    <td role="cell" data-label="Start" className="text-[12px]">{formatDate(row.startDate)}</td>
                     <td
+                      role="cell"
+                      data-label="End"
                       className="text-[12px]"
                       style={{ color: row.isLate ? 'var(--red)' : undefined }}
                     >
                       {formatDate(row.dueDate)}
                     </td>
-                    <td className="figure">{row.durationDays ?? '—'}</td>
-                    <td className="text-[12px] text-ink-3">{formatDate(row.baselineDueDate)}</td>
+                    <td role="cell" data-label="Days" className="figure">{row.durationDays ?? '—'}</td>
+                    <td role="cell" data-label="Expected" className="text-[12px] text-ink-3">{formatDate(row.baselineDueDate)}</td>
                     <td
+                      role="cell"
+                      data-label="Slip"
                       className="figure"
                       style={{
                         color:
@@ -251,7 +270,7 @@ export default function FlightPlanPage() {
                     >
                       {row.slipDays === 0 ? '—' : `${row.slipDays > 0 ? '+' : ''}${row.slipDays}d`}
                     </td>
-                    <td>
+                    <td role="cell" data-label="Depends on">
                       {row.dependsOn.length === 0 ? (
                         <span className="text-ink-3">—</span>
                       ) : (
@@ -277,10 +296,10 @@ export default function FlightPlanPage() {
                         </span>
                       )}
                     </td>
-                    <td>
+                    <td role="cell">
                       <StatusBadge name={row.status.name} category={row.status.category} />
                     </td>
-                    <td>
+                    <td role="cell">
                       {row.assignee ? (
                         <Avatar name={row.assignee.name} hue={row.assignee.avatarHue} size={22} />
                       ) : (
