@@ -137,8 +137,8 @@
   font-size: 17px;
 }
 
-.campaignEntries dl {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
+.campaignEntries .campaignDetails {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
   gap: 10px 16px;
   margin-top: 12px;
   padding-top: 10px;
@@ -148,5 +148,48 @@
 @container (min-width: 58rem) {
   .campaignEntries {
     display: block;
+  }
+}
+
+.campaignEntries .campaignRates {
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.campaignRates > div {
+  min-width: 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.campaignRates dd {
+  margin-block: 4px 8px;
+  color: var(--accent);
+  font-size: clamp(19px, 3vw, 28px);
+  font-variant-numeric: tabular-nums;
+}
+
+.rateTrack {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-3);
+}
+
+.rateTrack span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.campaignRates > div:nth-child(2) .rateTrack span {
+  background: var(--green);
+}
+
+@container (max-width: 18rem) {
+  .campaignEntries .campaignRates {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

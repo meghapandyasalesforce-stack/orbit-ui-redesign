@@ -186,6 +186,8 @@ function Table({ rows, campaignLayout = false }: { rows: Record<string, unknown>
 
   const columns = Object.keys(rows[0]);
   const primary = campaignLayout && columns.includes('name') ? 'name' : columns.includes('project') ? 'project' : columns[0];
+  const rateColumns = campaignLayout ? ['deliveryRate', 'engagementRate'].filter((column) => columns.includes(column)) : [];
+  const detailColumns = columns.filter((column) => column !== primary && !rateColumns.includes(column));
   const label = (column: string) => column.replace(/([A-Z])/g, ' $1');
   const format = (column: string, value: unknown): string => {
     if (value === null || value === undefined) return '—';
@@ -229,8 +231,26 @@ function Table({ rows, campaignLayout = false }: { rows: Record<string, unknown>
           return (
             <li key={index}>
               <h3>{format(primary, row[primary])}</h3>
-              <dl>
-                {columns.filter((column) => column !== primary).map((column) => (
+              {rateColumns.length > 0 ? (
+                <dl className={styles.campaignRates}>
+                  {rateColumns.map((column) => {
+                    const value = row[column];
+                    return (
+                      <div key={column}>
+                        <dt>{label(column)}</dt>
+                        <dd>{format(column, value)}</dd>
+                        {typeof value === 'number' ? (
+                          <div className={styles.rateTrack} aria-hidden="true">
+                            <span style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </dl>
+              ) : null}
+              <dl className={campaignLayout ? styles.campaignDetails : undefined}>
+                {detailColumns.map((column) => (
                   <div key={column}>
                     <dt>{label(column)}</dt>
                     <dd>{format(column, row[column])}</dd>
