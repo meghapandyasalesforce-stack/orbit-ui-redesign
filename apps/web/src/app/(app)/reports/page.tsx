@@ -148,28 +148,32 @@ function ChannelReport({ data }: { data?: ChannelReportData }) {
     <div className="flex flex-col gap-4">
       <section className={styles.channelSummary} aria-labelledby="message-summary">
         <h2 id="message-summary">Message activity</h2>
-        <div className={styles.channelGroups}>
-          {[
-            { title: 'Delivery', keys: ['created', 'sent', 'delivered', 'failed'] },
-            { title: 'Engagement', keys: ['opened', 'clicked', 'read'] },
-          ].map(({ title, keys }) => (
-            <div key={title}>
-              <h3>{title}</h3>
-              <dl>
-                {keys.filter((key) => data.totals[key] !== undefined).map((key) => {
-                  const value = data.totals[key];
-                  const rate = data.rates[channelRateKeys[key]];
-                  return (
-                    <div key={key} data-failed={key === 'failed' && value > 0}>
-                      <dt>{key}</dt>
-                      <dd>{value}{rate !== undefined ? <small>{rate}% of sent</small> : null}</dd>
-                    </div>
-                  );
-                })}
-              </dl>
+        <dl className={styles.channelHighlights}>
+          {['sent', 'delivered', 'failed'].map((key) => (
+            <div key={key} data-failed={key === 'failed' && data.totals[key] > 0}>
+              <dt>{key}</dt>
+              <dd>{data.totals[key]}</dd>
+              {data.rates[channelRateKeys[key]] !== undefined ? (
+                <dd className={styles.channelRate}>{data.rates[channelRateKeys[key]]}% of sent</dd>
+              ) : null}
             </div>
           ))}
-        </div>
+        </dl>
+        <details className={styles.channelDetails}>
+          <summary>Message details</summary>
+          <dl>
+            {['created', 'opened', 'clicked', 'read'].map((key) => (
+              <div key={key}>
+                <dt>{key}</dt>
+                <dd>{data.totals[key]}
+                  {data.rates[channelRateKeys[key]] !== undefined ? (
+                    <small>{data.rates[channelRateKeys[key]]}% of sent</small>
+                  ) : null}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </details>
       </section>
 
       <section>

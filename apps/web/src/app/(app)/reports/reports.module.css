@@ -278,7 +278,6 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--surface);
-  container-type: inline-size;
 }
 
 .channelSummary h2,
@@ -291,60 +290,77 @@
   margin-bottom: 8px;
 }
 
-.channelGroups {
+.channelHighlights {
   display: grid;
-  gap: 14px 28px;
-  margin-top: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 10px;
+  padding-block: 12px;
+  border-block: 1px solid var(--line);
+  background: linear-gradient(110deg, var(--surface), var(--surface-2));
 }
 
-.channelGroups h3 {
-  color: var(--accent);
-  font-size: 13px;
-  font-weight: 700;
+.channelHighlights > div {
+  min-width: 0;
+  padding-inline: clamp(6px, 2vw, 20px);
 }
 
-.channelGroups dl {
-  margin-top: 5px;
+.channelHighlights > div + div {
+  border-inline-start: 1px solid var(--line);
 }
 
-.channelGroups dl > div {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px 10px;
-  padding-block: 7px;
-  border-top: 1px solid var(--line);
-}
-
-.channelGroups dt {
+.channelSummary dt {
   color: var(--ink-2);
-  font-size: 13px;
+  font-size: 12px;
   text-transform: capitalize;
 }
 
-.channelGroups dd {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  align-items: baseline;
-  gap: 3px 8px;
+.channelHighlights dd {
+  margin-top: 2px;
+  font-size: clamp(20px, 3vw, 30px);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 
-.channelGroups small {
+.channelHighlights .channelRate,
+.channelDetails small {
   color: var(--ink-2);
   font-size: 11px;
   font-weight: 500;
 }
 
-@container (min-width: 30rem) {
-  .channelGroups {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.channelDetails summary {
+  width: fit-content;
+  padding-block: 10px 2px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
 }
 
-.channelSummary [data-failed='true'] dd {
+.channelDetails dl {
+  margin-top: 8px;
+}
+
+.channelDetails dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-block: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.channelDetails dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 3px 8px;
+  font-weight: 650;
+}
+
+.channelSummary [data-failed='true'] dd:not(.channelRate) {
   color: var(--red);
 }
 
