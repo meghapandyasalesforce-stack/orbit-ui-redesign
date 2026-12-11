@@ -193,3 +193,27 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--red);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.error h2 {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.error p {
+  margin-top: 3px;
+  color: var(--ink-2);
+  font-size: 13px;
+}

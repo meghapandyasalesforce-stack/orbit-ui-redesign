@@ -3,10 +3,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { RangePicker } from '@/components/charts';
-import { api, buildUrl } from '@/lib/api';
+import { api, ApiError, buildUrl } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
 import { formatDate } from '@/lib/format';
-import { ErrorNote, Loading, Tabs, useToast } from '@/components/ui';
+import { Loading, Tabs, useToast } from '@/components/ui';
 
 import styles from './reports.module.css';
 
@@ -36,9 +36,12 @@ export default function ReportsPage() {
     campaigns: '/reports/campaigns',
   };
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, error, isFetching, refetch } = useQuery({
     queryKey: ['report', tab, range],
     queryFn: () => api<unknown>(endpoint[tab], { query: { range } }),
+    retry: (attempt, requestError) => attempt < 2 && (
+      !(requestError instanceof ApiError) || requestError.status >= 500
+    ),
   });
 
   const download = async () => {
@@ -98,7 +101,21 @@ export default function ReportsPage() {
       {isLoading ? (
         <Loading rows={6} />
       ) : isError ? (
-        <ErrorNote message="Could not load this report." />
+        <section className={styles.error} role="status">
+          <div>
+            <h2>Report unavailable</h2>
+            <p>{error instanceof ApiError && error.status === 403
+              ? 'Your account does not have permission to view this report.'
+              : error instanceof TypeError
+                ? 'Could not reach the reports service. Check your connection and try again.'
+                : 'The reports service could not load this data. Try again.'}</p>
+          </div>
+          {!(error instanceof ApiError && error.status === 403) ? (
+            <button type="button" className="btn" disabled={isFetching} onClick={() => void refetch()}>
+              {isFetching ? 'Retrying…' : 'Try again'}
+            </button>
+          ) : null}
+        </section>
       ) : tab === 'email' || tab === 'whatsapp' ? (
         <ChannelReport data={data as ChannelReportData} />
       ) : tab === 'tasks' ? (
