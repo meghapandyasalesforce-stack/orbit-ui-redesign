@@ -250,6 +250,15 @@ function ProfilePanel() {
     setError(null);
   }, [change.isPending]);
 
+  const permissions = user?.permissions ?? [];
+  const permissionGroups = new Map<string, string[]>();
+  for (const permission of permissions) {
+    const area = permission.split('.')[0];
+    const items = permissionGroups.get(area) ?? [];
+    items.push(permission);
+    permissionGroups.set(area, items);
+  }
+
   const mismatch = form.newPassword.length > 0 && form.newPassword !== form.confirm;
 
   return (
@@ -271,12 +280,19 @@ function ProfilePanel() {
           <div className={styles.profileRow}><dt>Email</dt><dd>{user?.email}</dd></div>
           <div className={styles.profileRow}><dt>Role</dt><dd>{user?.role.replaceAll('_', ' ')}</dd></div>
         </dl>
-        {(user?.permissions.length ?? 0) > 0 ? (
-          <details className={styles.permissions}>
-            <summary>Permissions <span>{user?.permissions.length}</span></summary>
-            <ul>
-              {user?.permissions.map((permission) => <li key={permission}>{permission}</li>)}
-            </ul>
+        {permissions.length > 0 ? (
+          <details className={styles.permissions} open>
+            <summary>Permissions <span>{permissions.length}</span></summary>
+            <div className={styles.permissionGroups}>
+              {Array.from(permissionGroups, ([area, items]) => (
+                <div key={area} className={styles.permissionGroup}>
+                  <h3>{area}</h3>
+                  <ul>
+                    {items.map((permission) => <li key={permission}>{permission}</li>)}
+                  </ul>
+                </div>
+              ))}
+            </div>
           </details>
         ) : null}
       </section>
