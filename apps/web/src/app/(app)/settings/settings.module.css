@@ -138,10 +138,6 @@
   min-width: 0;
 }
 
-.fullPanel {
-  grid-column: 1 / -1;
-}
-
 .profileRow,
 .formRow {
   display: flex;
@@ -469,5 +465,58 @@
 @container (min-width: 38rem) {
   .organisationFields {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+}
+
+.workflow {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.workflowSection {
+  min-width: 0;
+  padding: clamp(13px, 1.8vw, 20px);
+}
+
+.workflowSection + .workflowSection {
+  border-top: 1px solid var(--line);
+}
+
+.workflowSection h2 {
+  color: var(--accent);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.workflowList {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.workflowList > div {
+  border-bottom: 1px solid var(--line);
+  padding-block: 4px;
+}
+
+.workflowSection .formRow {
+  justify-content: flex-start;
+  margin-top: 10px;
+}
+
+.workflowSection .formRow input {
+  max-width: 24rem;
+}
+
+.workflowSection .formRow select {
+  max-width: 12rem;
+  background-color: var(--surface-2);
+}
+
+@container (width < 26rem) {
+  .workflowSection .formRow:has(select) input {
+    flex-basis: 100%;
   }
 }

@@ -480,16 +480,15 @@ function WorkflowPanel() {
   });
 
   return (
-    <div className={styles.panels}>
+    <div className={styles.workflow}>
       {toast}
 
-      <div className="card p-4">
-        <h2 className="text-[14px] font-semibold">Board columns</h2>
+      <section className={styles.workflowSection}>
+        <h2>Board columns</h2>
         <p className="mt-1 text-[12px] leading-relaxed text-ink-2">
-          The category — not the name — is what reports treat as done. Rename freely; a column with
-          issues on it has to hand them somewhere before it can go.
+          Reports use the column category to identify completed issues. Move issues before removing a column.
         </p>
-        <div className="mt-3 flex flex-col gap-1.5">
+        <div className={styles.workflowList}>
           {(statuses ?? []).map((status) => (
             <div key={status.id} className="flex flex-wrap items-center gap-2">
               <span className="badge" style={{ background: `${status.color}1f`, color: status.color }}>
@@ -499,6 +498,7 @@ function WorkflowPanel() {
               {status.isDefault ? <span className="label">default</span> : null}
               <button
                 className="btn btn-ghost btn-sm ml-auto"
+                aria-label={`Remove ${status.name} column`}
                 onClick={() => deleteStatus.mutate(status.id)}
               >
                 ✕
@@ -511,28 +511,30 @@ function WorkflowPanel() {
           <input
             className="input"
             placeholder="New column name"
+            aria-label="New column name"
             value={newStatus.name}
             onChange={(event) => setNewStatus((s) => ({ ...s, name: event.target.value }))}
           />
           <select
-            className="select w-auto"
+            className="select"
+            aria-label="New column category"
             value={newStatus.category}
             onChange={(event) => setNewStatus((s) => ({ ...s, category: event.target.value }))}
           >
             {['TODO', 'IN_PROGRESS', 'DONE', 'CANCELLED'].map((option) => (
               <option key={option} value={option}>
-                {option}
+                {option.replaceAll('_', ' ')}
               </option>
             ))}
           </select>
-          <button className="btn btn-primary" disabled={!newStatus.name} onClick={() => addStatus.mutate()}>
+          <button className="btn btn-primary" aria-label="Add board column" disabled={!newStatus.name || addStatus.isPending} onClick={() => addStatus.mutate()}>
             Add
           </button>
         </div>
-      </div>
+      </section>
 
-      <div className="card p-4">
-        <h2 className="text-[14px] font-semibold">Labels</h2>
+      <section className={styles.workflowSection}>
+        <h2>Labels</h2>
         <div className="mt-3 flex flex-wrap gap-1.5">
           {(labels ?? []).map((label) => (
             <span
@@ -548,21 +550,22 @@ function WorkflowPanel() {
           <input
             className="input"
             placeholder="New label"
+            aria-label="New label"
             value={newLabel}
             onChange={(event) => setNewLabel(event.target.value)}
           />
-          <button className="btn btn-primary" disabled={!newLabel} onClick={() => addLabel.mutate()}>
+          <button className="btn btn-primary" aria-label="Add label" disabled={!newLabel || addLabel.isPending} onClick={() => addLabel.mutate()}>
             Add
           </button>
         </div>
-      </div>
+      </section>
 
-      <div className={`card p-4 ${styles.fullPanel}`}>
-        <h2 className="text-[14px] font-semibold">Custom fields on tasks</h2>
+      <section className={styles.workflowSection}>
+        <h2>Custom fields on tasks</h2>
         <p className="mt-1 text-[12px] text-ink-2">
-          Values are validated on every write — a dropdown will not accept a value outside its list.
+          Dropdown fields accept only their configured options.
         </p>
-        <div className="mt-3 flex flex-col gap-1.5">
+        <div className={styles.workflowList}>
           {(fields ?? []).map((field) => (
             <div key={field.id} className="flex flex-wrap items-center gap-2 text-[13px]">
               <code className="font-mono text-[12px] text-ink-3">{field.key}</code>
@@ -584,7 +587,7 @@ function WorkflowPanel() {
             <p className="text-[13px] text-ink-3">None defined.</p>
           ) : null}
         </div>
-      </div>
+      </section>
     </div>
   );
 }
