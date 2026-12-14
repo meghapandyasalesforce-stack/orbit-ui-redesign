@@ -17,7 +17,7 @@ import styles from './app-shell.module.css';
 interface NavItem {
   href: string;
   label: string;
-  glyph: string;
+  iconPath: string;
   permission?: string;
 }
 
@@ -39,31 +39,31 @@ const NAV: NavGroup[] = [
   {
     title: null,
     items: [
-      { href: '/dashboard', label: 'Dashboard', glyph: '◱' },
-      { href: '/my-work', label: 'My Work', glyph: '◒' },
+      { href: '/dashboard', label: 'Dashboard', iconPath: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z' },
+      { href: '/my-work', label: 'My Work', iconPath: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2 M9 19l2 2 4-4' },
     ],
   },
   {
     title: 'Deliver',
     items: [
-      { href: '/projects', label: 'Projects', glyph: '▣', permission: 'projects.read' },
-      { href: '/tasks', label: 'Tasks', glyph: '▢', permission: 'tasks.read' },
-      { href: '/flight-plan', label: 'Flight Plan', glyph: '⟋', permission: 'tasks.read' },
-      { href: '/sprints', label: 'Sprints', glyph: '◷', permission: 'sprints.read' },
+      { href: '/projects', label: 'Projects', iconPath: 'M3 7V5a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7z M3 10h18', permission: 'projects.read' },
+      { href: '/tasks', label: 'Tasks', iconPath: 'M8 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3 M8 3h8v4H8z M8 14l3 3 5-6', permission: 'tasks.read' },
+      { href: '/flight-plan', label: 'Flight Plan', iconPath: 'M3 11h14 M7 7h14 M11 15h10 M3 18h5 M3 21h18', permission: 'tasks.read' },
+      { href: '/sprints', label: 'Sprints', iconPath: 'M10 2h4 M12 6a8 8 0 1 0 0 16 8 8 0 0 0 0-16z M12 10v4l3 2 M18 6l2-2', permission: 'sprints.read' },
     ],
   },
   {
     title: 'Understand',
     items: [
-      { href: '/reports', label: 'Reports', glyph: '◫', permission: 'reports.read' },
-      { href: '/team', label: 'Team', glyph: '◍', permission: 'team.read' },
+      { href: '/reports', label: 'Reports', iconPath: 'M3 3v18h18 M8 16v-4 M13 16V8 M18 16V5', permission: 'reports.read' },
+      { href: '/team', label: 'Team', iconPath: 'M15 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M5 20v-1a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v1 M5 5a3 3 0 0 0 0 6 M19 5a3 3 0 0 1 0 6 M3 14a4 4 0 0 0-2 4 M21 14a4 4 0 0 1 2 4', permission: 'team.read' },
     ],
   },
   {
     title: 'Configure',
     items: [
-      { href: '/settings', label: 'Settings', glyph: '⚙' },
-      { href: '/admin', label: 'Admin', glyph: '⛨', permission: 'settings.manage' },
+      { href: '/settings', label: 'Settings', iconPath: 'M4 6h5m4 0h7M9 4v4 M4 12h9m4 0h3m-7-2v4 M4 18h2m4 0h10m-14-2v4' },
+      { href: '/admin', label: 'Admin', iconPath: 'M12 22s7-3 7-9V5l-7-3-7 3v8c0 6 7 9 7 9z M9 13h6v4H9z M10 13v-2a2 2 0 0 1 4 0v2', permission: 'settings.manage' },
     ],
   },
 ];
@@ -168,7 +168,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       title={item.label}
                       aria-current={active ? 'page' : undefined}
                     >
-                      <span className={styles.glyph} aria-hidden="true">{item.glyph}</span>
+                      <span className={styles.glyph} aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+                        <path d={item.iconPath} />
+                      </svg>
+                    </span>
                       <span className={styles.destinationLabel}>{item.label}</span>
                     </Link>
                   );

@@ -483,18 +483,18 @@ function WorkflowPanel() {
     <div className={styles.workflow}>
       {toast}
 
-      <section className={styles.workflowSection}>
+      <section className={`${styles.workflowSection} ${styles.workflowBoard}`}>
         <h2>Board columns</h2>
         <p className="mt-1 text-[12px] leading-relaxed text-ink-2">
           Reports use the column category to identify completed issues. Move issues before removing a column.
         </p>
-        <div className={styles.workflowList}>
+        <div className={`${styles.workflowList} ${styles.boardColumnList}`}>
           {(statuses ?? []).map((status) => (
             <div key={status.id} className="flex flex-wrap items-center gap-2">
               <span className="badge" style={{ background: `${status.color}1f`, color: status.color }}>
                 {status.name}
               </span>
-              <span className="label">{status.category}</span>
+              <span className={styles.columnCategory}>{status.category.replaceAll('_', ' ')}</span>
               {status.isDefault ? <span className="label">default</span> : null}
               <button
                 className="btn btn-ghost btn-sm ml-auto"
