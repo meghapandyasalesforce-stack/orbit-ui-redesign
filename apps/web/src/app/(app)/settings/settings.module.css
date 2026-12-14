@@ -572,3 +572,78 @@
     grid-row: 2 / span 2;
   }
 }
+
+.messaging {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.messagingIntro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: clamp(13px, 2vw, 22px);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+  background: var(--accent-soft);
+}
+
+.messagingIntro h2 {
+  color: var(--accent);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.messagingIntro p,
+.messagingLinks p {
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.messagingLinks li {
+  border-top: 1px solid var(--line);
+}
+
+.messagingLinks a {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 100%;
+  padding: 12px clamp(13px, 2vw, 22px);
+}
+
+.messagingLinks a:is(:hover, :focus-visible) {
+  background: var(--surface-2);
+}
+
+.messagingLinks a > span {
+  color: var(--accent);
+  font-size: 16px;
+}
+
+.messagingLinks strong {
+  color: var(--accent);
+  font-size: 14px;
+}
+
+@container (min-width: 42rem) {
+  .messagingLinks ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .messagingLinks li:nth-child(even) {
+    border-inline-start: 1px solid var(--line);
+  }
+
+  .messagingLinks li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}

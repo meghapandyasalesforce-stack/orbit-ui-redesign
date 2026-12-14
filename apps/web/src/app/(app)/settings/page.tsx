@@ -81,55 +81,65 @@ function MessagingPanel() {
     {
       href: '/contacts',
       title: 'Contacts',
-      hint: 'The people you email and message, with consent recorded per channel. Checked on every send.',
+      hint: 'Manage contacts and their consent for each channel.',
       permission: 'contacts.read',
     },
     {
       href: '/templates',
       title: 'Templates',
-      hint: 'Reusable email and WhatsApp copy. Only approved templates can be sent.',
+      hint: 'Manage reusable email and WhatsApp templates and their approvals.',
       permission: 'templates.read',
     },
     {
       href: '/communications',
       title: 'Message history',
-      hint: 'Everything sent, with delivery and open state, linked to the task it came from.',
+      hint: 'Review sent messages and their delivery status.',
       permission: 'comms.read',
     },
     {
       href: '/whatsapp',
       title: 'WhatsApp inbox',
-      hint: 'Replies from customers, and the 24-hour window in which you can answer freely.',
+      hint: 'Read and reply to customer WhatsApp messages.',
       permission: 'comms.read',
     },
     {
       href: '/campaigns',
       title: 'Campaigns',
-      hint: 'Bulk sends to a contact list. Rarely what a project needs — most messaging belongs on a task.',
+      hint: 'Manage bulk sends to contact lists.',
       permission: 'campaigns.read',
     },
   ].filter((area) => can(area.permission));
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="card p-4">
-        <h2 className="text-[14px] font-semibold">Sending happens on the task</h2>
-        <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-ink-2">
-          Open any task and use <strong>Send email</strong> or <strong>Send WhatsApp</strong>. The
-          message is addressed from the contact, personalised from the task, and the delivery and
-          open events land back on that task&apos;s timeline. The pages below are the supporting
-          pieces — who you can write to, what you write with, and what has already gone out.
-        </p>
-      </div>
+    <div className={styles.messaging}>
+      <section className={styles.messagingIntro} aria-labelledby="messaging-guide">
+        <div>
+          <h2 id="messaging-guide">Sending happens on the task</h2>
+          <p>
+            Open a task and choose <strong>Send email</strong> or <strong>Send WhatsApp</strong>.
+            Delivery and open events appear on that task&apos;s timeline.
+          </p>
+        </div>
+        {can('tasks.read') ? <Link className="btn btn-primary" href="/tasks">Go to tasks</Link> : null}
+      </section>
 
-      <div className={styles.panels}>
-        {areas.map((area) => (
-          <Link key={area.href} href={area.href} className="card p-4 hover:border-[var(--line-strong)]">
-            <p className="text-[14px] font-semibold">{area.title} →</p>
-            <p className="mt-1 text-[12px] leading-relaxed text-ink-2">{area.hint}</p>
-          </Link>
-        ))}
-      </div>
+      {areas.length > 0 ? (
+        <nav className={styles.messagingLinks} aria-label="Client messaging tools">
+          <ul>
+            {areas.map((area) => (
+              <li key={area.href}>
+                <Link href={area.href}>
+                  <div>
+                    <strong>{area.title}</strong>
+                    <p>{area.hint}</p>
+                  </div>
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
     </div>
   );
 }
