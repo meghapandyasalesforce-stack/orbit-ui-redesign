@@ -117,17 +117,6 @@ function MessagingPanel() {
 
   return (
     <div className={styles.messaging}>
-      <section className={styles.messagingIntro} aria-labelledby="messaging-guide">
-        <div>
-          <h2 id="messaging-guide">Sending happens on the task</h2>
-          <p>
-            Open a task and choose <strong>Send email</strong> or <strong>Send WhatsApp</strong>.
-            Delivery and open events appear on that task&apos;s timeline.
-          </p>
-        </div>
-        {can('tasks.read') ? <Link className="btn btn-primary" href="/tasks">Go to tasks</Link> : null}
-      </section>
-
       {areas.length > 0 ? (
         <nav className={styles.messagingLinks} aria-label="Client messaging tools">
           <ul>
@@ -150,6 +139,17 @@ function MessagingPanel() {
           </ul>
         </nav>
       ) : null}
+
+      <section className={styles.messagingIntro} aria-labelledby="messaging-guide">
+        <div>
+          <h2 id="messaging-guide">Sending happens on the task</h2>
+          <p>
+            Open a task and choose <strong>Send email</strong> or <strong>Send WhatsApp</strong>.
+            Delivery and open events appear on that task&apos;s timeline.
+          </p>
+        </div>
+        {can('tasks.read') ? <Link className="btn btn-primary" href="/tasks">Go to tasks</Link> : null}
+      </section>
     </div>
   );
 }
