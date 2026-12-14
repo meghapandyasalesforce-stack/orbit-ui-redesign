@@ -124,7 +124,7 @@
 }
 
 .filters select {
-  justify-self: start;
+  justify-self: end;
   width: auto;
   field-sizing: content;
   padding-inline: 10px 2px;
