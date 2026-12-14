@@ -92,6 +92,37 @@ export function ConsoleOverview({
         <Tile value={totals.messages} label="Messages" />
       </dl>
 
+      {tenants.length > 0 ? (
+        <section className={styles.panel} aria-labelledby="workspace-directory">
+          <h2 id="workspace-directory" className={styles.sectionTitle}>Workspace directory</h2>
+          <ul className={styles.directory}>
+            {tenants.map((tenant) => (
+              <li key={tenant.id} className={styles.workspace}>
+                <div className={styles.workspaceIdentity}>
+                  <h3>{tenant.name}</h3>
+                  <span className="badge">{tenant.isActive ? 'Active' : 'Suspended'}</span>
+                </div>
+                <dl className={styles.workspaceCounts}>
+                  <Tile value={tenant.counts.projects} label="Projects" />
+                  <Tile value={tenant.counts.users} label="People" />
+                  <Tile value={tenant.counts.contacts} label="Contacts" />
+                  <Tile value={tenant.counts.communications} label="Messages" />
+                  <Tile value={tenant.connections.length} label="Client orgs" />
+                </dl>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  aria-label={`Open workspace: ${tenant.name}`}
+                  onClick={() => onOpen(tenant.id)}
+                >
+                  Open workspace <span aria-hidden="true">→</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       <div className={styles.panels}>
         <section className={styles.panel}>
           <div className="flex flex-wrap items-center justify-between gap-2">
