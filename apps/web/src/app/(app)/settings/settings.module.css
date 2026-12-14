@@ -213,11 +213,8 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
-    gap: 10px;
-    padding: 4px 4px 4px 11px;
-    border: 1px solid var(--line);
-    border-radius: 11px;
-    background: var(--surface);
+    gap: 8px;
+    width: min(100%, 14rem);
     color: var(--ink-2);
     font-size: 12px;
     font-weight: 650;
@@ -225,10 +222,10 @@
 
   .sectionPicker select {
     min-width: 0;
-    min-height: 44px;
-    border-color: transparent;
+    min-height: 34px;
+    padding-block: 4px;
     background-color: var(--accent-soft);
     color: var(--accent);
-    font-size: 16px;
+    font-size: 14px;
   }
 }
