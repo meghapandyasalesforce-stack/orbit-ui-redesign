@@ -32,10 +32,6 @@
   background: var(--surface);
 }
 
-.integration {
-  padding: clamp(12px, 1.8vw, 18px);
-}
-
 .integration h2 {
   color: var(--accent);
   font-size: 16px;
@@ -109,4 +105,64 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, .6fr) minmax(0, .5fr) minmax(0, 1.5fr);
   }
+}
+
+.integrationHeading,
+.auditToolbar,
+.auditToolbar > div,
+.integrationActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.integrationHeading,
+.auditToolbar {
+  justify-content: space-between;
+  padding: 11px clamp(12px, 1.8vw, 18px);
+  background: var(--accent-soft);
+}
+
+.integrationHeading {
+  border-bottom: 1px solid var(--line);
+  border-radius: 12px 12px 0 0;
+}
+
+.integrationBody {
+  padding: 12px clamp(12px, 1.8vw, 18px);
+}
+
+.configurationDisclosure {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.configurationDisclosure summary {
+  padding-top: 9px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.configurationDisclosure summary span {
+  margin-inline-start: 8px;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.auditToolbar {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.auditToolbar h2 {
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.auditToolbar > div {
+  min-width: 0;
 }

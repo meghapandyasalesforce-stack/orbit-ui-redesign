@@ -573,47 +573,39 @@
   }
 }
 
-.messagingLinks {
+.messagingLinks ul {
   display: grid;
-  gap: 12px;
-  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: 10px;
 }
 
-.messagingGroup {
+.messagingLinks li {
   min-width: 0;
+}
+
+.messagingLinks a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  gap: 9px;
+  height: 100%;
+  padding: clamp(11px, 1.5vw, 16px);
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
 }
 
-.messagingGroup h2 {
-  padding: 9px 13px;
-  border-radius: 11px 11px 0 0;
+.messagingLinks a > div {
+  grid-column: 1 / -1;
+}
+
+.messagingLinks a[data-primary='true'] {
+  border-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.messagingLinks li {
-  min-width: 0;
-  border-top: 1px solid var(--line);
-}
-
-.messagingLinks a {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  padding: 10px 13px;
-}
-
-.messagingLinks li:last-child a {
-  border-radius: 0 0 11px 11px;
 }
 
 .messagingLinks a:is(:hover, :focus-visible) {
+  border-color: var(--accent);
   background: var(--surface-2);
 }
 
@@ -623,53 +615,28 @@
   height: 34px;
   place-items: center;
   border-radius: 8px;
-  background: var(--accent-soft);
+  background: var(--surface-3);
+  color: var(--accent);
+}
+
+.messagingArrow {
+  align-self: center;
   color: var(--accent);
 }
 
 .messagingLinks strong {
+  font-size: 15px;
   color: var(--ink);
-  font-size: 14px;
 }
 
-.messagingArrow {
-  color: var(--accent);
-}
-
-.messagingIntro {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 14px;
-  padding: 12px 13px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface-2);
-}
-
-.messagingIntro h2 {
-  color: var(--accent);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.messagingIntro p,
 .messagingLinks p {
   margin-top: 3px;
   color: var(--ink-2);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: 13px;
 }
 
-@container (min-width: 42rem) {
-  .messagingLinks:has(> .messagingGroup:nth-child(2)) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto 1fr;
-  }
-
-  .messagingGroup:nth-child(2) {
-    grid-column: 2;
-    grid-row: 1 / span 2;
+@container (min-width: 52rem) {
+  .messagingLinks ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

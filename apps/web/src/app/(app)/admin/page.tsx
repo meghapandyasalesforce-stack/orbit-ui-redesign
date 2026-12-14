@@ -114,7 +114,7 @@ export default function AdminPage() {
             testing={testSfmc.isPending}
             onTest={() => testSfmc.mutate()}
             extra={
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className={styles.integrationActions}>
                 <button className="btn btn-sm" disabled={provision.isPending} onClick={() => provision.mutate()}>
                   {provision.isPending ? 'Creating…' : 'Provision Data Extensions'}
                 </button>
@@ -182,71 +182,70 @@ function IntegrationCard({
 }) {
   return (
     <section className={styles.integration}>
-      <div className="flex items-start justify-between gap-2">
+      <header className={styles.integrationHeading}>
         <h2>{title}</h2>
-        {environment.mock ? (
-          <span className="badge" style={{ background: 'var(--amber-soft)', color: 'var(--amber)' }}>
-            Mock mode
-          </span>
-        ) : (
-          <span className="badge" style={{ background: 'var(--green-soft)', color: 'var(--green)' }}>
-            Live
-          </span>
-        )}
-      </div>
+        <span className={styles.recordTag}>{environment.mock ? 'Mock mode' : 'Live'}</span>
+      </header>
 
-      <dl className={styles.configuration}>
-        {Object.entries(environment)
-          .filter(([key]) => key !== 'mock')
-          .map(([key, value]) => (
-            <div key={key}>
-              <dt className="label">{key.replace(/([A-Z])/g, ' $1')}</dt>
-              <dd
-                className="font-mono"
-                style={{
-                  color:
-                    value === 'not set' ? 'var(--red)' : value === 'configured' ? 'var(--green)' : 'var(--ink-2)',
-                }}
-              >
-                {String(value)}
-              </dd>
-            </div>
-          ))}
-      </dl>
-
-      <button className="btn btn-primary btn-sm mt-3" disabled={testing} onClick={onTest}>
-        {testing ? 'Testing…' : 'Test connection'}
-      </button>
-
-      {result ? (
-        <div className="mt-3 flex flex-col gap-1.5">
-          {result.checks.map((check) => (
-            <div key={check.name} className="flex items-start gap-2 text-[12px]">
-              <span
-                className="badge shrink-0"
-                style={
-                  check.status === 'PASS'
-                    ? { background: 'var(--green-soft)', color: 'var(--green)' }
-                    : check.status === 'FAIL'
-                      ? { background: 'var(--red-soft)', color: 'var(--red)' }
-                      : { background: 'var(--surface-3)', color: 'var(--ink-3)' }
-                }
-              >
-                {check.status}
-              </span>
-              <span>
-                <span className="font-medium">{check.name}</span>
-                <span className="block text-ink-2">{check.detail}</span>
-              </span>
-            </div>
-          ))}
-          {lastTestedAt ? (
-            <p className="mt-1 text-[11px] text-ink-3">Last tested {relative(lastTestedAt)}</p>
-          ) : null}
+      <div className={styles.integrationBody}>
+        <div className={styles.integrationActions}>
+          <button className="btn btn-primary btn-sm" disabled={testing} onClick={onTest}>
+            {testing ? 'Testing…' : 'Test connection'}
+          </button>
+          {extra}
         </div>
-      ) : null}
+        <details className={styles.configurationDisclosure}>
+          <summary>Configuration
+            <span>{Object.values(environment).filter((value) => value === 'not set').length} unset</span>
+          </summary>
+          <dl className={styles.configuration}>
+            {Object.entries(environment)
+              .filter(([key]) => key !== 'mock')
+              .map(([key, value]) => (
+                <div key={key}>
+                  <dt className="label">{key.replace(/([A-Z])/g, ' $1')}</dt>
+                  <dd
+                    className="font-mono"
+                    style={{
+                      color:
+                        value === 'not set' ? 'var(--red)' : value === 'configured' ? 'var(--green)' : 'var(--ink-2)',
+                    }}
+                  >
+                    {String(value)}
+                  </dd>
+                </div>
+              ))}
+          </dl>
+        </details>
 
-      {extra}
+        {result ? (
+          <div className="mt-3 flex flex-col gap-1.5">
+            {result.checks.map((check) => (
+              <div key={check.name} className="flex items-start gap-2 text-[12px]">
+                <span
+                  className="badge shrink-0"
+                  style={
+                    check.status === 'PASS'
+                      ? { background: 'var(--green-soft)', color: 'var(--green)' }
+                      : check.status === 'FAIL'
+                        ? { background: 'var(--red-soft)', color: 'var(--red)' }
+                        : { background: 'var(--surface-3)', color: 'var(--ink-3)' }
+                  }
+                >
+                  {check.status}
+                </span>
+                <span>
+                  <span className="font-medium">{check.name}</span>
+                  <span className="block text-ink-2">{check.detail}</span>
+                </span>
+              </div>
+            ))}
+            {lastTestedAt ? (
+              <p className="mt-1 text-[11px] text-ink-3">Last tested {relative(lastTestedAt)}</p>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
     </section>
   );
 }
@@ -263,16 +262,22 @@ function AuditLog() {
 
   return (
     <div className="flex flex-col gap-3">
-      <input
-        className={`input ${styles.auditFilter}`}
-        aria-label="Filter audit log by action"
-        placeholder="Filter by action, e.g. comms.send"
-        value={action}
-        onChange={(event) => {
-          setAction(event.target.value);
-          setPage(1);
-        }}
-      />
+      <div className={styles.auditToolbar}>
+        <h2>Audit activity</h2>
+        <div>
+          <input
+            className={`input ${styles.auditFilter}`}
+            aria-label="Filter audit log by action"
+            placeholder="Filter by action, e.g. comms.send"
+            value={action}
+            onChange={(event) => {
+              setAction(event.target.value);
+              setPage(1);
+            }}
+          />
+          {action ? <button type="button" className="btn btn-sm" onClick={() => { setAction(''); setPage(1); }}>Clear</button> : null}
+        </div>
+      </div>
 
       {isLoading ? <Loading rows={5} /> : isError ? <ErrorNote message="Could not load the audit log." /> : !data?.items.length ? (
         <EmptyState title={action ? 'No matching audit events' : 'No audit events yet'}

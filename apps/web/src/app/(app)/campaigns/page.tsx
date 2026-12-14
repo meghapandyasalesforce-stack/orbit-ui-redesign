@@ -70,49 +70,55 @@ export default function CampaignsPage() {
           hint="A campaign pairs an approved template with a contact list, and shows you exactly who it would reach before anything goes out."
         />
       ) : (
-        <ul className={styles.campaigns} aria-label="Campaigns">
-          {(data ?? []).map((campaign) => {
-            const tone = STATUS_TONE[campaign.status];
-            const stats = campaign.stats ?? {};
-            const sent = Object.entries(stats)
-              .filter(([key]) => key !== 'FAILED' && key !== 'BOUNCED')
-              .reduce((sum, [, value]) => sum + value, 0);
-            const failed = (stats.FAILED ?? 0) + (stats.BOUNCED ?? 0);
+        <section className={styles.register} aria-labelledby="campaign-register">
+          <div className={styles.registerHeading}>
+            <h2 id="campaign-register">Campaign register</h2>
+            <span>{data?.length} {data?.length === 1 ? 'campaign' : 'campaigns'}</span>
+          </div>
+          <ul className={styles.campaigns} aria-label="Campaigns">
+            {(data ?? []).map((campaign) => {
+              const tone = STATUS_TONE[campaign.status];
+              const stats = campaign.stats ?? {};
+              const sent = Object.entries(stats)
+                .filter(([key]) => key !== 'FAILED' && key !== 'BOUNCED')
+                .reduce((sum, [, value]) => sum + value, 0);
+              const failed = (stats.FAILED ?? 0) + (stats.BOUNCED ?? 0);
 
-            return (
-              <li key={campaign.id} className={styles.campaign}>
-                <div className={styles.identity}>
-                  <div className="min-w-0">
-                    <span className="issue-key">{campaign.code}</span>
-                    <h2>{campaign.name}</h2>
+              return (
+                <li key={campaign.id} className={styles.campaign}>
+                  <div className={styles.identity}>
+                    <div className="min-w-0">
+                      <span className="issue-key">{campaign.code}</span>
+                      <h2>{campaign.name}</h2>
+                    </div>
+                    <span className="badge" style={{ background: tone.bg, color: tone.color }}>
+                      {campaign.status}
+                    </span>
                   </div>
-                  <span className="badge" style={{ background: tone.bg, color: tone.color }}>
-                    {campaign.status}
-                  </span>
-                </div>
 
-                <dl className={styles.metrics}>
-                  <Stat label="Channel" value={campaign.channel === 'EMAIL' ? 'Email' : 'WhatsApp'} />
-                  <Stat label="List" value={campaign.contactList?.name ?? '—'} />
-                  <Stat label="Sent" value={String(sent)} />
-                  <Stat label="Failed" value={String(failed)} tone={failed > 0 ? 'bad' : undefined} />
-                </dl>
+                  <dl className={styles.metrics}>
+                    <Stat label="Channel" value={campaign.channel === 'EMAIL' ? 'Email' : 'WhatsApp'} />
+                    <Stat label="List" value={campaign.contactList?.name ?? '—'} />
+                    <Stat label="Sent" value={String(sent)} />
+                    <Stat label="Failed" value={String(failed)} tone={failed > 0 ? 'bad' : undefined} />
+                  </dl>
 
-                <div className={styles.campaignFooter}>
-                  <div className={styles.schedule}>
-                    {campaign.template ? <span>Template: {campaign.template.name}</span> : <span>No template</span>}
-                    {campaign.scheduledAt ? <span>· {formatDateTime(campaign.scheduledAt)}</span> : null}
+                  <div className={styles.campaignFooter}>
+                    <div className={styles.schedule}>
+                      {campaign.template ? <span>Template: {campaign.template.name}</span> : <span>No template</span>}
+                      {campaign.scheduledAt ? <span>· {formatDateTime(campaign.scheduledAt)}</span> : null}
+                    </div>
+                    {can('comms.send.bulk') && ['DRAFT', 'SCHEDULED', 'PAUSED'].includes(campaign.status) ? (
+                      <button className="btn btn-primary btn-sm" onClick={() => setSending(campaign)}>
+                        Review audience and send
+                      </button>
+                    ) : null}
                   </div>
-                  {can('comms.send.bulk') && ['DRAFT', 'SCHEDULED', 'PAUSED'].includes(campaign.status) ? (
-                    <button className="btn btn-primary btn-sm" onClick={() => setSending(campaign)}>
-                      Review audience and send
-                    </button>
-                  ) : null}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       )}
 
       {creating ? (
