@@ -13,11 +13,8 @@ interface TenantSummary {
   isActive: boolean;
   counts: { users: number; projects: number; contacts: number; communications: number };
   connections: { id: string; name: string; status: string; isDegraded: boolean }[];
-  projects: { id: string; key: string; name: string; dataResidency: string; connectionId: string | null }[];
   warnings: string[];
 }
-
-const DIRECTORY_PROJECT_LIMIT = 3;
 
 interface SweepResult {
   tenant: string;
@@ -113,29 +110,6 @@ export function ConsoleOverview({
                     >
                       Open workspace <span aria-hidden="true">→</span>
                     </button>
-                    {tenant.projects.length > 0 ? (
-                      <div className={styles.projectPreview}>
-                        <h4>Projects</h4>
-                        <ul aria-label={`Projects in ${tenant.name}`}>
-                          {tenant.projects.slice(0, DIRECTORY_PROJECT_LIMIT).map((project) => (
-                            <li key={project.id}>
-                              <span className="issue-key">{project.key}</span>
-                              <span>{project.name}</span>
-                              <span className={styles.projectStorage}>
-                                {project.dataResidency === 'NATIVE'
-                                  ? 'Orbit'
-                                  : project.connectionId
-                                    ? 'Client org assigned'
-                                    : 'Client org needed'}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                        {tenant.projects.length > DIRECTORY_PROJECT_LIMIT ? (
-                          <p>{tenant.projects.length - DIRECTORY_PROJECT_LIMIT} more in this workspace</p>
-                        ) : null}
-                      </div>
-                    ) : null}
                   </li>
                 ))}
               </ul>
