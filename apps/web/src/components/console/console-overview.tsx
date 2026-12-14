@@ -82,170 +82,168 @@ export function ConsoleOverview({
 
   return (
     <div className={styles.overview}>
-      <header className={styles.overviewHeader}>
-        <h1>Workspace overview</h1>
-        <dl className={styles.metrics} aria-label="Workspace totals">
-          <Tile value={tenants.length} label="Workspaces" />
-          <Tile value={totals.orgs} label="Client orgs" />
-          <Tile value={totals.projects} label="Projects" />
-          <Tile value={totals.users} label="People" />
-          <Tile value={totals.contacts} label="Contacts" />
-          <Tile value={totals.messages} label="Messages" />
-        </dl>
-      </header>
+      <h1>Workspace overview</h1>
+      <div className={styles.layout}>
+        <div className={styles.column}>
+          {tenants.length > 0 ? (
+            <section className={styles.panel} aria-labelledby="workspace-directory">
+              <h2 id="workspace-directory" className={styles.sectionTitle}>Workspace directory</h2>
+              <ul className={styles.directory}>
+                {tenants.map((tenant) => (
+                  <li key={tenant.id} className={styles.workspace}>
+                    <div className={styles.workspaceIdentity}>
+                      <h3>{tenant.name}</h3>
+                      <span className={styles.workspaceStatus}>{tenant.isActive ? 'Active' : 'Suspended'}</span>
+                    </div>
+                    <dl className={styles.workspaceCounts}>
+                      <Tile value={tenant.counts.projects} label="Projects" />
+                      <Tile value={tenant.counts.users} label="People" />
+                      <Tile value={tenant.counts.contacts} label="Contacts" />
+                      <Tile value={tenant.counts.communications} label="Messages" />
+                      <Tile value={tenant.connections.length} label="Client orgs" />
+                    </dl>
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      aria-label={`Open workspace: ${tenant.name}`}
+                      onClick={() => onOpen(tenant.id)}
+                    >
+                      Open workspace <span aria-hidden="true">→</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
-      {tenants.length > 0 ? (
-        <section className={styles.panel} aria-labelledby="workspace-directory">
-          <h2 id="workspace-directory" className={styles.sectionTitle}>Workspace directory</h2>
-          <ul className={styles.directory}>
-            {tenants.map((tenant) => (
-              <li key={tenant.id} className={styles.workspace}>
-                <div className={styles.workspaceIdentity}>
-                  <h3>{tenant.name}</h3>
-                  <span className="badge">{tenant.isActive ? 'Active' : 'Suspended'}</span>
-                </div>
-                <dl className={styles.workspaceCounts}>
-                  <Tile value={tenant.counts.projects} label="Projects" />
-                  <Tile value={tenant.counts.users} label="People" />
-                  <Tile value={tenant.counts.contacts} label="Contacts" />
-                  <Tile value={tenant.counts.communications} label="Messages" />
-                  <Tile value={tenant.connections.length} label="Client orgs" />
-                </dl>
-                <button
-                  type="button"
-                  className="btn btn-sm"
-                  aria-label={`Open workspace: ${tenant.name}`}
-                  onClick={() => onOpen(tenant.id)}
-                >
-                  Open workspace <span aria-hidden="true">→</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      <div className={styles.panels}>
-        <section className={styles.panel}>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-[14px] font-semibold">Needs attention</h2>
-              <p className="mt-0.5 text-[12px] text-ink-3">
-                Suspended workspaces, projects routed at an org that is not configured, and
-                connections that failed their last test.
-              </p>
+          <section className={styles.panel}>
+            <h2 className={styles.sectionTitle}>Recent activity</h2>
+            {auditLoading ? (
+              <div className="mt-3">
+                <Loading rows={4} />
+              </div>
+            ) : auditError ? (
+              <ErrorNote message="Could not load recent activity." />
+            ) : (audit ?? []).length === 0 ? (
+              <p className={styles.empty}>No recent activity.</p>
+            ) : (
+              <ul className={styles.activity}>
+                {(audit ?? []).slice(0, 25).map((row) => (
+                  <li key={row.id}>
+                    <div>
+                      <strong>{row.action}</strong>
+                      <p>{row.organization?.name ?? 'Console'} · {row.actorLabel ?? row.actor?.name ?? 'System'}</p>
+                    </div>
+                    <time dateTime={row.createdAt}>{relative(row.createdAt)}</time>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+        <div className={styles.column}>
+          <section className={styles.summary} aria-labelledby="workspace-totals-title">
+            <h2 id="workspace-totals-title" className={styles.sectionTitle}>Workspace totals</h2>
+            <dl className={styles.metrics} aria-label="Workspace totals">
+              <Tile value={tenants.length} label="Workspaces" />
+              <Tile value={totals.orgs} label="Client orgs" />
+              <Tile value={totals.projects} label="Projects" />
+              <Tile value={totals.users} label="People" />
+              <Tile value={totals.contacts} label="Contacts" />
+              <Tile value={totals.messages} label="Messages" />
+            </dl>
+          </section>
+          <section className={styles.panel}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className={styles.sectionTitle}>Needs attention</h2>
+                <p className="mt-0.5 text-[12px] text-ink-3">
+                  Check workspace status, project routing, and client org connections.
+                </p>
+              </div>
+              <button
+                className="btn btn-primary btn-sm"
+                disabled={sweep.isPending}
+                onClick={() => sweep.mutate()}
+              >
+                {sweep.isPending ? 'Testing every org…' : 'Run health sweep'}
+              </button>
             </div>
-            <button
-              className="btn btn-primary btn-sm"
-              disabled={sweep.isPending}
-              onClick={() => sweep.mutate()}
-            >
-              {sweep.isPending ? 'Testing every org…' : 'Run health sweep'}
-            </button>
-          </div>
 
-          {suspended.length === 0 && needsAttention.length === 0 && degraded.length === 0 ? (
-            <p className={styles.empty}>No workspaces or connections need attention.</p>
-          ) : (
-            <ul className="mt-3 flex flex-col gap-1.5">
-              {suspended.map((tenant) => (
-                <Row
-                  key={`s-${tenant.id}`}
-                  tone="red"
-                  tenant={tenant.name}
-                  text="Suspended — nobody in this workspace can sign in"
-                  onOpen={() => onOpen(tenant.id)}
-                />
-              ))}
-              {degraded.map((connection) => (
-                <Row
-                  key={`d-${connection.id}`}
-                  tone="red"
-                  tenant={connection.tenant}
-                  text={`${connection.name} failed its last test`}
-                />
-              ))}
-              {needsAttention.flatMap((tenant) =>
-                tenant.warnings.map((warning) => (
+            {suspended.length === 0 && needsAttention.length === 0 && degraded.length === 0 ? (
+              <p className={styles.empty}>No workspaces or connections need attention.</p>
+            ) : (
+              <ul className="mt-3 flex flex-col gap-1.5">
+                {suspended.map((tenant) => (
                   <Row
-                    key={`w-${tenant.id}-${warning}`}
-                    tone="amber"
+                    key={`s-${tenant.id}`}
+                    tone="red"
                     tenant={tenant.name}
-                    text={warning}
+                    text="Suspended — nobody in this workspace can sign in"
                     onOpen={() => onOpen(tenant.id)}
                   />
-                )),
-              )}
-            </ul>
-          )}
+                ))}
+                {degraded.map((connection) => (
+                  <Row
+                    key={`d-${connection.id}`}
+                    tone="red"
+                    tenant={connection.tenant}
+                    text={`${connection.name} failed its last test`}
+                  />
+                ))}
+                {needsAttention.flatMap((tenant) =>
+                  tenant.warnings.map((warning) => (
+                    <Row
+                      key={`w-${tenant.id}-${warning}`}
+                      tone="amber"
+                      tenant={tenant.name}
+                      text={warning}
+                      onOpen={() => onOpen(tenant.id)}
+                    />
+                  )),
+                )}
+              </ul>
+            )}
 
-          {sweep.isError ? <ErrorNote message="The health sweep could not run." /> : null}
-          {sweep.data ? (
-            <div className="mt-4 border-t pt-3">
-              <p className="label mb-2">Health sweep · {sweep.data.length} connection(s)</p>
-              {sweep.data.length === 0 ? (
-                <p className="text-[13px] text-ink-3">No client orgs are connected yet.</p>
-              ) : (
-                <ul className="flex flex-col gap-1.5">
-                  {sweep.data.map((result) => (
-                    <li
-                      key={`${result.tenant}-${result.connection}`}
-                      className="flex flex-wrap items-center gap-2 text-[13px]"
-                    >
-                      <span
-                        className="badge"
-                        style={
-                          result.ok
-                            ? { background: 'var(--green-soft)', color: 'var(--green)' }
-                            : { background: 'var(--red-soft)', color: 'var(--red)' }
-                        }
+            {sweep.isError ? <ErrorNote message="The health sweep could not run." /> : null}
+            {sweep.data ? (
+              <div className="mt-4 border-t pt-3">
+                <p className="label mb-2">Health sweep · {sweep.data.length} connection(s)</p>
+                {sweep.data.length === 0 ? (
+                  <p className="text-[13px] text-ink-3">No client orgs are connected yet.</p>
+                ) : (
+                  <ul className="flex flex-col gap-1.5">
+                    {sweep.data.map((result) => (
+                      <li
+                        key={`${result.tenant}-${result.connection}`}
+                        className="flex flex-wrap items-center gap-2 text-[13px]"
                       >
-                        {result.ok ? 'OK' : 'FAILED'}
-                      </span>
-                      <span className="font-medium">{result.tenant}</span>
-                      <span className="text-ink-3">· {result.connection}</span>
-                      {result.mock ? <span className="badge">mock</span> : null}
-                      {result.error ? (
-                        <span className="text-[12px]" style={{ color: 'var(--red)' }}>
-                          {result.error}
+                        <span
+                          className="badge"
+                          style={
+                            result.ok
+                              ? { background: 'var(--green-soft)', color: 'var(--green)' }
+                              : { background: 'var(--red-soft)', color: 'var(--red)' }
+                          }
+                        >
+                          {result.ok ? 'OK' : 'FAILED'}
                         </span>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          ) : null}
-        </section>
-
-        <section className={styles.panel}>
-          <h2 className="text-[14px] font-semibold">Recent activity</h2>
-          <p className="mt-0.5 text-[12px] text-ink-3">
-            Recent changes across all workspaces, including operator actions.
-          </p>
-
-          {auditLoading ? (
-            <div className="mt-3">
-              <Loading rows={4} />
-            </div>
-          ) : auditError ? (
-            <ErrorNote message="Could not load recent activity." />
-          ) : (audit ?? []).length === 0 ? (
-            <p className={styles.empty}>No recent activity.</p>
-          ) : (
-            <ul className={styles.activity}>
-              {(audit ?? []).slice(0, 25).map((row) => (
-                <li key={row.id}>
-                  <div>
-                    <strong>{row.action}</strong>
-                    <p>{row.organization?.name ?? 'Console'} · {row.actorLabel ?? row.actor?.name ?? 'System'}</p>
-                  </div>
-                  <time dateTime={row.createdAt}>{relative(row.createdAt)}</time>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+                        <span className="font-medium">{result.tenant}</span>
+                        <span className="text-ink-3">· {result.connection}</span>
+                        {result.mock ? <span className="badge">mock</span> : null}
+                        {result.error ? (
+                          <span className="text-[12px]" style={{ color: 'var(--red)' }}>
+                            {result.error}
+                          </span>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ) : null}
+          </section>
+        </div>
       </div>
 
       {tenants.length === 0 ? (
