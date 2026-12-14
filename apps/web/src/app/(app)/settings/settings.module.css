@@ -374,9 +374,9 @@
 }
 
 .permissionOverview {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
-  gap: 2px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   margin-top: 10px;
 }
 
@@ -385,11 +385,13 @@
 }
 
 .permissionOverview li {
-  display: flex;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 6px 2px;
-  border-top: 1px solid var(--line);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  max-width: 100%;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
   color: var(--ink-2);
   font-size: 12px;
   text-transform: capitalize;
