@@ -257,12 +257,15 @@ function ProfilePanel() {
       {toast}
 
       <section className={styles.profileCard} aria-labelledby="settings-account">
-        <header className={styles.profileIdentity}>
-          {user ? <Avatar name={user.name} hue={user.avatarHue} size={40} /> : null}
-          <div>
-            <h2 id="settings-account">{user?.name ?? 'Your account'}</h2>
-            <p>{user?.title || user?.organization.name}</p>
+        <header className={styles.profileTop}>
+          <div className={styles.profileIdentity}>
+            {user ? <Avatar name={user.name} hue={user.avatarHue} size={40} /> : null}
+            <div>
+              <h2 id="settings-account">{user?.name ?? 'Your account'}</h2>
+              <p>{user?.title || user?.organization.name}</p>
+            </div>
           </div>
+          <button className="btn btn-primary" onClick={() => setChangingPassword(true)}>Change password</button>
         </header>
         <dl className={styles.accountFacts}>
           <div className={styles.profileRow}><dt>Email</dt><dd>{user?.email}</dd></div>
@@ -276,9 +279,6 @@ function ProfilePanel() {
             </ul>
           </details>
         ) : null}
-        <div className={styles.profileActions}>
-          <button className="btn btn-primary" onClick={() => setChangingPassword(true)}>Change password</button>
-        </div>
       </section>
 
       {changingPassword ? (

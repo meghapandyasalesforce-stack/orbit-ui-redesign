@@ -250,8 +250,7 @@
 
 .profileLayout {
   display: grid;
-  width: min(100%, 40rem);
-  margin-inline: auto;
+  min-width: 0;
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--surface);
@@ -262,10 +261,12 @@
   padding: clamp(13px, 1.8vw, 20px);
 }
 
-.profileActions {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
+.profileTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
 }
 
 .passwordFields {
@@ -292,13 +293,26 @@
 }
 
 .accountFacts {
+  display: grid;
   margin-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+@container (min-width: 38rem) {
+  .accountFacts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .accountFacts .profileRow {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
 .accountFacts .profileRow {
   padding-block: 8px;
   border-bottom: 0;
-  border-top: 1px solid var(--line);
 }
 
 .accountFacts dd {
