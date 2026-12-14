@@ -184,15 +184,15 @@ export default function ContactsPage() {
                       </span>
                     ) : null}
                   </td>
-                  <td role="cell" data-label="Email" className="text-ink-2">{contact.email ?? '—'}</td>
+                  <td role="cell" data-label="Email" className={styles.contactEmail}>{contact.email ?? '—'}</td>
                   <td role="cell" data-label="WhatsApp" className="text-ink-2">{contact.whatsappNumber ?? '—'}</td>
                   <td role="cell" data-label="Company" className="text-ink-2">{contact.company ?? '—'}</td>
-                  <td role="cell">
+                  <td role="cell" data-label="Type">
                     <span className="badge" style={{ background: 'var(--surface-3)', color: 'var(--ink-2)' }}>
                       {contact.contactType}
                     </span>
                   </td>
-                  <td role="cell">
+                  <td role="cell" className={styles.contactConsent}>
                     <span className={styles.inlineItems}>
                       <ConsentPip label="Email" granted={contact.emailConsent} />
                       <ConsentPip label="WA" granted={contact.whatsappConsent} />

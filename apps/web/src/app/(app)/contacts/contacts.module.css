@@ -139,3 +139,37 @@
     display: none;
   }
 }
+
+.contactEmail {
+  color: var(--ink-2);
+}
+
+@container (width < 36rem) {
+  .results tbody tr {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 7px 10px;
+  }
+
+  .results tr:has(.rowActions button) .contactName {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .results .rowActions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .results .rowActions > span {
+    flex-wrap: nowrap;
+  }
+
+  .contactEmail,
+  .contactConsent {
+    grid-column: 1 / -1;
+  }
+
+  .contactConsent {
+    grid-row: 5;
+  }
+}
