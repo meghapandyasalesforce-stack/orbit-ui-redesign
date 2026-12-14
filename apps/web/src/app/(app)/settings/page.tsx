@@ -281,19 +281,26 @@ function ProfilePanel() {
           <div className={styles.profileRow}><dt>Role</dt><dd>{user?.role.replaceAll('_', ' ')}</dd></div>
         </dl>
         {permissions.length > 0 ? (
-          <details className={styles.permissions} open>
-            <summary>Permissions <span>{permissions.length}</span></summary>
-            <div className={styles.permissionGroups}>
+          <>
+            <details className={styles.permissions} open>
+              <summary>Permissions <span>{permissions.length}</span></summary>
+              <div className={styles.permissionGroups}>
+                {Array.from(permissionGroups, ([area, items]) => (
+                  <div key={area} className={styles.permissionGroup}>
+                    <h3>{area}</h3>
+                    <ul>
+                      {items.map((permission) => <li key={permission}>{permission}</li>)}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </details>
+            <ul className={styles.permissionOverview} aria-label="Permission counts by area">
               {Array.from(permissionGroups, ([area, items]) => (
-                <div key={area} className={styles.permissionGroup}>
-                  <h3>{area}</h3>
-                  <ul>
-                    {items.map((permission) => <li key={permission}>{permission}</li>)}
-                  </ul>
-                </div>
+                <li key={area}><span>{area}</span><strong>{items.length}</strong></li>
               ))}
-            </div>
-          </details>
+            </ul>
+          </>
         ) : null}
       </section>
 

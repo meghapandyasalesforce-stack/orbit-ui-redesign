@@ -372,3 +372,30 @@
   color: var(--accent);
   font: 11px var(--mono);
 }
+
+.permissionOverview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: 2px 16px;
+  margin-top: 10px;
+}
+
+.permissions[open] + .permissionOverview {
+  display: none;
+}
+
+.permissionOverview li {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 2px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
+.permissionOverview strong {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
