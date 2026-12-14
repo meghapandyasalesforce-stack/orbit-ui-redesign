@@ -573,70 +573,126 @@
   }
 }
 
-.messagingLinks ul {
+.messagingLinks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
-  gap: 10px;
-}
-
-.messagingLinks li {
   min-width: 0;
+  gap: 12px;
+  align-items: start;
 }
 
-.messagingLinks a {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-content: start;
-  gap: 9px;
-  height: 100%;
-  padding: clamp(11px, 1.5vw, 16px);
+.messagingFeature,
+.messagingDirectory {
+  min-width: 0;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 14px;
+}
+
+.messagingFeature {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 10px;
+  padding: clamp(16px, 3vw, 32px);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.messagingFeature h2 {
+  font-size: clamp(19px, 2vw, 26px);
+  font-weight: 700;
+}
+
+.messagingFeature p {
+  max-width: 31ch;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.messagingTaskLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  padding: 5px 11px;
+  border-radius: 8px;
   background: var(--surface);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
 }
 
-.messagingLinks a > div {
-  grid-column: 1 / -1;
-}
-
-.messagingLinks a[data-primary='true'] {
-  border-color: var(--accent);
+.messagingTaskLink:hover {
   background: var(--accent-soft);
 }
 
-.messagingLinks a:is(:hover, :focus-visible) {
-  border-color: var(--accent);
+.messagingTaskLink:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 3px;
+}
+
+.messagingDirectory {
+  background: var(--surface);
+}
+
+.messagingDirectory h2 {
+  padding: 9px 13px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.messagingDirectory li {
+  border-top: 1px solid var(--line);
+}
+
+.messagingDirectory a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 13px;
+}
+
+.messagingDirectory li:last-child a {
+  border-radius: 0 0 13px 13px;
+}
+
+.messagingDirectory a:is(:hover, :focus-visible) {
   background: var(--surface-2);
 }
 
 .messagingIcon {
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   place-items: center;
   border-radius: 8px;
-  background: var(--surface-3);
+  background: var(--accent-soft);
   color: var(--accent);
 }
 
 .messagingArrow {
-  align-self: center;
+  grid-column: 3;
+  grid-row: 1;
   color: var(--accent);
 }
 
-.messagingLinks strong {
-  font-size: 15px;
+.messagingDirectory strong {
   color: var(--ink);
+  font-size: 14px;
 }
 
-.messagingLinks p {
-  margin-top: 3px;
+.messagingDirectory p {
   color: var(--ink-2);
-  font-size: 13px;
+  font-size: 12px;
 }
 
-@container (min-width: 52rem) {
-  .messagingLinks ul {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+@container (min-width: 46rem) {
+  .messagingLinks:has(> .messagingFeature + .messagingDirectory) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  }
+
+  .messagingLinks:has(> .messagingDirectory) .messagingFeature {
+    align-self: stretch;
   }
 }

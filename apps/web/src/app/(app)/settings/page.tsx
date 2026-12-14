@@ -79,13 +79,6 @@ function MessagingPanel() {
 
   const areas = [
     {
-      href: '/tasks',
-      title: 'Go to tasks',
-      icon: 'M3 4h18v13H8l-5 4z M7 9h10m-10 4h6',
-      hint: 'Send email or WhatsApp from a task and track delivery on its timeline.',
-      permission: 'tasks.read',
-    },
-    {
       href: '/contacts',
       title: 'Contacts',
       icon: 'M5 3h14v18H5z M2 7h4m-4 5h4m-4 5h4 M10 15h5 M12.5 7a2 2 0 1 1 0 4 2 2 0 0 1 0-4z',
@@ -124,24 +117,36 @@ function MessagingPanel() {
 
   return (
     <nav className={styles.messagingLinks} aria-label="Client messaging tools">
-      <ul>
-        {areas.map((area) => (
-          <li key={area.href}>
-            <Link href={area.href} data-primary={area.href === '/tasks'}>
-              <span className={styles.messagingIcon} aria-hidden="true">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                  <path d={area.icon} />
-                </svg>
-              </span>
-              <span className={styles.messagingArrow} aria-hidden="true">↗</span>
-              <div>
-                <strong>{area.title}</strong>
-                <p>{area.hint}</p>
-              </div>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {can('tasks.read') ? (
+        <section className={styles.messagingFeature} aria-labelledby="send-from-task">
+          <h2 id="send-from-task">Send from a task</h2>
+          <p>Send email or WhatsApp and follow delivery on the task timeline.</p>
+          <Link href="/tasks" className={styles.messagingTaskLink}>Go to tasks <span aria-hidden="true">→</span></Link>
+        </section>
+      ) : null}
+      {areas.length > 0 ? (
+        <div className={styles.messagingDirectory}>
+          <h2>Messaging tools</h2>
+          <ul>
+            {areas.map((area) => (
+              <li key={area.href}>
+                <Link href={area.href}>
+                  <span className={styles.messagingIcon} aria-hidden="true">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                      <path d={area.icon} />
+                    </svg>
+                  </span>
+                  <span className={styles.messagingArrow} aria-hidden="true">→</span>
+                  <div>
+                    <strong>{area.title}</strong>
+                    <p>{area.hint}</p>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </nav>
   );
 }
