@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api, ApiError, buildUrl } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
 import { formatDate } from '@/lib/format';
@@ -38,6 +38,20 @@ export default function ContactsPage() {
   const [creating, setCreating] = useState(false);
   const [importing, setImporting] = useState(false);
   const [deactivating, setDeactivating] = useState<Contact | null>(null);
+
+  const resultsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const closeOutsideActions = (event: MouseEvent) => {
+      const path = event.composedPath();
+      resultsRef.current?.querySelectorAll<HTMLDetailsElement>(`.${styles.contactActions}[open]`).forEach((menu) => {
+        if (!path.includes(menu)) menu.open = false;
+      });
+    };
+
+    document.addEventListener('click', closeOutsideActions, true);
+    return () => document.removeEventListener('click', closeOutsideActions, true);
+  }, []);
 
   const { data, isLoading } = useQuery({
     queryKey: ['contacts', filters],
@@ -151,7 +165,7 @@ export default function ContactsPage() {
       ) : (data?.items.length ?? 0) === 0 ? (
         <EmptyState title="No contacts match" hint="Import a CSV or add someone by hand." />
       ) : (
-        <div className={styles.results}>
+        <div className={styles.results} ref={resultsRef}>
           <table className="table" role="table" aria-label="Contacts">
             <thead role="rowgroup">
               <tr role="row">
