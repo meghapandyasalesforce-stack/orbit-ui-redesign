@@ -5,11 +5,6 @@
   container-type: inline-size;
 }
 
-.overviewHeader {
-  display: grid;
-  gap: 16px;
-}
-
 .overview h1 {
   color: var(--ink);
   font-size: clamp(22px, 2.5vw, 30px);
@@ -147,44 +142,33 @@
 }
 
 @container (min-width: 52rem) {
-  .overviewHeader {
-    gap: 14px;
-    padding: 16px 18px;
-    border: 1px solid var(--line);
-    border-radius: 13px;
-    background: var(--surface);
-  }
-
-  .overviewHeader h1 {
-    font-size: 24px;
-  }
-
   .metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr) minmax(0, 1fr) 12px) repeat(2, minmax(0, 1fr));
-    gap: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 0;
     border: 0;
     border-radius: 0;
     background: transparent;
   }
 
   .metrics > div {
-    padding: 8px 12px;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 3px;
+    padding: 0 clamp(16px, 2vw, 28px);
+    background: transparent;
   }
 
-  .metrics > div:nth-child(odd) {
-    border-radius: 8px 0 0 8px;
+  .metrics > div:first-child {
+    padding-inline-start: 0;
   }
 
-  .metrics > div:nth-child(even) {
-    border-radius: 0 8px 8px 0;
+  .metrics > div + div {
+    border-inline-start: 1px solid var(--line);
   }
 
-  .metrics > div:nth-child(3) {
-    grid-column-start: 4;
-  }
-
-  .metrics > div:nth-child(5) {
-    grid-column-start: 7;
+  .metrics dd {
+    line-height: 1.15;
   }
 
   .workspace {
@@ -195,7 +179,6 @@
 
 @media (width < 40rem) {
   .overview,
-  .overviewHeader,
   .panels {
     gap: 12px;
   }

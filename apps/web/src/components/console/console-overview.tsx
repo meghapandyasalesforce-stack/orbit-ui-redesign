@@ -82,17 +82,15 @@ export function ConsoleOverview({
 
   return (
     <div className={styles.overview}>
-      <header className={styles.overviewHeader}>
-        <h1>Workspace overview</h1>
-        <dl className={styles.metrics} aria-label="Workspace totals">
-          <Tile value={tenants.length} label="Workspaces" />
-          <Tile value={totals.orgs} label="Client orgs" />
-          <Tile value={totals.projects} label="Projects" />
-          <Tile value={totals.users} label="People" />
-          <Tile value={totals.contacts} label="Contacts" />
-          <Tile value={totals.messages} label="Messages" />
-        </dl>
-      </header>
+      <h1>Workspace overview</h1>
+      <dl className={styles.metrics} aria-label="Workspace totals">
+        <Tile value={tenants.length} label="Workspaces" />
+        <Tile value={totals.orgs} label="Client orgs" />
+        <Tile value={totals.projects} label="Projects" />
+        <Tile value={totals.users} label="People" />
+        <Tile value={totals.contacts} label="Contacts" />
+        <Tile value={totals.messages} label="Messages" />
+      </dl>
 
       {tenants.length > 0 ? (
         <section className={styles.panel} aria-labelledby="workspace-directory">
