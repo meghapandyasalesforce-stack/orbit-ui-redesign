@@ -1,0 +1,141 @@
+.page {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+
+.header,
+.actions,
+.tags,
+.inlineItems {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.header {
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: clamp(13px, 2vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: linear-gradient(115deg, var(--surface), var(--surface-2));
+}
+
+.header h1 {
+  font-size: clamp(23px, 2.6vw, 30px);
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.filters input,
+.filters select {
+  min-width: 0;
+  background-color: var(--surface-2);
+}
+
+.filters input {
+  grid-column: 1 / -1;
+}
+
+.results {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.results table {
+  min-width: 0;
+}
+
+.results th {
+  background: var(--surface-2);
+}
+
+.results tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.contactName {
+  font-weight: 700;
+}
+
+.tags {
+  margin-top: 4px;
+}
+
+@container (min-width: 36rem) {
+  .filters {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .filters input {
+    grid-column: auto;
+  }
+}
+
+@container (width < 58rem) {
+  .results table,
+  .results tbody {
+    display: block;
+  }
+
+  .results thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .results tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px 14px;
+    padding: 10px 12px;
+  }
+
+  .results tbody tr + tr {
+    border-top: 1px solid var(--line);
+  }
+
+  .results tbody td {
+    min-width: 0;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .results td[data-label]::before {
+    display: block;
+    color: var(--ink-3);
+    font-size: 11px;
+    content: attr(data-label);
+  }
+
+  .results .contactName {
+    grid-column: 1 / -1;
+  }
+
+  .rowActions {
+    justify-self: end;
+  }
+
+  .rowActions:empty {
+    display: none;
+  }
+}

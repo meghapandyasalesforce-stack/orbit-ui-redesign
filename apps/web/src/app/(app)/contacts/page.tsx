@@ -16,6 +16,7 @@ import {
   Toggle,
   useToast,
 } from '@/components/ui';
+import styles from './contacts.module.css';
 
 interface ImportPreview {
   total: number;
@@ -79,18 +80,18 @@ export default function ContactsPage() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className={styles.page}>
       {toast}
 
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header className={styles.header}>
         <div>
-          <h1 className="text-[20px] font-semibold">Contacts</h1>
+          <h1>Contacts</h1>
           <p className="mt-0.5 text-[13px] text-ink-3">
             {data ? `${data.total} contacts` : '—'} · consent is tracked per channel and checked on
             every send
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className={styles.actions}>
           {can('contacts.import') ? (
             <>
               <button className="btn" onClick={exportCsv}>
@@ -109,15 +110,17 @@ export default function ContactsPage() {
         </div>
       </header>
 
-      <div className="flex flex-wrap gap-2">
+      <div className={styles.filters} role="group" aria-label="Contact filters">
         <input
-          className="input max-w-[240px]"
+          className="input"
+          aria-label="Search contacts"
           placeholder="Name, email, company or number"
           value={filters.search}
           onChange={(event) => setFilters((f) => ({ ...f, search: event.target.value }))}
         />
         <select
-          className="select w-auto"
+          className="select"
+          aria-label="Contact type"
           value={filters.contactType}
           onChange={(event) => setFilters((f) => ({ ...f, contactType: event.target.value }))}
         >
@@ -129,7 +132,8 @@ export default function ContactsPage() {
           ))}
         </select>
         <select
-          className="select w-auto"
+          className="select"
+          aria-label="Contact list"
           value={filters.listId}
           onChange={(event) => setFilters((f) => ({ ...f, listId: event.target.value }))}
         >
@@ -147,27 +151,27 @@ export default function ContactsPage() {
       ) : (data?.items.length ?? 0) === 0 ? (
         <EmptyState title="No contacts match" hint="Import a CSV or add someone by hand." />
       ) : (
-        <div className="card overflow-x-auto">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>WhatsApp</th>
-                <th>Company</th>
-                <th>Type</th>
-                <th>Consent</th>
-                <th>Added</th>
-                <th />
+        <div className={styles.results}>
+          <table className="table" role="table" aria-label="Contacts">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">Name</th>
+                <th role="columnheader" scope="col">Email</th>
+                <th role="columnheader" scope="col">WhatsApp</th>
+                <th role="columnheader" scope="col">Company</th>
+                <th role="columnheader" scope="col">Type</th>
+                <th role="columnheader" scope="col">Consent</th>
+                <th role="columnheader" scope="col">Added</th>
+                <th role="columnheader" scope="col"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {(data?.items ?? []).map((contact) => (
-                <tr key={contact.id}>
-                  <td className="font-medium">
+                <tr role="row" key={contact.id}>
+                  <td role="cell" className={styles.contactName}>
                     {contact.firstName} {contact.lastName}
                     {contact.tags.length > 0 ? (
-                      <span className="ml-2 inline-flex gap-1">
+                      <span className={styles.tags}>
                         {contact.tags.slice(0, 2).map((tag) => (
                           <span
                             key={tag}
@@ -180,32 +184,32 @@ export default function ContactsPage() {
                       </span>
                     ) : null}
                   </td>
-                  <td className="text-ink-2">{contact.email ?? '—'}</td>
-                  <td className="text-ink-2">{contact.whatsappNumber ?? '—'}</td>
-                  <td className="text-ink-2">{contact.company ?? '—'}</td>
-                  <td>
+                  <td role="cell" data-label="Email" className="text-ink-2">{contact.email ?? '—'}</td>
+                  <td role="cell" data-label="WhatsApp" className="text-ink-2">{contact.whatsappNumber ?? '—'}</td>
+                  <td role="cell" data-label="Company" className="text-ink-2">{contact.company ?? '—'}</td>
+                  <td role="cell">
                     <span className="badge" style={{ background: 'var(--surface-3)', color: 'var(--ink-2)' }}>
                       {contact.contactType}
                     </span>
                   </td>
-                  <td>
-                    <span className="flex gap-1">
+                  <td role="cell">
+                    <span className={styles.inlineItems}>
                       <ConsentPip label="Email" granted={contact.emailConsent} />
                       <ConsentPip label="WA" granted={contact.whatsappConsent} />
                       <ConsentPip label="Mktg" granted={contact.marketingConsent} />
                     </span>
                   </td>
-                  <td className="text-[12px] text-ink-3">{formatDate(contact.createdAt)}</td>
-                  <td>
+                  <td role="cell" data-label="Added" className="text-[12px] text-ink-3">{formatDate(contact.createdAt)}</td>
+                  <td role="cell" className={styles.rowActions}>
                     {can('contacts.manage') ? (
-                      <span className="flex gap-1">
+                      <span className={styles.inlineItems}>
                         <button className="btn btn-ghost btn-sm" onClick={() => setEditing(contact)}>
                           Edit
                         </button>
                         <button
                           className="btn btn-ghost btn-sm"
                           onClick={() => setDeactivating(contact)}
-                          title="Deactivate"
+                          aria-label={`Deactivate ${contact.firstName} ${contact.lastName}`}
                         >
                           ✕
                         </button>
