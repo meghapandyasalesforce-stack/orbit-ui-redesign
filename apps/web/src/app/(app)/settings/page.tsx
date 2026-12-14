@@ -175,12 +175,14 @@ function SetupWizard() {
   const done = steps.filter((step) => data.completed[step.key]).length;
 
   return (
-    <div className={styles.setup}>
-      <section className={styles.progress} aria-labelledby="setup-progress">
+    <section className={styles.setup} aria-labelledby="setup-progress">
+      <header className={styles.progress}>
         <h2 id="setup-progress">Workspace setup</h2>
-        <p><strong>{done} of {steps.length}</strong> steps complete</p>
-        <progress aria-label="Workspace setup progress" max={steps.length} value={done} />
-      </section>
+        <div className={styles.progressSummary}>
+          <p><strong>{done} of {steps.length}</strong> steps complete</p>
+          <progress aria-label="Workspace setup progress" max={steps.length} value={done} />
+        </div>
+      </header>
 
       <ol className={styles.checklist} aria-label="Setup checklist">
         {steps.map((step) => {
@@ -203,7 +205,7 @@ function SetupWizard() {
           );
         })}
       </ol>
-    </div>
+    </section>
   );
 }
 
