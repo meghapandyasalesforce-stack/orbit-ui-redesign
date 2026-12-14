@@ -177,6 +177,11 @@
     grid-column: auto;
   }
 
+  .activity > :first-child {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
   .account > button {
     margin-inline-start: auto;
   }
