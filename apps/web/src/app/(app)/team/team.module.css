@@ -28,7 +28,7 @@
 }
 
 .directory {
-  --member-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  --member-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1fr) 10rem;
   container-type: inline-size;
   border: 1px solid var(--line);
   border-radius: 15px;
@@ -177,8 +177,8 @@
     grid-column: auto;
   }
 
-  .account {
-    justify-content: flex-start;
+  .account > button {
+    margin-inline-start: auto;
   }
 
   .role > span,
