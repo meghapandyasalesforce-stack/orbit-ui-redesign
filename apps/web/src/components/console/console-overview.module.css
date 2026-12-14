@@ -228,6 +228,15 @@
     line-height: 1.2;
   }
 
+  .workspace:only-child {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .workspace:only-child .workspaceCounts {
+    display: none;
+  }
+
   .workspace > button {
     justify-self: end;
     min-height: 40px;
