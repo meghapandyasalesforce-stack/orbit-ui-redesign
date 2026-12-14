@@ -247,3 +247,80 @@
     width: 100%;
   }
 }
+
+.profileCard {
+  padding: clamp(14px, 2vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.profileCard h2 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.profileIdentity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profileIdentity p,
+.accountFacts dt {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.accountFacts {
+  margin-top: 14px;
+}
+
+.accountFacts .profileRow {
+  padding-block: 8px;
+  border-bottom: 0;
+  border-top: 1px solid var(--line);
+}
+
+.accountFacts dd {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.permissions {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.permissions summary {
+  padding-top: 10px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.permissions summary span {
+  margin-inline-start: 5px;
+  color: var(--ink-2);
+}
+
+.permissions ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.permissions li {
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: 11px var(--mono);
+}
+
+.profileCard .passwordAction {
+  align-self: flex-start;
+  min-height: 36px;
+}

@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { api, ApiError } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
 import type { Label, WorkflowStatus } from '@/lib/types';
-import { ErrorNote, Field, Loading, Tabs, useToast } from '@/components/ui';
+import { Avatar, ErrorNote, Field, Loading, Tabs, useToast } from '@/components/ui';
 
 import styles from './settings.module.css';
 
@@ -247,41 +247,36 @@ function ProfilePanel() {
     <div className={styles.panels}>
       {toast}
 
-      <div className="card p-4">
-        <h2 className="text-[14px] font-semibold">You</h2>
-        <dl className="mt-3 flex flex-col gap-2 text-[13px]">
-          {[
-            ['Name', user?.name],
-            ['Email', user?.email],
-            ['Role', user?.role.replace('_', ' ')],
-            ['Title', user?.title ?? '—'],
-          ].map(([label, value]) => (
-            <div key={label as string} className={styles.profileRow}>
-              <dt className="label">{label as string}</dt>
-              <dd>{value as string}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <div className="mt-3">
-          <p className="label mb-1.5">Permissions</p>
-          <div className="flex flex-wrap gap-1">
-            {(user?.permissions ?? []).map((permission) => (
-              <span key={permission} className="badge" style={{ background: 'var(--surface-3)', color: 'var(--ink-2)' }}>
-                {permission}
-              </span>
-            ))}
+      <section className={styles.profileCard} aria-labelledby="settings-account">
+        <header className={styles.profileIdentity}>
+          {user ? <Avatar name={user.name} hue={user.avatarHue} size={40} /> : null}
+          <div>
+            <h2 id="settings-account">{user?.name ?? 'Your account'}</h2>
+            <p>{user?.title || user?.organization.name}</p>
           </div>
-        </div>
-      </div>
+        </header>
+        <dl className={styles.accountFacts}>
+          <div className={styles.profileRow}><dt>Email</dt><dd>{user?.email}</dd></div>
+          <div className={styles.profileRow}><dt>Role</dt><dd>{user?.role.replaceAll('_', ' ')}</dd></div>
+        </dl>
+        {(user?.permissions.length ?? 0) > 0 ? (
+          <details className={styles.permissions}>
+            <summary>Permissions <span>{user?.permissions.length}</span></summary>
+            <ul>
+              {user?.permissions.map((permission) => <li key={permission}>{permission}</li>)}
+            </ul>
+          </details>
+        ) : null}
+      </section>
 
-      <div className="card p-4">
-        <h2 className="text-[14px] font-semibold">Change password</h2>
+      <section className={styles.profileCard} aria-labelledby="settings-password">
+        <h2 id="settings-password">Change password</h2>
         <div className="mt-3 flex flex-col gap-3">
           {error ? <ErrorNote message={error} /> : null}
           <Field label="Current password">
             <input
               type="password"
+              autoComplete="current-password"
               className="input"
               value={form.currentPassword}
               onChange={(event) => setForm((f) => ({ ...f, currentPassword: event.target.value }))}
@@ -290,14 +285,16 @@ function ProfilePanel() {
           <Field label="New password" hint="At least 8 characters">
             <input
               type="password"
+              autoComplete="new-password"
               className="input"
               value={form.newPassword}
               onChange={(event) => setForm((f) => ({ ...f, newPassword: event.target.value }))}
             />
           </Field>
-          <Field label="Confirm">
+          <Field label="Confirm new password">
             <input
               type="password"
+              autoComplete="new-password"
               className="input"
               value={form.confirm}
               onChange={(event) => setForm((f) => ({ ...f, confirm: event.target.value }))}
@@ -309,7 +306,7 @@ function ProfilePanel() {
             </p>
           ) : null}
           <button
-            className="btn btn-primary"
+            className={`btn btn-primary ${styles.passwordAction}`}
             disabled={
               !form.currentPassword || form.newPassword.length < 8 || mismatch || change.isPending
             }
@@ -321,7 +318,7 @@ function ProfilePanel() {
             {change.isPending ? 'Changing…' : 'Change password'}
           </button>
         </div>
-      </div>
+      </section>
     </div>
   );
 }
