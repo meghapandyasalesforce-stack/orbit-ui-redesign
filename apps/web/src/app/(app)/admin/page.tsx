@@ -5,7 +5,9 @@ import { useState } from 'react';
 import { api, ApiError } from '@/lib/api';
 import { formatDateTime, relative } from '@/lib/format';
 import type { Page } from '@/lib/types';
-import { Loading, Tabs, useToast } from '@/components/ui';
+import { EmptyState, ErrorNote, Loading, Tabs, useToast } from '@/components/ui';
+
+import styles from './admin.module.css';
 
 type TabKey = 'integrations' | 'data-extensions' | 'audit';
 
@@ -44,7 +46,7 @@ export default function AdminPage() {
   const [tab, setTab] = useState<TabKey>('integrations');
   const [results, setResults] = useState<Record<string, TestResult>>({});
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ['admin', 'integrations'],
     queryFn: () => api<Integrations>('/admin/integrations'),
   });
@@ -77,14 +79,15 @@ export default function AdminPage() {
     onError: (error) => failure(error instanceof ApiError ? error.message : 'Resync failed'),
   });
 
-  if (isLoading || !data) return <Loading rows={6} />;
+  if (isLoading) return <Loading rows={6} />;
+  if (isError || !data) return <ErrorNote message="Could not load workspace integrations." />;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className={styles.page}>
       {toast}
 
-      <header>
-        <h1 className="text-[20px] font-semibold">Admin</h1>
+      <header className={styles.header}>
+        <h1>Admin</h1>
         <p className="mt-0.5 text-[13px] text-ink-3">
           This workspace&apos;s own integrations and audit trail. Where each project stores its data
           is set by Paarsiv in the operator console.
@@ -102,7 +105,7 @@ export default function AdminPage() {
       />
 
       {tab === 'integrations' ? (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className={styles.integrations}>
           <IntegrationCard
             title="Salesforce Marketing Cloud"
             environment={data.sfmc.environment}
@@ -140,39 +143,18 @@ export default function AdminPage() {
             journey can filter on them without calling Orbit. Postgres stays the system of record for
             the mirrored ones.
           </p>
-          <div className="card overflow-x-auto">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Data Extension</th>
-                  <th>Role</th>
-                  <th>Fields</th>
-                  <th>Purpose</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.dataExtensions.map((de) => (
-                  <tr key={de.key}>
-                    <td className="font-mono text-[12px]">{de.key}</td>
-                    <td>
-                      <span
-                        className="badge"
-                        style={
-                          de.role === 'SOURCE'
-                            ? { background: 'var(--green-soft)', color: 'var(--green)' }
-                            : { background: 'var(--blue-soft)', color: 'var(--blue)' }
-                        }
-                      >
-                        {de.role}
-                      </span>
-                    </td>
-                    <td className="figure">{de.fields}</td>
-                    <td className="text-ink-2">{de.description}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {data.dataExtensions.length === 0 ? <EmptyState title="No data extensions" /> : (
+            <ul className={styles.records} aria-label="Data extensions">
+              {data.dataExtensions.map((extension) => (
+                <li className={styles.extension} key={extension.key}>
+                  <strong>{extension.key}</strong>
+                  <span className={styles.recordTag}>{extension.role}</span>
+                  <span>{extension.fields} fields</span>
+                  <p>{extension.description}</p>
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       ) : null}
 
@@ -199,9 +181,9 @@ function IntegrationCard({
   extra?: React.ReactNode;
 }) {
   return (
-    <div className="card p-4">
+    <section className={styles.integration}>
       <div className="flex items-start justify-between gap-2">
-        <h2 className="text-[14px] font-semibold">{title}</h2>
+        <h2>{title}</h2>
         {environment.mock ? (
           <span className="badge" style={{ background: 'var(--amber-soft)', color: 'var(--amber)' }}>
             Mock mode
@@ -213,11 +195,11 @@ function IntegrationCard({
         )}
       </div>
 
-      <dl className="mt-3 flex flex-col gap-1 text-[12px]">
+      <dl className={styles.configuration}>
         {Object.entries(environment)
           .filter(([key]) => key !== 'mock')
           .map(([key, value]) => (
-            <div key={key} className="flex justify-between gap-3 border-b pb-1 last:border-0">
+            <div key={key}>
               <dt className="label">{key.replace(/([A-Z])/g, ' $1')}</dt>
               <dd
                 className="font-mono"
@@ -265,7 +247,7 @@ function IntegrationCard({
       ) : null}
 
       {extra}
-    </div>
+    </section>
   );
 }
 
@@ -273,18 +255,17 @@ function AuditLog() {
   const [page, setPage] = useState(1);
   const [action, setAction] = useState('');
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ['admin', 'audit', page, action],
     queryFn: () =>
       api<Page<AuditEntry>>('/admin/audit', { query: { page, limit: 50, action: action || undefined } }),
   });
 
-  if (isLoading) return <Loading rows={8} />;
-
   return (
     <div className="flex flex-col gap-3">
       <input
-        className="input max-w-[240px]"
+        className={`input ${styles.auditFilter}`}
+        aria-label="Filter audit log by action"
         placeholder="Filter by action, e.g. comms.send"
         value={action}
         onChange={(event) => {
@@ -293,40 +274,27 @@ function AuditLog() {
         }}
       />
 
-      <div className="card overflow-x-auto">
-        <table className="table">
-          <thead>
-            <tr>
-              <th style={{ width: 150 }}>When</th>
-              <th style={{ width: 150 }}>Who</th>
-              <th style={{ width: 170 }}>Action</th>
-              <th>Detail</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(data?.items ?? []).map((entry) => (
-              <tr key={entry.id}>
-                <td className="text-[12px] text-ink-3" title={formatDateTime(entry.createdAt)}>
-                  {relative(entry.createdAt)}
-                </td>
-                <td>{entry.actor?.name ?? 'System'}</td>
-                <td>
-                  <span className="badge" style={{ background: 'var(--surface-3)', color: 'var(--ink-2)' }}>
-                    {entry.action}
-                  </span>
-                </td>
-                <td className="font-mono text-[11px] text-ink-2">
-                  {entry.entityType} {entry.entityId.slice(0, 12)}
-                  {entry.newValue ? ` · ${JSON.stringify(entry.newValue).slice(0, 90)}` : ''}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {isLoading ? <Loading rows={5} /> : isError ? <ErrorNote message="Could not load the audit log." /> : !data?.items.length ? (
+        <EmptyState title={action ? 'No matching audit events' : 'No audit events yet'}
+          hint={action ? 'Try a different action or clear the filter.' : 'Workspace activity will appear here.'} />
+      ) : (
+        <ul className={styles.records} aria-label="Audit events">
+          {data.items.map((entry) => (
+            <li key={entry.id} className={styles.auditEntry}>
+              <span className={styles.recordTag}>{entry.action}</span>
+              <span>{entry.actor?.name ?? 'System'}</span>
+              <time dateTime={entry.createdAt} title={formatDateTime(entry.createdAt)}>{relative(entry.createdAt)}</time>
+              <p>
+                {entry.entityType} {entry.entityId.slice(0, 12)}
+                {entry.newValue ? ` · ${JSON.stringify(entry.newValue).slice(0, 90)}` : ''}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {data && data.pages > 1 ? (
-        <div className="flex items-center justify-center gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-2">
           <button className="btn btn-sm" disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
             ← Previous
           </button>

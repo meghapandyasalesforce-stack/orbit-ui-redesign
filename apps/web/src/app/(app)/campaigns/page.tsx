@@ -8,6 +8,8 @@ import { formatDateTime } from '@/lib/format';
 import type { Campaign, Channel, ContactList, Page, Project, Template } from '@/lib/types';
 import { ConfirmDialog, EmptyState, ErrorNote, Field, Loading, Modal, useToast } from '@/components/ui';
 
+import styles from './campaigns.module.css';
+
 interface Audience {
   total: number;
   sendable: number;
@@ -35,18 +37,18 @@ export default function CampaignsPage() {
   const [creating, setCreating] = useState(false);
   const [sending, setSending] = useState<Campaign | null>(null);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ['campaigns'],
     queryFn: () => api<Campaign[]>('/campaigns'),
   });
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className={styles.page}>
       {toast}
 
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header className={styles.header}>
         <div>
-          <h1 className="text-[20px] font-semibold">Campaigns</h1>
+          <h1>Campaigns</h1>
           <p className="mt-0.5 text-[13px] text-ink-3">
             Bulk sends to a contact list. Every message still lands in the communication history.
           </p>
@@ -60,13 +62,15 @@ export default function CampaignsPage() {
 
       {isLoading ? (
         <Loading rows={4} />
+      ) : isError ? (
+        <ErrorNote message="Could not load campaigns." />
       ) : (data?.length ?? 0) === 0 ? (
         <EmptyState
           title="No campaigns yet"
           hint="A campaign pairs an approved template with a contact list, and shows you exactly who it would reach before anything goes out."
         />
       ) : (
-        <div className="grid gap-3 md:grid-cols-2">
+        <ul className={styles.campaigns} aria-label="Campaigns">
           {(data ?? []).map((campaign) => {
             const tone = STATUS_TONE[campaign.status];
             const stats = campaign.stats ?? {};
@@ -76,38 +80,39 @@ export default function CampaignsPage() {
             const failed = (stats.FAILED ?? 0) + (stats.BOUNCED ?? 0);
 
             return (
-              <div key={campaign.id} className="card p-4">
-                <div className="flex items-start justify-between gap-2">
+              <li key={campaign.id} className={styles.campaign}>
+                <div className={styles.identity}>
                   <div className="min-w-0">
                     <span className="issue-key">{campaign.code}</span>
-                    <h2 className="mt-0.5 truncate text-[15px] font-semibold">{campaign.name}</h2>
+                    <h2>{campaign.name}</h2>
                   </div>
                   <span className="badge" style={{ background: tone.bg, color: tone.color }}>
                     {campaign.status}
                   </span>
                 </div>
 
-                <div className="mt-2.5 grid grid-cols-2 gap-2 text-[12px] sm:grid-cols-4">
+                <dl className={styles.metrics}>
                   <Stat label="Channel" value={campaign.channel === 'EMAIL' ? 'Email' : 'WhatsApp'} />
                   <Stat label="List" value={campaign.contactList?.name ?? '—'} />
                   <Stat label="Sent" value={String(sent)} />
                   <Stat label="Failed" value={String(failed)} tone={failed > 0 ? 'bad' : undefined} />
-                </div>
+                </dl>
 
-                <div className="mt-2.5 flex items-center gap-2 text-[11px] text-ink-3">
-                  {campaign.template ? <span>Template: {campaign.template.name}</span> : <span>No template</span>}
-                  {campaign.scheduledAt ? <span>· {formatDateTime(campaign.scheduledAt)}</span> : null}
+                <div className={styles.campaignFooter}>
+                  <div className={styles.schedule}>
+                    {campaign.template ? <span>Template: {campaign.template.name}</span> : <span>No template</span>}
+                    {campaign.scheduledAt ? <span>· {formatDateTime(campaign.scheduledAt)}</span> : null}
+                  </div>
+                  {can('comms.send.bulk') && ['DRAFT', 'SCHEDULED', 'PAUSED'].includes(campaign.status) ? (
+                    <button className="btn btn-primary btn-sm" onClick={() => setSending(campaign)}>
+                      Review audience and send
+                    </button>
+                  ) : null}
                 </div>
-
-                {can('comms.send.bulk') && ['DRAFT', 'SCHEDULED', 'PAUSED'].includes(campaign.status) ? (
-                  <button className="btn btn-primary btn-sm mt-3" onClick={() => setSending(campaign)}>
-                    Review audience and send
-                  </button>
-                ) : null}
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
 
       {creating ? (
@@ -139,13 +144,12 @@ export default function CampaignsPage() {
 function Stat({ label, value, tone }: { label: string; value: string; tone?: 'bad' }) {
   return (
     <div>
-      <p className="label">{label}</p>
-      <p
-        className="figure mt-0.5 truncate text-[13px] font-medium"
+      <dt>{label}</dt>
+      <dd
         style={{ color: tone === 'bad' ? 'var(--red)' : undefined }}
       >
         {value}
-      </p>
+      </dd>
     </div>
   );
 }

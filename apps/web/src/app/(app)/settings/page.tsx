@@ -121,39 +121,35 @@ function MessagingPanel() {
   ].filter((area) => can(area.permission));
 
   return (
-    <div className={styles.messaging}>
-      {areas.length > 0 ? (
-        <nav className={styles.messagingLinks} aria-label="Client messaging tools">
-          {['Prepare messages', 'Message activity'].map((group) => {
-            const items = areas.filter((area) => area.group === group);
-            if (items.length === 0) return null;
+    <nav className={styles.messagingLinks} aria-label="Client messaging tools">
+      {['Prepare messages', 'Message activity'].map((group) => {
+        const items = areas.filter((area) => area.group === group);
+        if (items.length === 0) return null;
 
-            return (
-              <section key={group} className={styles.messagingGroup}>
-                <h2>{group}</h2>
-                <ul>
-                  {items.map((area) => (
-                    <li key={area.href}>
-                      <Link href={area.href}>
-                        <span className={styles.messagingIcon} aria-hidden="true">
-                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                            <path d={area.icon} />
-                          </svg>
-                        </span>
-                        <div>
-                          <strong>{area.title}</strong>
-                          <p>{area.hint}</p>
-                        </div>
-                        <span className={styles.messagingArrow} aria-hidden="true">→</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            );
-          })}
-        </nav>
-      ) : null}
+        return (
+          <section key={group} className={styles.messagingGroup}>
+            <h2>{group}</h2>
+            <ul>
+              {items.map((area) => (
+                <li key={area.href}>
+                  <Link href={area.href}>
+                    <span className={styles.messagingIcon} aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                        <path d={area.icon} />
+                      </svg>
+                    </span>
+                    <div>
+                      <strong>{area.title}</strong>
+                      <p>{area.hint}</p>
+                    </div>
+                    <span className={styles.messagingArrow} aria-hidden="true">→</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
 
       <section className={styles.messagingIntro} aria-labelledby="messaging-guide">
         <div>
@@ -165,7 +161,7 @@ function MessagingPanel() {
         </div>
         {can('tasks.read') ? <Link className="btn btn-primary" href="/tasks">Go to tasks</Link> : null}
       </section>
-    </div>
+    </nav>
   );
 }
 
