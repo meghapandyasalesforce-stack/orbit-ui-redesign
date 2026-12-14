@@ -80,51 +80,59 @@ export default function TeamPage() {
         {isError ? <ErrorNote message="Could not load workspace members." /> : null}
         {members?.length === 0 ? <p className={styles.empty}>No workspace members to show.</p> : null}
         {members?.length ? (
-          <ul>
-            {members.map((member) => (
-              <li key={member.id} className={styles.member}>
-                <div className={styles.identity}>
-                  <Avatar name={member.name} hue={member.avatarHue} size={34} />
-                  <div>
-                    <h3>{member.name}{member.id === user?.id ? ' (you)' : ''}</h3>
-                    <p>{member.email}</p>
-                    {member.title ? <p>{member.title}</p> : null}
+          <>
+            <div className={styles.columnHeadings} aria-hidden="true">
+              <span>Member</span>
+              <span>Role</span>
+              <div className={styles.activity}><span>Open work</span><span>Last seen</span></div>
+              <span>Account</span>
+            </div>
+            <ul>
+              {members.map((member) => (
+                <li key={member.id} className={styles.member}>
+                  <div className={styles.identity}>
+                    <Avatar name={member.name} hue={member.avatarHue} size={34} />
+                    <div>
+                      <h3>{member.name}{member.id === user?.id ? ' (you)' : ''}</h3>
+                      <p>{member.email}</p>
+                      {member.title ? <p>{member.title}</p> : null}
+                    </div>
                   </div>
-                </div>
-                <div className={styles.role}>
-                  <span>Role</span>
-                  {canManage ? (
-                    <select
-                      aria-label={`Role for ${member.name}`}
-                      className="select"
-                      value={member.role}
-                      onChange={(event) => update.mutate({ id: member.id, body: { role: event.target.value } })}
-                    >
-                      {ROLES.map((role) => (
-                        <option key={role} value={role}>{role.replaceAll('_', ' ')}</option>
-                      ))}
-                    </select>
-                  ) : <strong>{member.role.replaceAll('_', ' ')}</strong>}
-                </div>
-                <dl className={styles.activity}>
-                  <div><dt>Open work</dt><dd>{member.openTasks ?? 0}</dd></div>
-                  <div><dt>Last seen</dt><dd>{member.lastLoginAt ? relative(member.lastLoginAt) : 'Never'}</dd></div>
-                </dl>
-                <div className={styles.account}>
-                  <span className={styles.status} data-active={member.isActive}>{member.isActive ? 'Active' : 'Inactive'}</span>
-                  {canManage ? (
-                    <button
-                      className="btn btn-sm"
-                      aria-label={`${member.isActive ? 'Deactivate' : 'Reactivate'} ${member.name}`}
-                      onClick={() => update.mutate({ id: member.id, body: { isActive: !member.isActive } })}
-                    >
-                      {member.isActive ? 'Deactivate' : 'Reactivate'}
-                    </button>
-                  ) : null}
-                </div>
-              </li>
-            ))}
-          </ul>
+                  <div className={styles.role}>
+                    <span>Role</span>
+                    {canManage ? (
+                      <select
+                        aria-label={`Role for ${member.name}`}
+                        className="select"
+                        value={member.role}
+                        onChange={(event) => update.mutate({ id: member.id, body: { role: event.target.value } })}
+                      >
+                        {ROLES.map((role) => (
+                          <option key={role} value={role}>{role.replaceAll('_', ' ')}</option>
+                        ))}
+                      </select>
+                    ) : <strong>{member.role.replaceAll('_', ' ')}</strong>}
+                  </div>
+                  <dl className={styles.activity}>
+                    <div><dt>Open work</dt><dd>{member.openTasks ?? 0}</dd></div>
+                    <div><dt>Last seen</dt><dd>{member.lastLoginAt ? relative(member.lastLoginAt) : 'Never'}</dd></div>
+                  </dl>
+                  <div className={styles.account}>
+                    <span className={styles.status} data-active={member.isActive}>{member.isActive ? 'Active' : 'Inactive'}</span>
+                    {canManage ? (
+                      <button
+                        className="btn btn-sm"
+                        aria-label={`${member.isActive ? 'Deactivate' : 'Reactivate'} ${member.name}`}
+                        onClick={() => update.mutate({ id: member.id, body: { isActive: !member.isActive } })}
+                      >
+                        {member.isActive ? 'Deactivate' : 'Reactivate'}
+                      </button>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
         ) : null}
       </section>
 

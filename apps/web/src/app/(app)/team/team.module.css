@@ -28,6 +28,7 @@
 }
 
 .directory {
+  --member-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
   container-type: inline-size;
   border: 1px solid var(--line);
   border-radius: 15px;
@@ -57,7 +58,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: 10px 14px;
-  padding: 12px 16px;
+  padding: 9px 16px;
   border-top: 1px solid var(--line);
   overflow-wrap: anywhere;
 }
@@ -89,7 +90,7 @@
 }
 
 .role select {
-  min-height: 40px;
+  min-height: 36px;
   background-color: var(--surface-2);
 }
 
@@ -99,7 +100,12 @@
   font-weight: 650;
 }
 
-.activity,
+.activity {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
 .account {
   display: flex;
   flex-wrap: wrap;
@@ -145,9 +151,25 @@
   overflow-wrap: anywhere;
 }
 
-@container (min-width: 38rem) {
-  .member {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .85fr);
+.columnHeadings {
+  display: none;
+}
+
+@container (min-width: 48rem) {
+  .member,
+  .columnHeadings {
+    grid-template-columns: var(--member-columns);
+  }
+
+  .columnHeadings {
+    display: grid;
+    gap: 14px;
+    padding: 8px 16px;
+    border-top: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink-2);
+    font-size: 11px;
+    font-weight: 700;
   }
 
   .identity,
@@ -156,6 +178,16 @@
   }
 
   .account {
-    justify-content: flex-end;
+    justify-content: flex-start;
+  }
+
+  .role > span,
+  .activity dt {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
