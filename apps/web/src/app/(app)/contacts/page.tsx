@@ -202,18 +202,23 @@ export default function ContactsPage() {
                   <td role="cell" data-label="Added" className="text-[12px] text-ink-3">{formatDate(contact.createdAt)}</td>
                   <td role="cell" className={styles.rowActions}>
                     {can('contacts.manage') ? (
-                      <span className={styles.inlineItems}>
-                        <button className="btn btn-ghost btn-sm" onClick={() => setEditing(contact)}>
-                          Edit
-                        </button>
-                        <button
-                          className="btn btn-ghost btn-sm"
-                          onClick={() => setDeactivating(contact)}
-                          aria-label={`Deactivate ${contact.firstName} ${contact.lastName}`}
-                        >
-                          ✕
-                        </button>
-                      </span>
+                      <details className={styles.contactActions}>
+                        <summary aria-label={`Actions for ${contact.firstName} ${contact.lastName}`}>Actions</summary>
+                        <div>
+                          <button type="button" onClick={(event) => {
+                            event.currentTarget.closest('details')?.removeAttribute('open');
+                            setEditing(contact);
+                          }}>
+                            Edit
+                          </button>
+                          <button type="button" onClick={(event) => {
+                            event.currentTarget.closest('details')?.removeAttribute('open');
+                            setDeactivating(contact);
+                          }}>
+                            Deactivate
+                          </button>
+                        </div>
+                      </details>
                     ) : null}
                   </td>
                 </tr>
