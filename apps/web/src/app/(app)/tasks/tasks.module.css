@@ -199,6 +199,13 @@
   background: var(--paper);
 }
 
+.fields select {
+  justify-self: start;
+  width: auto;
+  field-sizing: content;
+  padding-inline: 10px 2px;
+}
+
 .fields input[type="search"] {
   grid-column: 1 / -1;
 }
@@ -311,7 +318,18 @@
 
 @container (min-width: 940px) {
   .fields {
-    grid-template-columns: minmax(0, 2fr) repeat(5, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .fields input[type="search"] {
+    flex: 1 1 12rem;
+    width: auto;
+  }
+
+  .fields select {
+    max-width: 15rem;
   }
 }
 
