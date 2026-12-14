@@ -4,9 +4,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, ApiError } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
-import { formatDate, relative } from '@/lib/format';
+import { relative } from '@/lib/format';
 import type { TeamMemberSummary, UserRole } from '@/lib/types';
 import { Avatar, ErrorNote, Field, Loading, Modal, useToast } from '@/components/ui';
+
+import styles from './team.module.css';
 
 const ROLES: UserRole[] = [
   'ADMIN',
@@ -33,7 +35,7 @@ export default function TeamPage() {
   const [inviting, setInviting] = useState(false);
   const [invited, setInvited] = useState<{ email: string; password: string } | null>(null);
 
-  const { data: members, isLoading } = useQuery({
+  const { data: members, isLoading, isError } = useQuery({
     queryKey: ['team', 'full'],
     queryFn: () => api<TeamMemberSummary[]>('/team', { query: { includeInactive: true } }),
   });
@@ -55,105 +57,83 @@ export default function TeamPage() {
 
   if (isLoading) return <Loading rows={6} />;
 
+  const canManage = can('users.manage');
+
   return (
-    <div className="flex flex-col gap-5">
+    <div className={styles.page}>
       {toast}
 
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header className={styles.hero}>
         <div>
-          <h1 className="text-[20px] font-semibold">Team</h1>
-          <p className="mt-0.5 text-[13px] text-ink-3">
-            Roles decide what someone can do — including who is allowed to message a customer.
-          </p>
+          <h1>Team</h1>
+          <p>Manage workspace members and their roles.</p>
         </div>
-        {can('users.manage') ? (
+        {canManage ? (
           <button className="btn btn-primary" onClick={() => setInviting(true)}>
             + Invite someone
           </button>
         ) : null}
       </header>
 
-      <div className="card overflow-x-auto">
-        <table className="table">
-          <thead>
-            <tr>
-              <th>Person</th>
-              <th>Role</th>
-              <th>Title</th>
-              <th>Open work</th>
-              <th>Last seen</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(members ?? []).map((member) => (
-              <tr key={member.id} style={member.isActive ? undefined : { opacity: 0.55 }}>
-                <td>
-                  <span className="flex items-center gap-2">
-                    <Avatar name={member.name} hue={member.avatarHue} size={26} />
-                    <span>
-                      <span className="block font-medium">
-                        {member.name}
-                        {member.id === user?.id ? ' (you)' : ''}
-                      </span>
-                      <span className="block text-[12px] text-ink-3">{member.email}</span>
-                    </span>
-                  </span>
-                </td>
-                <td>
-                  {can('users.manage') ? (
+      <section className={styles.directory} aria-labelledby="team-members">
+        <h2 id="team-members">Members {members ? <span>{members.length}</span> : null}</h2>
+        {isError ? <ErrorNote message="Could not load workspace members." /> : null}
+        {members?.length === 0 ? <p className={styles.empty}>No workspace members to show.</p> : null}
+        {members?.length ? (
+          <ul>
+            {members.map((member) => (
+              <li key={member.id} className={styles.member}>
+                <div className={styles.identity}>
+                  <Avatar name={member.name} hue={member.avatarHue} size={34} />
+                  <div>
+                    <h3>{member.name}{member.id === user?.id ? ' (you)' : ''}</h3>
+                    <p>{member.email}</p>
+                    {member.title ? <p>{member.title}</p> : null}
+                  </div>
+                </div>
+                <div className={styles.role}>
+                  <span>Role</span>
+                  {canManage ? (
                     <select
-                      className="select w-auto"
+                      aria-label={`Role for ${member.name}`}
+                      className="select"
                       value={member.role}
-                      onChange={(event) =>
-                        update.mutate({ id: member.id, body: { role: event.target.value } })
-                      }
+                      onChange={(event) => update.mutate({ id: member.id, body: { role: event.target.value } })}
                     >
                       {ROLES.map((role) => (
-                        <option key={role} value={role}>
-                          {role.replace('_', ' ')}
-                        </option>
+                        <option key={role} value={role}>{role.replaceAll('_', ' ')}</option>
                       ))}
                     </select>
-                  ) : (
-                    <span className="badge" style={{ background: 'var(--surface-3)', color: 'var(--ink-2)' }}>
-                      {member.role.replace('_', ' ')}
-                    </span>
-                  )}
-                </td>
-                <td className="text-ink-2">{member.title ?? '—'}</td>
-                <td className="figure">{member.openTasks ?? 0}</td>
-                <td className="text-[12px] text-ink-3">
-                  {member.lastLoginAt ? relative(member.lastLoginAt) : 'Never'}
-                </td>
-                <td>
-                  {can('users.manage') ? (
+                  ) : <strong>{member.role.replaceAll('_', ' ')}</strong>}
+                </div>
+                <dl className={styles.activity}>
+                  <div><dt>Open work</dt><dd>{member.openTasks ?? 0}</dd></div>
+                  <div><dt>Last seen</dt><dd>{member.lastLoginAt ? relative(member.lastLoginAt) : 'Never'}</dd></div>
+                </dl>
+                <div className={styles.account}>
+                  <span className={styles.status} data-active={member.isActive}>{member.isActive ? 'Active' : 'Inactive'}</span>
+                  {canManage ? (
                     <button
-                      className="btn btn-ghost btn-sm"
-                      onClick={() =>
-                        update.mutate({ id: member.id, body: { isActive: !member.isActive } })
-                      }
+                      className="btn btn-sm"
+                      aria-label={`${member.isActive ? 'Deactivate' : 'Reactivate'} ${member.name}`}
+                      onClick={() => update.mutate({ id: member.id, body: { isActive: !member.isActive } })}
                     >
                       {member.isActive ? 'Deactivate' : 'Reactivate'}
                     </button>
-                  ) : (
-                    <span className="badge" style={{ background: 'var(--surface-3)', color: 'var(--ink-3)' }}>
-                      {member.isActive ? 'Active' : 'Inactive'}
-                    </span>
-                  )}
-                </td>
-              </tr>
+                  ) : null}
+                </div>
+              </li>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </ul>
+        ) : null}
+      </section>
 
       {(teams?.length ?? 0) > 0 ? (
         <section>
-          <h2 className="label mb-2">Teams</h2>
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <h2 className={styles.teamsHeading}>Teams</h2>
+          <div className={styles.teams}>
             {(teams ?? []).map((team) => (
-              <div key={team.id} className="card p-4">
+              <div key={team.id} className={styles.teamCard}>
                 <h3 className="text-[14px] font-semibold">{team.name}</h3>
                 {team.description ? (
                   <p className="mt-1 text-[12px] text-ink-2">{team.description}</p>
