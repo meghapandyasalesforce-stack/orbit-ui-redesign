@@ -93,3 +93,58 @@
     display: none;
   }
 }
+
+.clientOrgsHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: clamp(14px, 2vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--accent-soft);
+}
+
+.storageList {
+  margin-top: 10px;
+}
+
+.storageList li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.routingSummary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.routingSummary dt {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.routingSummary dd {
+  color: var(--accent);
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.routingTable {
+  min-width: 42rem;
+  table-layout: fixed;
+}
+
+.routingKey { width: 10%; }
+.routingBackend { width: 16%; }
+.routingOrg { width: 20%; }
+.routingRecords { width: 19%; }
+.routingAction { width: max(6rem, 10%); }

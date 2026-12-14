@@ -546,6 +546,11 @@ function TenantPanel({ organizationId }: { organizationId: string }) {
 
   if (isLoading || !data) return <Loading rows={5} />;
 
+  const orbitProjects = data.projects.filter((project) => project.dataResidency === 'NATIVE').length;
+  const orgProjects = data.projects.filter(
+    (project) => project.dataResidency !== 'NATIVE' && project.connection,
+  ).length;
+
   return (
     <div className="flex flex-col gap-4">
       {toast}
@@ -572,71 +577,139 @@ function TenantPanel({ organizationId }: { organizationId: string }) {
       ) : null}
 
       {tab === 'storage' ? (
-        <div className="card overflow-x-auto">
-          <table className="table">
-            <thead>
-              <tr>
-                <th style={{ width: 72 }}>Key</th>
-                <th>Project</th>
-                <th style={{ width: 130 }}>Backend</th>
-                <th style={{ width: 180 }}>Client org</th>
-                <th style={{ width: 120 }}>Records</th>
-                <th style={{ width: 90 }} />
-              </tr>
-            </thead>
-            <tbody>
-              {data.projects.map((project) => (
-                <tr key={project.id}>
-                  <td>
-                    <span className="issue-key">{project.key}</span>
-                  </td>
-                  <td>{project.name}</td>
-                  <td>
-                    <span
-                      className="badge"
-                      style={
-                        project.dataResidency === 'NATIVE'
-                          ? { background: 'var(--surface-3)', color: 'var(--ink-2)' }
-                          : { background: 'var(--blue-soft)', color: 'var(--blue)' }
-                      }
-                    >
-                      {project.dataResidency === 'NATIVE'
-                        ? 'Orbit'
-                        : project.dataResidency === 'SFMC'
-                          ? 'Marketing Cloud'
-                          : 'Sales Cloud'}
-                    </span>
-                  </td>
-                  <td className="text-[12px] text-ink-2">
-                    {project.connection?.name ?? (
-                      <span style={{ color: project.dataResidency === 'NATIVE' ? 'var(--ink-3)' : 'var(--red)' }}>
-                        {project.dataResidency === 'NATIVE' ? '—' : 'not attached'}
-                      </span>
-                    )}
-                  </td>
-                  <td className="figure text-[12px] text-ink-3">
-                    {project._count.tasks} tasks · {project._count.contacts} contacts
-                  </td>
-                  <td>
-                    <button className="btn btn-sm" onClick={() => setRouting(project)}>
-                      Route
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-3">
-          <button className="btn btn-primary self-start" onClick={() => setCreating(true)}>
-            + Connect a client org
-          </button>
+        <section className="flex flex-col gap-3" aria-labelledby="project-routing-title">
+          <div className={styles.clientOrgsHeader}>
+            <div>
+              <h3 id="project-routing-title" className="text-[16px] font-semibold">Project data routing</h3>
+              <p className="mt-1 text-[13px] text-ink-3">Choose where each project stores its records.</p>
+            </div>
+            <dl className={styles.routingSummary}>
+              <div>
+                <dt>Orbit</dt>
+                <dd>{orbitProjects}</dd>
+              </div>
+              <div>
+                <dt>Client org assigned</dt>
+                <dd>{orgProjects}</dd>
+              </div>
+              <div>
+                <dt>Needs a client org</dt>
+                <dd>{data.projects.length - orbitProjects - orgProjects}</dd>
+              </div>
+            </dl>
+          </div>
+          {data.projects.length === 0 ? (
+            <p className="card p-4 text-[13px] text-ink-3">This workspace has no projects to route.</p>
+          ) : (
+            <div className="card overflow-x-auto">
+              <table className={`table ${styles.routingTable}`}>
+                <colgroup>
+                  <col className={styles.routingKey} />
+                  <col />
+                  <col className={styles.routingBackend} />
+                  <col className={styles.routingOrg} />
+                  <col className={styles.routingRecords} />
+                  <col className={styles.routingAction} />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>Key</th>
+                    <th>Project</th>
+                    <th>Backend</th>
+                    <th>Client org</th>
+                    <th>Records</th>
+                    <th><span className="sr-only">Action</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.projects.map((project) => (
+                    <tr key={project.id}>
+                      <td>
+                        <span className="issue-key">{project.key}</span>
+                      </td>
+                      <td>{project.name}</td>
+                      <td>
+                        <span
+                          className="badge"
+                          style={
+                            project.dataResidency === 'NATIVE'
+                              ? { background: 'var(--surface-3)', color: 'var(--ink-2)' }
+                              : { background: 'var(--blue-soft)', color: 'var(--blue)' }
+                          }
+                        >
+                          {project.dataResidency === 'NATIVE'
+                            ? 'Orbit'
+                            : project.dataResidency === 'SFMC'
+                              ? 'Marketing Cloud'
+                              : 'Sales Cloud'}
+                        </span>
+                      </td>
+                      <td className="text-[12px] text-ink-2">
+                        {project.connection?.name ?? (
+                          <span style={{ color: project.dataResidency === 'NATIVE' ? 'var(--ink-3)' : 'var(--red)' }}>
+                            {project.dataResidency === 'NATIVE' ? '—' : 'not attached'}
+                          </span>
+                        )}
+                      </td>
+                      <td className="figure text-[12px] text-ink-3">
+                        {project._count.tasks} tasks · {project._count.contacts} contacts
+                      </td>
+                      <td>
+                        <button className="btn btn-sm" onClick={() => setRouting(project)}>
+                          Route
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      ) : null}
+
+      {tab === 'orgs' ? (
+        <section className="flex flex-col gap-3" aria-labelledby="client-orgs-title">
+          <div className={styles.clientOrgsHeader}>
+            <div>
+              <h3 id="client-orgs-title" className="text-[16px] font-semibold">
+                {data.connections.length ? 'Client org connections' : 'No client orgs connected'}
+              </h3>
+              <p className="mt-1 text-[13px] text-ink-3">
+                Connect Salesforce Marketing Cloud or Sales Cloud to use it as a project’s storage backend.
+              </p>
+            </div>
+            <button className="btn btn-primary" onClick={() => setCreating(true)}>
+              + Connect a client org
+            </button>
+          </div>
 
           {data.connections.length === 0 ? (
-            <p className="card px-4 py-8 text-center text-[13px] text-ink-3">
-              No client orgs yet. Every project here stores its data in Orbit.
-            </p>
+            <section className="card p-4" aria-labelledby="current-storage-title">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 id="current-storage-title" className="text-[15px] font-semibold">Current project storage</h3>
+                {data.projects.length > 0 ? (
+                  <button className="btn btn-sm" onClick={() => setTab('storage')}>View project routing</button>
+                ) : null}
+              </div>
+              {data.projects.length > 0 ? (
+                <ul className={styles.storageList}>
+                  {data.projects.map((project) => (
+                    <li key={project.id}>
+                      <div>
+                        <span className="issue-key">{project.key}</span>
+                        <p className="mt-1 text-[13px] font-medium">{project.name}</p>
+                      </div>
+                      <span className="badge">
+                        {project.dataResidency === 'NATIVE' ? 'Orbit' : 'Client org required'}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-2 text-[13px] text-ink-3">This workspace has no projects yet.</p>
+              )}
+            </section>
           ) : (
             <div className="grid gap-3 xl:grid-cols-2">
               {data.connections.map((connection) => {
@@ -735,8 +808,8 @@ function TenantPanel({ organizationId }: { organizationId: string }) {
               })}
             </div>
           )}
-        </div>
-      )}
+        </section>
+      ) : null}
 
       {routing ? (
         <RouteModal
