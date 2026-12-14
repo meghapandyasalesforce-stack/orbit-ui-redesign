@@ -123,6 +123,13 @@
   border-radius: 10px;
 }
 
+.filters select {
+  justify-self: start;
+  width: auto;
+  field-sizing: content;
+  padding-inline: 10px 2px;
+}
+
 .segments {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -449,7 +456,7 @@
 
 @container (min-width: 430px) and (width < 660px) {
   .filters {
-    grid-template-columns: minmax(0, 2fr) minmax(110px, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .filters input {
@@ -465,7 +472,7 @@
 
 @container (min-width: 660px) {
   .filters {
-    grid-template-columns: minmax(0, 1fr) minmax(225px, auto) minmax(120px, auto);
+    grid-template-columns: minmax(0, 1fr) minmax(225px, auto) auto;
   }
 
   .leadRow {
