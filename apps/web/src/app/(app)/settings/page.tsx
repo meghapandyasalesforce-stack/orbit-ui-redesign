@@ -30,28 +30,31 @@ interface CustomField {
 export default function SettingsPage() {
   const { user, can } = useAuthStore();
   const [tab, setTab] = useState<TabKey>('setup');
+  const tabs: { key: TabKey; label: string }[] = [
+    { key: 'setup', label: 'Setup' },
+    { key: 'profile', label: 'Profile' },
+    ...(can('settings.manage') ? [{ key: 'organization' as TabKey, label: 'Organisation' }] : []),
+    ...(can('workflow.manage') ? [{ key: 'workflow' as TabKey, label: 'Workflow' }] : []),
+    ...(can('comms.read') ? [{ key: 'messaging' as TabKey, label: 'Client messaging' }] : []),
+  ];
 
   return (
     <div className={styles.page}>
       <header className={styles.header}>
         <h1>Settings</h1>
         <p>
-          {user?.organization.name} · signed in as {user?.email}
+          <span>{user?.organization.name}</span>
+          <span>{user?.email}</span>
         </p>
       </header>
 
-      <Tabs<TabKey>
-        className={styles.tabs}
-        active={tab}
-        onChange={setTab}
-        tabs={[
-          { key: 'setup', label: 'Setup' },
-          { key: 'profile', label: 'Profile' },
-          ...(can('settings.manage') ? [{ key: 'organization' as TabKey, label: 'Organisation' }] : []),
-          ...(can('workflow.manage') ? [{ key: 'workflow' as TabKey, label: 'Workflow' }] : []),
-          ...(can('comms.read') ? [{ key: 'messaging' as TabKey, label: 'Client messaging' }] : []),
-        ]}
-      />
+      <Tabs<TabKey> className={styles.tabs} active={tab} onChange={setTab} tabs={tabs} />
+      <label className={styles.sectionPicker}>
+        <span>Section</span>
+        <select className="select" value={tab} onChange={(event) => setTab(event.target.value as TabKey)}>
+          {tabs.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
+        </select>
+      </label>
 
       {tab === 'setup' ? <SetupWizard /> : null}
       {tab === 'profile' ? <ProfilePanel /> : null}
