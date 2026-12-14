@@ -10,6 +10,8 @@ import { ConsoleOverview } from '@/components/console/console-overview';
 import { TenantAdminPanel } from '@/components/console/tenant-admin-panel';
 import { ConfirmDialog, ErrorNote, Field, Loading, Modal, Tabs, useToast } from '@/components/ui';
 
+import styles from './console.module.css';
+
 type ConnectionProvider = 'SFMC' | 'SALES_CLOUD';
 type DataResidency = 'NATIVE' | 'SFMC' | 'SALES_CLOUD';
 
@@ -61,9 +63,7 @@ interface TenantDetail {
 /**
  * The Paarsiv control plane.
  *
- * Styled deliberately unlike the product — dark, dense, no client branding —
- * because the worst outcome on this screen is an operator believing they are
- * looking at one client's workspace while changing another's.
+ * Console branding distinguishes operator tools from a client workspace.
  */
 export default function ConsolePage() {
   const { operator, hydrated } = useConsoleStore();
@@ -167,81 +167,67 @@ function ConsoleShell() {
    */
 
   return (
-    <div className="dark console-root">
-      <header
-        className="flex h-14 items-center gap-3 border-b px-5"
-        style={{ background: 'var(--surface)' }}
-      >
-        <span
-          className="flex h-6 w-6 items-center justify-center rounded-md text-[12px] font-bold"
-          style={{ background: 'var(--amber)', color: '#1a1200' }}
-        >
-          P
-        </span>
-        {/* shrink-0 and nowrap: the header is a fixed 14 units tall, so without
-            them this title wraps onto three lines at narrow widths and overlaps
-            the row below it. */}
-        <div className="shrink-0 whitespace-nowrap">
-          <p className="text-[13px] font-semibold leading-tight">Orbit Console</p>
-          <p className="label">Paarsiv internal · all clients</p>
+    <div className="console-root">
+      <header className={styles.topbar}>
+        <div className={styles.brand}>
+          <span className={styles.mark} aria-hidden="true">P</span>
+          <div>
+            <p>Orbit Console</p>
+            <small>Paarsiv internal · all clients</small>
+          </div>
         </div>
-        <div className="ml-auto flex shrink-0 items-center gap-2">
-          <button className="btn btn-sm" onClick={() => setOperators(true)}>
-            Operators
-          </button>
-          {/* Who you are signed in as matters, but not enough to squeeze the
-              buttons off a narrow screen. */}
-          <span className="hidden text-[12px] text-ink-3 lg:inline">{operator?.email}</span>
-          <button className="btn btn-sm" onClick={clear}>
-            Sign out
-          </button>
+        <div className={styles.operatorActions}>
+          <span>{operator?.email}</span>
+          <button className="btn btn-sm" onClick={() => setOperators(true)}>Operators</button>
+          <button className="btn btn-sm" onClick={clear}>Sign out</button>
         </div>
       </header>
 
-      <main className="p-5">
+      <main className={styles.main}>
         {isLoading ? (
           <Loading rows={4} />
         ) : (
-          <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
-            <aside className="flex flex-col gap-1.5">
+          <div className={styles.layout}>
+            <aside className={styles.navigation} aria-label="Console navigation">
               <button
                 onClick={() => setSelected(null)}
-                className="card mb-1.5 px-3 py-2.5 text-left"
-                style={selected === null ? { borderColor: 'var(--accent)' } : undefined}
+                className={styles.navItem}
+                aria-current={selected === null ? 'page' : undefined}
               >
                 <p className="text-[13px] font-medium">Overview</p>
-                <p className="mt-0.5 text-[11px] text-ink-3">Every client, and what needs you</p>
               </button>
 
-              <div className="mb-1 flex items-center justify-between">
-                <p className="label">Workspaces</p>
+              <div className={styles.workspaceHeading}>
+                <h2>Workspaces</h2>
                 <button className="btn btn-sm" onClick={() => setCreatingTenant(true)}>
-                  + New
+                  + New workspace
                 </button>
               </div>
-              {(tenants ?? []).map((tenant) => (
-                <button
-                  key={tenant.id}
-                  onClick={() => setSelected(tenant.id)}
-                  className="card px-3 py-2.5 text-left"
-                  style={selected === tenant.id ? { borderColor: 'var(--accent)' } : undefined}
-                >
-                  <p className="text-[13px] font-medium">{tenant.name}</p>
-                  <p className="figure mt-0.5 text-[11px] text-ink-3">
-                    {tenant.counts.projects} projects · {tenant.connections.length} client org(s)
-                  </p>
-                  {tenant.isActive === false ? (
-                    <p className="badge mt-1" style={{ background: 'var(--red-soft)', color: 'var(--red)' }}>
-                      Suspended
+              <div className={styles.workspaceList}>
+                {(tenants ?? []).map((tenant) => (
+                  <button
+                    key={tenant.id}
+                    onClick={() => setSelected(tenant.id)}
+                    className={styles.navItem}
+                    aria-current={selected === tenant.id ? 'page' : undefined}
+                  >
+                    <p className="text-[13px] font-medium">{tenant.name}</p>
+                    <p className="figure mt-0.5 text-[11px] text-ink-3">
+                      {tenant.counts.projects} projects · {tenant.connections.length} client org(s)
                     </p>
-                  ) : null}
-                  {tenant.warnings.length > 0 ? (
-                    <p className="mt-1 text-[11px]" style={{ color: 'var(--amber)' }}>
-                      {tenant.warnings.length} need attention
-                    </p>
-                  ) : null}
-                </button>
-              ))}
+                    {tenant.isActive === false ? (
+                      <p className="badge mt-1" style={{ background: 'var(--red-soft)', color: 'var(--red)' }}>
+                        Suspended
+                      </p>
+                    ) : null}
+                    {tenant.warnings.length > 0 ? (
+                      <p className="mt-1 text-[11px]" style={{ color: 'var(--amber)' }}>
+                        {tenant.warnings.length} need attention
+                      </p>
+                    ) : null}
+                  </button>
+                ))}
+              </div>
             </aside>
 
             {selected ? (

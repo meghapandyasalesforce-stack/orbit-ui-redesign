@@ -3,7 +3,9 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { consoleApi } from '@/lib/console-api';
 import { relative } from '@/lib/format';
-import { EmptyState, Loading } from '@/components/ui';
+import { EmptyState, ErrorNote, Loading } from '@/components/ui';
+
+import styles from './console-overview.module.css';
 
 interface TenantSummary {
   id: string;
@@ -73,158 +75,145 @@ export function ConsoleOverview({
     mutationFn: () => consoleApi<SweepResult[]>('/health-sweep', { method: 'POST', body: {} }),
   });
 
-  const { data: audit, isLoading: auditLoading } = useQuery({
+  const { data: audit, isLoading: auditLoading, isError: auditError } = useQuery({
     queryKey: ['console', 'audit'],
     queryFn: () => consoleApi<AuditRow[]>('/audit'),
   });
 
   return (
-    <div className="flex flex-col gap-4">
-      <section className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+    <div className={styles.overview}>
+      <h1>Workspace overview</h1>
+      <dl className={styles.metrics} aria-label="Workspace totals">
         <Tile value={tenants.length} label="Workspaces" />
         <Tile value={totals.orgs} label="Client orgs" />
         <Tile value={totals.projects} label="Projects" />
         <Tile value={totals.users} label="People" />
         <Tile value={totals.contacts} label="Contacts" />
         <Tile value={totals.messages} label="Messages" />
-      </section>
+      </dl>
 
-      <section className="card p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-[14px] font-semibold">Needs attention</h2>
-            <p className="mt-0.5 text-[12px] text-ink-3">
-              Suspended workspaces, projects routed at an org that is not configured, and
-              connections that failed their last test.
-            </p>
+      <div className={styles.panels}>
+        <section className={styles.panel}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-[14px] font-semibold">Needs attention</h2>
+              <p className="mt-0.5 text-[12px] text-ink-3">
+                Suspended workspaces, projects routed at an org that is not configured, and
+                connections that failed their last test.
+              </p>
+            </div>
+            <button
+              className="btn btn-primary btn-sm"
+              disabled={sweep.isPending}
+              onClick={() => sweep.mutate()}
+            >
+              {sweep.isPending ? 'Testing every org…' : 'Run health sweep'}
+            </button>
           </div>
-          <button
-            className="btn btn-sm"
-            disabled={sweep.isPending}
-            onClick={() => sweep.mutate()}
-          >
-            {sweep.isPending ? 'Testing every org…' : 'Run health sweep'}
-          </button>
-        </div>
 
-        {suspended.length === 0 && needsAttention.length === 0 && degraded.length === 0 ? (
-          <p className="mt-3 text-[13px] text-ink-3">
-            Nothing is asking for you right now.
-          </p>
-        ) : (
-          <ul className="mt-3 flex flex-col gap-1.5">
-            {suspended.map((tenant) => (
-              <Row
-                key={`s-${tenant.id}`}
-                tone="red"
-                tenant={tenant.name}
-                text="Suspended — nobody in this workspace can sign in"
-                onOpen={() => onOpen(tenant.id)}
-              />
-            ))}
-            {degraded.map((connection) => (
-              <Row
-                key={`d-${connection.id}`}
-                tone="red"
-                tenant={connection.tenant}
-                text={`${connection.name} failed its last test`}
-              />
-            ))}
-            {needsAttention.flatMap((tenant) =>
-              tenant.warnings.map((warning) => (
+          {suspended.length === 0 && needsAttention.length === 0 && degraded.length === 0 ? (
+            <p className={styles.empty}>No workspaces or connections need attention.</p>
+          ) : (
+            <ul className="mt-3 flex flex-col gap-1.5">
+              {suspended.map((tenant) => (
                 <Row
-                  key={`w-${tenant.id}-${warning}`}
-                  tone="amber"
+                  key={`s-${tenant.id}`}
+                  tone="red"
                   tenant={tenant.name}
-                  text={warning}
+                  text="Suspended — nobody in this workspace can sign in"
                   onOpen={() => onOpen(tenant.id)}
                 />
-              )),
-            )}
-          </ul>
-        )}
+              ))}
+              {degraded.map((connection) => (
+                <Row
+                  key={`d-${connection.id}`}
+                  tone="red"
+                  tenant={connection.tenant}
+                  text={`${connection.name} failed its last test`}
+                />
+              ))}
+              {needsAttention.flatMap((tenant) =>
+                tenant.warnings.map((warning) => (
+                  <Row
+                    key={`w-${tenant.id}-${warning}`}
+                    tone="amber"
+                    tenant={tenant.name}
+                    text={warning}
+                    onOpen={() => onOpen(tenant.id)}
+                  />
+                )),
+              )}
+            </ul>
+          )}
 
-        {sweep.data ? (
-          <div className="mt-4 border-t pt-3">
-            <p className="label mb-2">Health sweep · {sweep.data.length} connection(s)</p>
-            {sweep.data.length === 0 ? (
-              <p className="text-[13px] text-ink-3">No client orgs are connected yet.</p>
-            ) : (
-              <ul className="flex flex-col gap-1.5">
-                {sweep.data.map((result) => (
-                  <li
-                    key={`${result.tenant}-${result.connection}`}
-                    className="flex flex-wrap items-center gap-2 text-[13px]"
-                  >
-                    <span
-                      className="badge"
-                      style={
-                        result.ok
-                          ? { background: 'var(--green-soft)', color: 'var(--green)' }
-                          : { background: 'var(--red-soft)', color: 'var(--red)' }
-                      }
+          {sweep.isError ? <ErrorNote message="The health sweep could not run." /> : null}
+          {sweep.data ? (
+            <div className="mt-4 border-t pt-3">
+              <p className="label mb-2">Health sweep · {sweep.data.length} connection(s)</p>
+              {sweep.data.length === 0 ? (
+                <p className="text-[13px] text-ink-3">No client orgs are connected yet.</p>
+              ) : (
+                <ul className="flex flex-col gap-1.5">
+                  {sweep.data.map((result) => (
+                    <li
+                      key={`${result.tenant}-${result.connection}`}
+                      className="flex flex-wrap items-center gap-2 text-[13px]"
                     >
-                      {result.ok ? 'OK' : 'FAILED'}
-                    </span>
-                    <span className="font-medium">{result.tenant}</span>
-                    <span className="text-ink-3">· {result.connection}</span>
-                    {result.mock ? <span className="badge">mock</span> : null}
-                    {result.error ? (
-                      <span className="text-[12px]" style={{ color: 'var(--red)' }}>
-                        {result.error}
+                      <span
+                        className="badge"
+                        style={
+                          result.ok
+                            ? { background: 'var(--green-soft)', color: 'var(--green)' }
+                            : { background: 'var(--red-soft)', color: 'var(--red)' }
+                        }
+                      >
+                        {result.ok ? 'OK' : 'FAILED'}
                       </span>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        ) : null}
-      </section>
+                      <span className="font-medium">{result.tenant}</span>
+                      <span className="text-ink-3">· {result.connection}</span>
+                      {result.mock ? <span className="badge">mock</span> : null}
+                      {result.error ? (
+                        <span className="text-[12px]" style={{ color: 'var(--red)' }}>
+                          {result.error}
+                        </span>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ) : null}
+        </section>
 
-      <section className="card p-4">
-        <h2 className="text-[14px] font-semibold">Across every workspace</h2>
-        <p className="mt-0.5 text-[12px] text-ink-3">
-          The most recent changes anywhere, including the ones operators made themselves.
-        </p>
+        <section className={styles.panel}>
+          <h2 className="text-[14px] font-semibold">Recent activity</h2>
+          <p className="mt-0.5 text-[12px] text-ink-3">
+            Recent changes across all workspaces, including operator actions.
+          </p>
 
-        {auditLoading ? (
-          <div className="mt-3">
-            <Loading rows={4} />
-          </div>
-        ) : (audit ?? []).length === 0 ? (
-          <p className="mt-3 text-[13px] text-ink-3">Nothing has happened yet.</p>
-        ) : (
-          <div className="mt-3 overflow-x-auto">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>When</th>
-                  <th>Workspace</th>
-                  <th>Action</th>
-                  <th>Who</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(audit ?? []).slice(0, 25).map((row) => (
-                  <tr key={row.id}>
-                    <td className="figure whitespace-nowrap text-[12px] text-ink-3">
-                      {relative(row.createdAt)}
-                    </td>
-                    <td>{row.organization?.name ?? '—'}</td>
-                    <td className="figure text-[12px]">{row.action}</td>
-                    <td className="text-[12px] text-ink-3">
-                      {/* actorLabel is set for operators, whose id cannot go in
-                          actorId because it is a foreign key to users. */}
-                      {row.actorLabel ?? row.actor?.name ?? 'system'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+          {auditLoading ? (
+            <div className="mt-3">
+              <Loading rows={4} />
+            </div>
+          ) : auditError ? (
+            <ErrorNote message="Could not load recent activity." />
+          ) : (audit ?? []).length === 0 ? (
+            <p className={styles.empty}>No recent activity.</p>
+          ) : (
+            <ul className={styles.activity}>
+              {(audit ?? []).slice(0, 25).map((row) => (
+                <li key={row.id}>
+                  <div>
+                    <strong>{row.action}</strong>
+                    <p>{row.organization?.name ?? 'Console'} · {row.actorLabel ?? row.actor?.name ?? 'System'}</p>
+                  </div>
+                  <time dateTime={row.createdAt}>{relative(row.createdAt)}</time>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
 
       {tenants.length === 0 ? (
         <EmptyState
@@ -238,9 +227,9 @@ export function ConsoleOverview({
 
 function Tile({ value, label }: { value: number; label: string }) {
   return (
-    <div className="card px-3.5 py-3">
-      <p className="figure text-[24px] font-semibold leading-none">{value}</p>
-      <p className="label mt-2">{label}</p>
+    <div>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
     </div>
   );
 }
