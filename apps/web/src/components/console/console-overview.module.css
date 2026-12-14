@@ -11,30 +11,57 @@
   font-weight: 750;
 }
 
-.metrics,
+.overview h1::after {
+  display: block;
+  width: 5rem;
+  height: 3px;
+  margin-top: 6px;
+  border-radius: 3px;
+  background: var(--accent);
+  content: '';
+}
+
 .panel {
   min-width: 0;
   border: 1px solid var(--line);
   border-radius: 13px;
   background: var(--surface);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
 .metrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  overflow: hidden;
-  background: var(--line);
+  gap: clamp(6px, 1vw, 14px);
+  min-width: 0;
 }
 
 .metrics > div {
-  padding: 9px clamp(8px, 1.8vw, 16px);
-  background: var(--surface-2);
+  position: relative;
+  padding: 9px 10px 9px 56px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: linear-gradient(135deg, var(--surface), var(--surface-2));
+}
+
+.tileIcon {
+  position: absolute;
+  inset-inline-start: 9px;
+  top: 50%;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  transform: translateY(-50%);
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .metrics dt {
   color: var(--ink-2);
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 650;
 }
 
 .metrics dd {
@@ -70,7 +97,7 @@
 .activity li {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
+  align-items: center;
   gap: 5px 9px;
   padding-block: 7px;
   border-top: 1px solid var(--line);
@@ -83,6 +110,51 @@
   font-size: 12px;
 }
 
+.activity time {
+  margin-inline-start: auto;
+}
+
+.activityAvatar {
+  display: grid;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.healthy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.healthy svg,
+.sectionTitle svg {
+  flex: none;
+}
+
+.activeBadge {
+  display: inline-block;
+  border-radius: 8px;
+  padding: 3px 8px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
 @container (min-width: 30rem) {
   .metrics {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -90,8 +162,15 @@
 }
 
 .sectionTitle {
-  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 18px;
   font-weight: 700;
+}
+
+.sectionTitle svg {
+  color: var(--accent);
 }
 
 .directory {
@@ -124,9 +203,17 @@
 }
 
 .workspaceCounts > div {
-  padding: 8px 9px;
+  position: relative;
+  padding: 7px 8px 7px 34px;
   border-radius: 7px;
   background: var(--surface-2);
+}
+
+.workspaceCounts .tileIcon {
+  inset-inline-start: 7px;
+  width: 20px;
+  height: 20px;
+  background: transparent;
 }
 
 .workspaceCounts dt {
@@ -159,11 +246,26 @@
   }
 
   .metrics {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .metrics > div {
-    padding: 7px 8px;
+    padding: 7px 6px 7px 36px;
+  }
+
+  .metrics .tileIcon {
+    inset-inline-start: 5px;
+    width: 26px;
+    height: 28px;
+  }
+
+  .metrics .tileIcon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .workspaceCounts .tileIcon {
+    display: none;
   }
 
   .metrics dd {

@@ -5,6 +5,7 @@ import { consoleApi } from '@/lib/console-api';
 import { relative } from '@/lib/format';
 import { EmptyState, ErrorNote, Loading } from '@/components/ui';
 
+import { ConsoleIcon, type ConsoleIconName } from './console-icon';
 import styles from './console-overview.module.css';
 
 interface TenantSummary {
@@ -84,30 +85,30 @@ export function ConsoleOverview({
     <div className={styles.overview}>
       <h1>Workspace overview</h1>
       <dl className={styles.metrics} aria-label="Workspace totals">
-        <Tile value={tenants.length} label="Workspaces" />
-        <Tile value={totals.orgs} label="Client orgs" />
-        <Tile value={totals.projects} label="Projects" />
-        <Tile value={totals.users} label="People" />
-        <Tile value={totals.contacts} label="Contacts" />
-        <Tile value={totals.messages} label="Messages" />
+        <Tile value={tenants.length} label="Workspaces" icon="layers" />
+        <Tile value={totals.orgs} label="Client orgs" icon="orgs" />
+        <Tile value={totals.projects} label="Projects" icon="folder" />
+        <Tile value={totals.users} label="People" icon="person" />
+        <Tile value={totals.contacts} label="Contacts" icon="contacts" />
+        <Tile value={totals.messages} label="Messages" icon="message" />
       </dl>
 
       {tenants.length > 0 ? (
         <section className={styles.panel} aria-labelledby="workspace-directory">
-          <h2 id="workspace-directory" className={styles.sectionTitle}>Workspace directory</h2>
+          <h2 id="workspace-directory" className={styles.sectionTitle}><ConsoleIcon name="folder" />Workspace directory</h2>
           <ul className={styles.directory}>
             {tenants.map((tenant) => (
               <li key={tenant.id} className={styles.workspace}>
                 <div className={styles.workspaceIdentity}>
                   <h3>{tenant.name}</h3>
-                  <span className="badge">{tenant.isActive ? 'Active' : 'Suspended'}</span>
+                  <span className={tenant.isActive ? styles.activeBadge : "badge"}>{tenant.isActive ? 'Active' : 'Suspended'}</span>
                 </div>
                 <dl className={styles.workspaceCounts}>
-                  <Tile value={tenant.counts.projects} label="Projects" />
-                  <Tile value={tenant.counts.users} label="People" />
-                  <Tile value={tenant.counts.contacts} label="Contacts" />
-                  <Tile value={tenant.counts.communications} label="Messages" />
-                  <Tile value={tenant.connections.length} label="Client orgs" />
+                  <Tile value={tenant.counts.projects} label="Projects" icon="folder" />
+                  <Tile value={tenant.counts.users} label="People" icon="person" />
+                  <Tile value={tenant.counts.contacts} label="Contacts" icon="contacts" />
+                  <Tile value={tenant.counts.communications} label="Messages" icon="message" />
+                  <Tile value={tenant.connections.length} label="Client orgs" icon="orgs" />
                 </dl>
                 <button
                   type="button"
@@ -127,7 +128,7 @@ export function ConsoleOverview({
         <section className={styles.panel}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-[14px] font-semibold">Needs attention</h2>
+              <h2 className={styles.sectionTitle}><ConsoleIcon name="warning" />Needs attention</h2>
               <p className="mt-0.5 text-[12px] text-ink-3">
                 Suspended workspaces, projects routed at an org that is not configured, and
                 connections that failed their last test.
@@ -138,12 +139,13 @@ export function ConsoleOverview({
               disabled={sweep.isPending}
               onClick={() => sweep.mutate()}
             >
+              <ConsoleIcon name="pulse" />
               {sweep.isPending ? 'Testing every org…' : 'Run health sweep'}
             </button>
           </div>
 
           {suspended.length === 0 && needsAttention.length === 0 && degraded.length === 0 ? (
-            <p className={styles.empty}>No workspaces or connections need attention.</p>
+            <p className={styles.healthy}><ConsoleIcon name="check" />No workspaces or connections need attention.</p>
           ) : (
             <ul className="mt-3 flex flex-col gap-1.5">
               {suspended.map((tenant) => (
@@ -217,7 +219,7 @@ export function ConsoleOverview({
         </section>
 
         <section className={styles.panel}>
-          <h2 className="text-[14px] font-semibold">Recent activity</h2>
+          <h2 className={styles.sectionTitle}><ConsoleIcon name="clock" />Recent activity</h2>
           <p className="mt-0.5 text-[12px] text-ink-3">
             Recent changes across all workspaces, including operator actions.
           </p>
@@ -234,6 +236,9 @@ export function ConsoleOverview({
             <ul className={styles.activity}>
               {(audit ?? []).slice(0, 25).map((row) => (
                 <li key={row.id}>
+                  <span className={styles.activityAvatar} aria-hidden="true">
+                    {(row.actorLabel ?? row.actor?.name ?? 'System').trim().charAt(0).toUpperCase() || 'S'}
+                  </span>
                   <div>
                     <strong>{row.action}</strong>
                     <p>{row.organization?.name ?? 'Console'} · {row.actorLabel ?? row.actor?.name ?? 'System'}</p>
@@ -256,10 +261,10 @@ export function ConsoleOverview({
   );
 }
 
-function Tile({ value, label }: { value: number; label: string }) {
+function Tile({ value, label, icon }: { value: number; label: string; icon: ConsoleIconName }) {
   return (
     <div>
-      <dt>{label}</dt>
+      <dt><span className={styles.tileIcon}><ConsoleIcon name={icon} /></span>{label}</dt>
       <dd>{value}</dd>
     </div>
   );

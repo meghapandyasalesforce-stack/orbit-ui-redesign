@@ -6,6 +6,7 @@ import { consoleApi, consoleLogin } from '@/lib/console-api';
 import { useConsoleStore } from '@/lib/console-store';
 import { relative } from '@/lib/format';
 import { ApiError } from '@/lib/api';
+import { ConsoleIcon } from '@/components/console/console-icon';
 import { ConsoleOverview } from '@/components/console/console-overview';
 import { TenantAdminPanel } from '@/components/console/tenant-admin-panel';
 import { ConfirmDialog, ErrorNote, Field, Loading, Modal, Tabs, useToast } from '@/components/ui';
@@ -178,8 +179,8 @@ function ConsoleShell() {
         </div>
         <div className={styles.operatorActions}>
           <span>{operator?.email}</span>
-          <button className="btn btn-sm" onClick={() => setOperators(true)}>Operators</button>
-          <button className="btn btn-sm" onClick={clear}>Sign out</button>
+          <button className="btn btn-sm" onClick={() => setOperators(true)}><ConsoleIcon name="orgs" />Operators</button>
+          <button className={`btn btn-sm ${styles.signOut}`} onClick={clear}><ConsoleIcon name="logout" />Sign out</button>
         </div>
       </header>
 
@@ -204,8 +205,8 @@ function ConsoleShell() {
                   ))}
                 </select>
               </label>
-              <button className="btn btn-sm" onClick={() => setCreatingTenant(true)}>
-                + New workspace
+              <button className="btn btn-primary" onClick={() => setCreatingTenant(true)}>
+                <ConsoleIcon name="plus" />New workspace
               </button>
             </nav>
 

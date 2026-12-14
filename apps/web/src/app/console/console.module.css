@@ -164,3 +164,40 @@
   border-end-start-radius: inherit;
   border-end-end-radius: inherit;
 }
+
+.topbar {
+  background: linear-gradient(110deg, color-mix(in srgb, var(--accent) 88%, black), var(--accent));
+}
+
+.topbar .signOut {
+  border-color: color-mix(in srgb, var(--accent-ink) 55%, transparent);
+  background: transparent;
+  color: var(--accent-ink);
+}
+
+.topbar .signOut:hover {
+  background: color-mix(in srgb, var(--accent-ink) 12%, transparent);
+}
+
+.topbar button svg,
+.navigation button svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+@media (min-width: 52rem) {
+  .brand p {
+    font-size: 18px;
+  }
+
+  .mark {
+    width: 40px;
+    height: 40px;
+  }
+
+  .workspaceSwitcher {
+    flex-basis: 27rem;
+    gap: 18px;
+  }
+}
