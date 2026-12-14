@@ -143,7 +143,32 @@
 
 @container (min-width: 52rem) {
   .metrics {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .metrics > div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 3px;
+    padding: 0 clamp(16px, 2vw, 28px);
+    background: transparent;
+  }
+
+  .metrics > div:first-child {
+    padding-inline-start: 0;
+  }
+
+  .metrics > div + div {
+    border-inline-start: 1px solid var(--line);
+  }
+
+  .metrics dd {
+    line-height: 1.15;
   }
 
   .workspace {
