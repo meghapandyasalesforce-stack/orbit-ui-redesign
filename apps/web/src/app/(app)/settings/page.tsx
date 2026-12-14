@@ -8,6 +8,8 @@ import { useAuthStore } from '@/lib/auth-store';
 import type { Label, WorkflowStatus } from '@/lib/types';
 import { ErrorNote, Field, Loading, Tabs, useToast } from '@/components/ui';
 
+import styles from './settings.module.css';
+
 type TabKey = 'setup' | 'profile' | 'organization' | 'workflow' | 'messaging';
 
 interface SetupState {
@@ -30,15 +32,16 @@ export default function SettingsPage() {
   const [tab, setTab] = useState<TabKey>('setup');
 
   return (
-    <div className="flex flex-col gap-4">
-      <header>
-        <h1 className="text-[20px] font-semibold">Settings</h1>
-        <p className="mt-0.5 text-[13px] text-ink-3">
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <h1>Settings</h1>
+        <p>
           {user?.organization.name} · signed in as {user?.email}
         </p>
       </header>
 
       <Tabs<TabKey>
+        className={styles.tabs}
         active={tab}
         onChange={setTab}
         tabs={[
@@ -115,7 +118,7 @@ function MessagingPanel() {
         </p>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className={styles.panels}>
         {areas.map((area) => (
           <Link key={area.href} href={area.href} className="card p-4 hover:border-[var(--line-strong)]">
             <p className="text-[14px] font-semibold">{area.title} →</p>
@@ -136,12 +139,13 @@ function MessagingPanel() {
  */
 function SetupWizard() {
   const { can } = useAuthStore();
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ['admin', 'setup'],
     queryFn: () => api<SetupState>('/admin/setup'),
   });
 
-  if (isLoading || !data) return <Loading rows={5} />;
+  if (isLoading) return <Loading rows={5} />;
+  if (isError || !data) return <ErrorNote message="Could not load workspace setup." />;
 
   const steps = [
     {
@@ -171,51 +175,34 @@ function SetupWizard() {
   const done = steps.filter((step) => data.completed[step.key]).length;
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="card p-4">
-        <div className="flex items-center justify-between">
-          <p className="text-[14px] font-semibold">
-            {done} of {steps.length} set up
-          </p>
-          <span className="figure text-[12px] text-ink-3">
-            {Math.round((done / steps.length) * 100)}%
-          </span>
-        </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full" style={{ background: 'var(--surface-3)' }}>
-          <div
-            className="h-full rounded-full"
-            style={{ width: `${(done / steps.length) * 100}%`, background: 'var(--green)' }}
-          />
-        </div>
-      </div>
+    <div className={styles.setup}>
+      <section className={styles.progress} aria-labelledby="setup-progress">
+        <h2 id="setup-progress">Workspace setup</h2>
+        <p><strong>{done} of {steps.length}</strong> steps complete</p>
+        <progress aria-label="Workspace setup progress" max={steps.length} value={done} />
+      </section>
 
-      <div className="card overflow-hidden">
+      <ol className={styles.checklist} aria-label="Setup checklist">
         {steps.map((step) => {
           const complete = data.completed[step.key];
           return (
-            <div key={step.key} className="flex items-center gap-3 border-b px-4 py-3 last:border-0">
-              <span
-                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px]"
-                style={{
-                  background: complete ? 'var(--green)' : 'var(--surface-3)',
-                  color: complete ? 'white' : 'var(--ink-3)',
-                }}
-              >
+            <li key={step.key} className={styles.step}>
+              <span className={styles.indicator} data-complete={Boolean(complete)} role="img" aria-label={complete ? 'Complete' : 'Pending'}>
                 {complete ? '✓' : '·'}
               </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[13px] font-medium">{step.title}</p>
-                <p className="text-[12px] text-ink-3">{step.hint}</p>
+              <div>
+                <h3>{step.title}</h3>
+                <p>{step.hint}</p>
               </div>
               {step.href && !complete && can('settings.manage') ? (
-                <Link className="btn btn-sm" href={step.href}>
+                <Link className={`btn btn-sm ${styles.stepAction}`} href={step.href} aria-label={`Set up: ${step.title}`}>
                   Set up →
                 </Link>
               ) : null}
-            </div>
+            </li>
           );
         })}
-      </div>
+      </ol>
     </div>
   );
 }
@@ -242,7 +229,7 @@ function ProfilePanel() {
   const mismatch = form.newPassword.length > 0 && form.newPassword !== form.confirm;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className={styles.panels}>
       {toast}
 
       <div className="card p-4">
@@ -254,7 +241,7 @@ function ProfilePanel() {
             ['Role', user?.role.replace('_', ' ')],
             ['Title', user?.title ?? '—'],
           ].map(([label, value]) => (
-            <div key={label as string} className="flex justify-between border-b pb-2 last:border-0">
+            <div key={label as string} className={styles.profileRow}>
               <dt className="label">{label as string}</dt>
               <dd>{value as string}</dd>
             </div>
@@ -356,7 +343,7 @@ function OrganizationPanel() {
   if (!data) return <Loading rows={4} />;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className={styles.panels}>
       {toast}
 
       <div className="card p-4">
@@ -437,7 +424,7 @@ function WorkflowPanel() {
   });
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className={styles.panels}>
       {toast}
 
       <div className="card p-4">
@@ -448,7 +435,7 @@ function WorkflowPanel() {
         </p>
         <div className="mt-3 flex flex-col gap-1.5">
           {(statuses ?? []).map((status) => (
-            <div key={status.id} className="flex items-center gap-2">
+            <div key={status.id} className="flex flex-wrap items-center gap-2">
               <span className="badge" style={{ background: `${status.color}1f`, color: status.color }}>
                 {status.name}
               </span>
@@ -464,7 +451,7 @@ function WorkflowPanel() {
           ))}
         </div>
 
-        <div className="mt-3 flex gap-2">
+        <div className={styles.formRow}>
           <input
             className="input"
             placeholder="New column name"
@@ -501,7 +488,7 @@ function WorkflowPanel() {
             </span>
           ))}
         </div>
-        <div className="mt-3 flex gap-2">
+        <div className={styles.formRow}>
           <input
             className="input"
             placeholder="New label"
@@ -514,14 +501,14 @@ function WorkflowPanel() {
         </div>
       </div>
 
-      <div className="card p-4 lg:col-span-2">
+      <div className={`card p-4 ${styles.fullPanel}`}>
         <h2 className="text-[14px] font-semibold">Custom fields on tasks</h2>
         <p className="mt-1 text-[12px] text-ink-2">
           Values are validated on every write — a dropdown will not accept a value outside its list.
         </p>
         <div className="mt-3 flex flex-col gap-1.5">
           {(fields ?? []).map((field) => (
-            <div key={field.id} className="flex items-center gap-2 text-[13px]">
+            <div key={field.id} className="flex flex-wrap items-center gap-2 text-[13px]">
               <code className="font-mono text-[12px] text-ink-3">{field.key}</code>
               <span className="font-medium">{field.label}</span>
               <span className="badge" style={{ background: 'var(--surface-3)', color: 'var(--ink-2)' }}>

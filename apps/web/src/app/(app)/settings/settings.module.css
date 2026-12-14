@@ -1,0 +1,174 @@
+.page {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+
+.header {
+  padding: clamp(14px, 2vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(120deg, var(--surface), var(--surface-2));
+}
+
+.header h1 {
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.header p {
+  margin-top: 5px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.tabs {
+  row-gap: 2px;
+}
+
+.setup,
+.panels {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  align-items: start;
+}
+
+.progress,
+.checklist {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.progress {
+  padding: clamp(14px, 2vw, 22px);
+}
+
+.progress h2 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.progress p {
+  margin-top: 6px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.progress strong {
+  color: var(--accent);
+  font-size: 19px;
+}
+
+.progress progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin-top: 8px;
+  accent-color: var(--green);
+}
+
+.step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 6px 10px;
+  padding: 11px clamp(11px, 2vw, 18px);
+}
+
+.step + .step {
+  border-top: 1px solid var(--line);
+}
+
+.indicator {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--ink-2);
+}
+
+.indicator[data-complete='true'] {
+  color: var(--green);
+  background: var(--green-soft);
+}
+
+.step h3 {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.step p {
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.stepAction {
+  grid-column: 2;
+  justify-self: start;
+}
+
+.panels > * {
+  min-width: 0;
+}
+
+.fullPanel {
+  grid-column: 1 / -1;
+}
+
+.profileRow,
+.formRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+
+.profileRow {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.profileRow:last-child {
+  border-bottom: 0;
+}
+
+.formRow {
+  align-items: center;
+  margin-top: 12px;
+}
+
+.formRow :is(input, select) {
+  width: auto;
+  min-width: 0;
+  flex: 1 1 130px;
+}
+
+@container (min-width: 38rem) {
+  .step {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .stepAction {
+    grid-column: 3;
+  }
+}
+
+@container (min-width: 48rem) {
+  .setup {
+    grid-template-columns: minmax(220px, .75fr) minmax(0, 2fr);
+  }
+
+  .panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
