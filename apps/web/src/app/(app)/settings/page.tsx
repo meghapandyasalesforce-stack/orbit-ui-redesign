@@ -482,6 +482,11 @@ function WorkflowPanel() {
   return (
     <div className={styles.workflow}>
       {toast}
+      <dl className={styles.workflowSummary} aria-label="Workflow summary">
+        <div><dt>Board columns</dt><dd>{statuses?.length ?? '—'}</dd></div>
+        <div><dt>Labels</dt><dd>{labels?.length ?? '—'}</dd></div>
+        <div><dt>Custom fields</dt><dd>{fields?.length ?? '—'}</dd></div>
+      </dl>
 
       <section className={`${styles.workflowSection} ${styles.workflowBoard}`}>
         <h2>Board columns</h2>
