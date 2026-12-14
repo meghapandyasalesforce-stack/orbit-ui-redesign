@@ -194,7 +194,7 @@ function IntegrationCard({
           </button>
           {extra}
         </div>
-        <details className={styles.configurationDisclosure}>
+        <details className={styles.configurationDisclosure} open>
           <summary>Configuration
             <span>{Object.values(environment).filter((value) => value === 'not set').length} unset</span>
           </summary>

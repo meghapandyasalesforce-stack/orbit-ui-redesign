@@ -11,6 +11,8 @@ import { COMM_STATUS_STYLE, formatDateTime, relative } from '@/lib/format';
 import type { Communication, Contact } from '@/lib/types';
 import { Avatar, EmptyState, ErrorNote, Loading, Toggle, useToast } from '@/components/ui';
 
+import styles from './whatsapp.module.css';
+
 interface ServiceWindow {
   open: boolean;
   expiresAt: string | null;
@@ -59,7 +61,7 @@ export default function WhatsAppInboxPage() {
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [templateComposer, setTemplateComposer] = useState(false);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const messageViewport = useRef<HTMLDivElement>(null);
 
   const { data: conversations, isLoading } = useQuery({
     queryKey: ['whatsapp', 'conversations', unansweredOnly],
@@ -84,8 +86,9 @@ export default function WhatsAppInboxPage() {
   }, [conversations, selected]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ block: 'end' });
-  }, [thread?.messages.length]);
+    const viewport = messageViewport.current;
+    if (viewport) viewport.scrollTop = viewport.scrollHeight;
+  }, [selected, thread?.messages.length]);
 
   const reply = useMutation({
     mutationFn: () =>
@@ -113,7 +116,7 @@ export default function WhatsAppInboxPage() {
   const waiting = rows.filter((row) => row.awaitingReply).length;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className={styles.page}>
       {toast}
 
       <header className="flex flex-wrap items-center justify-between gap-3">
@@ -133,8 +136,8 @@ export default function WhatsAppInboxPage() {
           hint="A conversation starts when you message a contact from a task, or when they message you."
         />
       ) : (
-        <div className="grid gap-3 lg:grid-cols-[290px_minmax(0,1fr)]">
-          <div className="card min-w-0 max-h-[30vh] overflow-y-auto lg:max-h-[70vh]">
+        <div className={styles.inbox}>
+          <div className={styles.conversations} role="region" aria-label="Conversations">
             {rows.map((row) => (
               <button
                 key={row.contactId}
@@ -186,7 +189,7 @@ export default function WhatsAppInboxPage() {
             ))}
           </div>
 
-          <div className="card flex min-w-0 max-h-[70vh] flex-col">
+          <div className={styles.thread} role="region" aria-label="Conversation thread">
             {!thread || !current ? (
               <div className="p-6">
                 <Loading rows={3} />
@@ -211,7 +214,7 @@ export default function WhatsAppInboxPage() {
                   ) : null}
                 </header>
 
-                <div className="flex-1 overflow-y-auto px-4 py-3">
+                <div className={styles.messages} ref={messageViewport} tabIndex={0} role="region" aria-label="Messages">
                   <div className="flex flex-col gap-2.5">
                     {thread.messages.map((message) => {
                       const outbound = message.direction === 'OUTBOUND';
@@ -254,11 +257,10 @@ export default function WhatsAppInboxPage() {
                         </div>
                       );
                     })}
-                    <div ref={bottomRef} />
                   </div>
                 </div>
 
-                <footer className="border-t px-4 py-3">
+                <footer className={styles.reply}>
                   {error ? (
                     <div className="mb-2">
                       <ErrorNote message={error} />
@@ -280,7 +282,7 @@ export default function WhatsAppInboxPage() {
                           Use a template
                         </button>
                       </div>
-                      <div className="flex gap-2">
+                      <div className={styles.composer}>
                         <textarea
                           className="textarea"
                           style={{ minHeight: 56 }}
