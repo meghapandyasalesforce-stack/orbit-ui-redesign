@@ -2,11 +2,11 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { api, ApiError } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
 import type { Label, WorkflowStatus } from '@/lib/types';
-import { Avatar, ErrorNote, Field, Loading, Tabs, useToast } from '@/components/ui';
+import { Avatar, ErrorNote, Field, Loading, Modal, Tabs, useToast } from '@/components/ui';
 
 import styles from './settings.module.css';
 
@@ -225,6 +225,7 @@ function SetupWizard() {
 function ProfilePanel() {
   const { user } = useAuthStore();
   const { toast, success } = useToast();
+  const [changingPassword, setChangingPassword] = useState(false);
   const [form, setForm] = useState({ currentPassword: '', newPassword: '', confirm: '' });
   const [error, setError] = useState<string | null>(null);
 
@@ -235,11 +236,19 @@ function ProfilePanel() {
         body: { currentPassword: form.currentPassword, newPassword: form.newPassword },
       }),
     onSuccess: () => {
+      setChangingPassword(false);
       success('Password changed — every other device has been signed out');
       setForm({ currentPassword: '', newPassword: '', confirm: '' });
     },
     onError: (err) => setError(err instanceof ApiError ? err.message : 'Could not change the password'),
   });
+
+  const closePassword = useCallback(() => {
+    if (change.isPending) return;
+    setChangingPassword(false);
+    setForm({ currentPassword: '', newPassword: '', confirm: '' });
+    setError(null);
+  }, [change.isPending]);
 
   const mismatch = form.newPassword.length > 0 && form.newPassword !== form.confirm;
 
@@ -267,58 +276,68 @@ function ProfilePanel() {
             </ul>
           </details>
         ) : null}
-      </section>
-
-      <section className={styles.profileCard} aria-labelledby="settings-password">
-        <h2 id="settings-password">Change password</h2>
-        <div className={styles.passwordFields}>
-          {error ? <ErrorNote message={error} /> : null}
-          <Field label="Current password">
-            <input
-              type="password"
-              autoComplete="current-password"
-              className="input"
-              value={form.currentPassword}
-              onChange={(event) => setForm((f) => ({ ...f, currentPassword: event.target.value }))}
-            />
-          </Field>
-          <Field label="New password" hint="At least 8 characters">
-            <input
-              type="password"
-              autoComplete="new-password"
-              className="input"
-              value={form.newPassword}
-              onChange={(event) => setForm((f) => ({ ...f, newPassword: event.target.value }))}
-            />
-          </Field>
-          <Field label="Confirm new password">
-            <input
-              type="password"
-              autoComplete="new-password"
-              className="input"
-              value={form.confirm}
-              onChange={(event) => setForm((f) => ({ ...f, confirm: event.target.value }))}
-            />
-          </Field>
-          {mismatch ? (
-            <p className="text-[12px]" style={{ color: 'var(--red)' }}>
-              The two new passwords do not match.
-            </p>
-          ) : null}
-          <button
-            className={`btn btn-primary ${styles.passwordAction}`}
-            disabled={
-              !form.currentPassword || form.newPassword.length < 8 || mismatch || change.isPending
-            }
-            onClick={() => {
-              setError(null);
-              change.mutate();
-            }}
-          >
-            {change.isPending ? 'Changing…' : 'Change password'}
-          </button>
+        <div className={styles.profileActions}>
+          <button className="btn btn-primary" onClick={() => setChangingPassword(true)}>Change password</button>
         </div>
       </section>
+
+      {changingPassword ? (
+        <Modal
+          title="Change password"
+          onClose={closePassword}
+          footer={
+            <>
+              <button className="btn" onClick={closePassword} disabled={change.isPending}>Cancel</button>
+              <button
+                className="btn btn-primary"
+                disabled={!form.currentPassword || form.newPassword.length < 8 || mismatch || change.isPending}
+                onClick={() => {
+                  setError(null);
+                  change.mutate();
+                }}
+              >
+                {change.isPending ? 'Changing…' : 'Change password'}
+              </button>
+            </>
+          }
+        >
+          <div className={styles.passwordFields}>
+            {error ? <ErrorNote message={error} /> : null}
+            <Field label="Current password">
+              <input
+                type="password"
+                autoComplete="current-password"
+                className="input"
+                value={form.currentPassword}
+                onChange={(event) => setForm((f) => ({ ...f, currentPassword: event.target.value }))}
+              />
+            </Field>
+            <Field label="New password" hint="At least 8 characters">
+              <input
+                type="password"
+                autoComplete="new-password"
+                className="input"
+                value={form.newPassword}
+                onChange={(event) => setForm((f) => ({ ...f, newPassword: event.target.value }))}
+              />
+            </Field>
+            <Field label="Confirm new password">
+              <input
+                type="password"
+                autoComplete="new-password"
+                className="input"
+                value={form.confirm}
+                onChange={(event) => setForm((f) => ({ ...f, confirm: event.target.value }))}
+              />
+            </Field>
+            {mismatch ? (
+              <p className="text-[12px]" style={{ color: 'var(--red)' }}>
+                The two new passwords do not match.
+              </p>
+            ) : null}
+          </div>
+        </Modal>
+      ) : null}
     </div>
   );
 }
