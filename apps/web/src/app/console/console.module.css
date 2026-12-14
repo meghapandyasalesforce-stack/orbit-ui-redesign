@@ -63,61 +63,33 @@
 }
 
 .navigation {
-  min-width: 0;
-  padding: 9px;
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  background: var(--surface);
-}
-
-.navItem {
-  width: 100%;
-  min-height: 38px;
-  padding: 7px 9px;
-  border-radius: 8px;
-  text-align: start;
-  cursor: pointer;
-}
-
-.navItem:is([aria-current='page'], :hover) {
-  color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.workspaceHeading {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
-  gap: 5px;
-  padding: 8px 3px 5px 9px;
-  border-top: 1px solid var(--line);
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-block-end: 12px;
+  border-bottom: 1px solid var(--line);
 }
 
-.workspaceHeading h2 {
-  font-size: 12px;
-  font-weight: 700;
+.workspaceSwitcher {
+  display: flex;
+  flex: 0 1 22rem;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 650;
 }
 
-.workspaceList {
-  display: grid;
-  gap: 2px;
-  max-height: 14rem;
-  overflow-y: auto;
+.workspaceSwitcher select {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-block: 6px;
 }
 
 @media (width < 42rem) {
   .operatorActions span {
     display: none;
-  }
-}
-
-@media (min-width: 64rem) {
-  .layout {
-    grid-template-columns: clamp(205px, 18vw, 258px) minmax(0, 1fr);
-  }
-
-  .workspaceList {
-    max-height: min(30rem, 60dvh);
   }
 }

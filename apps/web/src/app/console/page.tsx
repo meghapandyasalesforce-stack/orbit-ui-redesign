@@ -188,61 +188,32 @@ function ConsoleShell() {
           <Loading rows={4} />
         ) : (
           <div className={styles.layout}>
-            <aside className={styles.navigation} aria-label="Console navigation">
-              <button
-                onClick={() => setSelected(null)}
-                className={styles.navItem}
-                aria-current={selected === null ? 'page' : undefined}
-              >
-                <p className="text-[13px] font-medium">Overview</p>
+            <nav className={styles.navigation} aria-label="Console navigation">
+              <label className={styles.workspaceSwitcher}>
+                <span>Workspace</span>
+                <select
+                  className="select"
+                  value={selected ?? ''}
+                  onChange={(event) => setSelected(event.target.value || null)}
+                >
+                  <option value="">All workspaces · Overview</option>
+                  {(tenants ?? []).map((tenant) => (
+                    <option key={tenant.id} value={tenant.id}>
+                      {tenant.name}{tenant.isActive === false ? ' (suspended)' : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button className="btn btn-sm" onClick={() => setCreatingTenant(true)}>
+                + New workspace
               </button>
-
-              <div className={styles.workspaceHeading}>
-                <h2>Workspaces</h2>
-                <button className="btn btn-sm" onClick={() => setCreatingTenant(true)}>
-                  + New workspace
-                </button>
-              </div>
-              <div className={styles.workspaceList}>
-                {(tenants ?? []).map((tenant) => (
-                  <button
-                    key={tenant.id}
-                    onClick={() => setSelected(tenant.id)}
-                    className={styles.navItem}
-                    aria-current={selected === tenant.id ? 'page' : undefined}
-                  >
-                    <p className="text-[13px] font-medium">{tenant.name}</p>
-                    <p className="figure mt-0.5 text-[11px] text-ink-3">
-                      {tenant.counts.projects} projects · {tenant.connections.length} client org(s)
-                    </p>
-                    {tenant.isActive === false ? (
-                      <p className="badge mt-1" style={{ background: 'var(--red-soft)', color: 'var(--red)' }}>
-                        Suspended
-                      </p>
-                    ) : null}
-                    {tenant.warnings.length > 0 ? (
-                      <p className="mt-1 text-[11px]" style={{ color: 'var(--amber)' }}>
-                        {tenant.warnings.length} need attention
-                      </p>
-                    ) : null}
-                  </button>
-                ))}
-              </div>
-            </aside>
+            </nav>
 
             {selected ? (
               <TenantPanel organizationId={selected} />
             ) : (tenants ?? []).length > 0 ? (
               <ConsoleOverview tenants={tenants ?? []} onOpen={setSelected} />
-            ) : (tenants ?? []).length === 0 ? (
-              /*
-               * A brand-new console has no workspaces, and without this the
-               * whole screen is blank apart from a small "+ New" in the
-               * sidebar — which reads as "this cannot do anything" rather than
-               * "there is nothing here yet". The first thing an operator does
-               * on a fresh deployment is exactly this, so it should be the
-               * thing the page is offering.
-               */
+            ) : (
               <div className="card flex flex-col items-start gap-3 p-6">
                 <div>
                   <p className="text-[15px] font-semibold">No workspaces yet</p>
@@ -258,12 +229,6 @@ function ConsoleShell() {
                 <p className="text-[12px] text-ink-3">
                   Client Salesforce orgs and storage routing are set up inside a workspace, once
                   it exists.
-                </p>
-              </div>
-            ) : (
-              <div className="card p-6">
-                <p className="text-[13px] text-ink-3">
-                  Pick a workspace on the left to manage its people, plan and client orgs.
                 </p>
               </div>
             )}
