@@ -194,71 +194,75 @@ export function TenantAdminPanel({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <button className="btn btn-primary" onClick={() => setCreating(true)}>
-          + Add user
-        </button>
-        <button className="btn" onClick={() => setSupport(true)}>
-          Open support session
-        </button>
-      </div>
-
-      <div className="card overflow-x-auto">
-        <table className="table">
-          <thead>
-            <tr>
-              <th>Person</th>
-              <th style={{ width: 150 }}>Role</th>
-              <th style={{ width: 120 }}>Last seen</th>
-              <th style={{ width: 90 }}>Status</th>
-              <th style={{ width: 180 }} />
-            </tr>
-          </thead>
-          <tbody>
-            {data.users.map((user) => (
-              <tr key={user.id} style={user.isActive ? undefined : { opacity: 0.55 }}>
-                <td>
-                  <span className="block font-medium">{user.name}</span>
-                  <span className="block text-[11px] text-ink-3">{user.email}</span>
-                </td>
-                <td>
-                  <span
-                    className="badge"
-                    style={
-                      user.role === 'ADMIN'
-                        ? { background: 'var(--amber-soft)', color: 'var(--amber)' }
-                        : { background: 'var(--surface-3)', color: 'var(--ink-2)' }
-                    }
-                  >
-                    {user.role.replace('_', ' ')}
-                  </span>
-                </td>
-                <td className="text-[12px] text-ink-3">
-                  {user.lastLoginAt ? relative(user.lastLoginAt) : 'never'}
-                </td>
-                <td className="text-[12px]">{user.isActive ? 'Active' : 'Off'}</td>
-                <td>
-                  <span className="flex gap-1">
-                    <button
-                      className="btn btn-sm"
-                      onClick={() => resetPassword.mutate(user.id)}
-                      disabled={resetPassword.isPending}
-                    >
-                      Reset password
-                    </button>
-                    <button
-                      className="btn btn-sm"
-                      onClick={() => setUserActive.mutate({ userId: user.id, isActive: !user.isActive })}
-                    >
-                      {user.isActive ? 'Disable' : 'Enable'}
-                    </button>
-                  </span>
-                </td>
+      <section className="card min-w-0" aria-labelledby="console-people-title">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5">
+          <h2 id="console-people-title" className="text-[15px] font-semibold">People</h2>
+          <div className="flex flex-wrap gap-2">
+            <button className="btn btn-sm btn-primary" onClick={() => setCreating(true)}>
+              + Add user
+            </button>
+            <button className="btn btn-sm" onClick={() => setSupport(true)}>
+              Open support session
+            </button>
+          </div>
+        </div>
+        <div className="overflow-x-auto rounded-b-[inherit] border-t">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Person</th>
+                <th style={{ width: 150 }}>Role</th>
+                <th style={{ width: 120 }}>Last seen</th>
+                <th style={{ width: 90 }}>Status</th>
+                <th style={{ width: 180 }} />
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {data.users.map((user) => (
+                <tr key={user.id} style={user.isActive ? undefined : { opacity: 0.55 }}>
+                  <td>
+                    <span className="block font-medium">{user.name}</span>
+                    <span className="block text-[11px] text-ink-3">{user.email}</span>
+                  </td>
+                  <td>
+                    <span
+                      className="badge"
+                      style={
+                        user.role === 'ADMIN'
+                          ? { background: 'var(--amber-soft)', color: 'var(--amber)' }
+                          : { background: 'var(--surface-3)', color: 'var(--ink-2)' }
+                      }
+                    >
+                      {user.role.replace('_', ' ')}
+                    </span>
+                  </td>
+                  <td className="text-[12px] text-ink-3">
+                    {user.lastLoginAt ? relative(user.lastLoginAt) : 'never'}
+                  </td>
+                  <td className="text-[12px]">{user.isActive ? 'Active' : 'Off'}</td>
+                  <td>
+                    <span className="flex gap-1">
+                      <button
+                        className="btn btn-sm"
+                        onClick={() => resetPassword.mutate(user.id)}
+                        disabled={resetPassword.isPending}
+                      >
+                        Reset password
+                      </button>
+                      <button
+                        className="btn btn-sm"
+                        onClick={() => setUserActive.mutate({ userId: user.id, isActive: !user.isActive })}
+                      >
+                        {user.isActive ? 'Disable' : 'Enable'}
+                      </button>
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       {creating ? (
         <CreateUserModal

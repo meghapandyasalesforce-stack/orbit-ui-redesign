@@ -555,12 +555,7 @@ function TenantPanel({ organizationId }: { organizationId: string }) {
     <div className="flex flex-col gap-4">
       {toast}
 
-      <div>
-        <h2 className="text-[16px] font-semibold">{data.name}</h2>
-        <p className="mt-0.5 text-[12px] text-ink-3">
-          Which backend each project writes to, and the client orgs behind them.
-        </p>
-      </div>
+      <h1 className="text-[19px] font-semibold">{data.name}</h1>
 
       <Tabs
         active={tab}
@@ -577,12 +572,9 @@ function TenantPanel({ organizationId }: { organizationId: string }) {
       ) : null}
 
       {tab === 'storage' ? (
-        <section className="flex flex-col gap-3" aria-labelledby="project-routing-title">
-          <div className={styles.clientOrgsHeader}>
-            <div>
-              <h3 id="project-routing-title" className="text-[16px] font-semibold">Project data routing</h3>
-              <p className="mt-1 text-[13px] text-ink-3">Choose where each project stores its records.</p>
-            </div>
+        <section className="card min-w-0" aria-labelledby="project-routing-title">
+          <div className={styles.routingToolbar}>
+            <h2 id="project-routing-title" className="text-[15px] font-semibold">Project data routing</h2>
             <dl className={styles.routingSummary}>
               <div>
                 <dt>Orbit</dt>
@@ -599,9 +591,9 @@ function TenantPanel({ organizationId }: { organizationId: string }) {
             </dl>
           </div>
           {data.projects.length === 0 ? (
-            <p className="card p-4 text-[13px] text-ink-3">This workspace has no projects to route.</p>
+            <p className="border-t p-4 text-[13px] text-ink-3">This workspace has no projects to route.</p>
           ) : (
-            <div className="card overflow-x-auto">
+            <div className={styles.routingScroll}>
               <table className={`table ${styles.routingTable}`}>
                 <colgroup>
                   <col className={styles.routingKey} />
@@ -672,14 +664,14 @@ function TenantPanel({ organizationId }: { organizationId: string }) {
         <section className="flex flex-col gap-3" aria-labelledby="client-orgs-title">
           <div className={styles.clientOrgsHeader}>
             <div>
-              <h3 id="client-orgs-title" className="text-[16px] font-semibold">
+              <h2 id="client-orgs-title" className="text-[15px] font-semibold">
                 {data.connections.length ? 'Client org connections' : 'No client orgs connected'}
-              </h3>
+              </h2>
               <p className="mt-1 text-[13px] text-ink-3">
                 Connect Salesforce Marketing Cloud or Sales Cloud to use it as a project’s storage backend.
               </p>
             </div>
-            <button className="btn btn-primary" onClick={() => setCreating(true)}>
+            <button className="btn btn-sm btn-primary" onClick={() => setCreating(true)}>
               + Connect a client org
             </button>
           </div>
