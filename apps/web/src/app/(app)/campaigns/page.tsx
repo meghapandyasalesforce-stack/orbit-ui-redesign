@@ -42,6 +42,14 @@ export default function CampaignsPage() {
     queryFn: () => api<Campaign[]>('/campaigns'),
   });
 
+  const campaigns = data ?? [];
+  const campaignTotals = [
+    ['All campaigns', campaigns.length],
+    ['Scheduled', campaigns.filter(({ status }) => status === 'SCHEDULED').length],
+    ['Drafts', campaigns.filter(({ status }) => status === 'DRAFT').length],
+    ['Completed', campaigns.filter(({ status }) => status === 'COMPLETED').length],
+  ] as const;
+
   return (
     <div className={styles.page}>
       {toast}
@@ -60,11 +68,19 @@ export default function CampaignsPage() {
         ) : null}
       </header>
 
+      {campaigns.length > 0 ? (
+        <dl className={styles.overview} aria-label="Campaign status overview">
+          {campaignTotals.map(([label, total]) => (
+            <div key={label}><dt>{label}</dt><dd>{total}</dd></div>
+          ))}
+        </dl>
+      ) : null}
+
       {isLoading ? (
         <Loading rows={4} />
       ) : isError ? (
         <ErrorNote message="Could not load campaigns." />
-      ) : (data?.length ?? 0) === 0 ? (
+      ) : campaigns.length === 0 ? (
         <EmptyState
           title="No campaigns yet"
           hint="A campaign pairs an approved template with a contact list, and shows you exactly who it would reach before anything goes out."
@@ -73,10 +89,9 @@ export default function CampaignsPage() {
         <section className={styles.register} aria-labelledby="campaign-register">
           <div className={styles.registerHeading}>
             <h2 id="campaign-register">Campaign register</h2>
-            <span>{data?.length} {data?.length === 1 ? 'campaign' : 'campaigns'}</span>
           </div>
           <ul className={styles.campaigns} aria-label="Campaigns">
-            {(data ?? []).map((campaign) => {
+            {campaigns.map((campaign) => {
               const tone = STATUS_TONE[campaign.status];
               const stats = campaign.stats ?? {};
               const sent = Object.entries(stats)
