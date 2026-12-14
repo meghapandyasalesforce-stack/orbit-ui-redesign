@@ -13,7 +13,6 @@ interface TenantSummary {
   isActive: boolean;
   counts: { users: number; projects: number; contacts: number; communications: number };
   connections: { id: string; name: string; status: string; isDegraded: boolean }[];
-  projects: { dataResidency: string; connectionId: string | null }[];
   warnings: string[];
 }
 
@@ -49,11 +48,9 @@ interface AuditRow {
 export function ConsoleOverview({
   tenants,
   onOpen,
-  onOpenRouting,
 }: {
   tenants: TenantSummary[];
   onOpen: (id: string) => void;
-  onOpenRouting: (id: string) => void;
 }) {
   const totals = tenants.reduce(
     (sum, tenant) => ({
@@ -65,17 +62,6 @@ export function ConsoleOverview({
     }),
     { users: 0, projects: 0, contacts: 0, messages: 0, orgs: 0 },
   );
-
-  const projects = tenants.flatMap((tenant) => tenant.projects);
-  const orbitCount = projects.filter((project) => project.dataResidency === 'NATIVE').length;
-  const assignedCount = projects.filter(
-    (project) => project.dataResidency !== 'NATIVE' && project.connectionId !== null,
-  ).length;
-  const routing = [
-    { label: 'Stored in Orbit', count: orbitCount },
-    { label: 'Client org assigned', count: assignedCount },
-    { label: 'Needs a client org', count: projects.length - orbitCount - assignedCount },
-  ];
 
   const suspended = tenants.filter((tenant) => tenant.isActive === false);
   const needsAttention = tenants.filter((tenant) => tenant.warnings.length > 0);
@@ -105,40 +91,6 @@ export function ConsoleOverview({
         <Tile value={totals.contacts} label="Contacts" />
         <Tile value={totals.messages} label="Messages" />
       </dl>
-
-      <section className={styles.panel} aria-labelledby="routing-chart-title">
-        <div className={styles.chartHeader}>
-          <h2 id="routing-chart-title" className={styles.sectionTitle}>Project routing</h2>
-          {tenants.length === 1 ? (
-            <button type="button" className="btn btn-sm" onClick={() => onOpenRouting(tenants[0].id)}>
-              View project routing
-            </button>
-          ) : (
-            <select
-              className={`select ${styles.chartPicker}`}
-              aria-label="View project routing for a workspace"
-              value=""
-              onChange={(event) => onOpenRouting(event.target.value)}
-            >
-              <option value="" disabled>View project routing</option>
-              {tenants.map((tenant) => <option key={tenant.id} value={tenant.id}>{tenant.name}</option>)}
-            </select>
-          )}
-        </div>
-        <dl className={styles.routingChart}>
-          {routing.map(({ label, count }) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>
-                <span className={styles.chartTrack} aria-hidden="true">
-                  <span style={{ width: `${100 * count / Math.max(1, projects.length)}%` }} />
-                </span>
-                <span>{count}</span>
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </section>
 
       {tenants.length > 0 ? (
         <section className={styles.panel} aria-labelledby="workspace-directory">

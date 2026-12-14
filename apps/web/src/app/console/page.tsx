@@ -146,13 +146,9 @@ function ConsoleLogin() {
   );
 }
 
-type TenantTab = 'account' | 'storage' | 'orgs';
-
 function ConsoleShell() {
   const { operator, clear } = useConsoleStore();
-  const [selection, setSelection] = useState<{ id: string; tab: TenantTab } | null>(null);
-  const selected = selection?.id ?? null;
-  const selectWorkspace = (id: string | null) => setSelection(id ? { id, tab: 'account' } : null);
+  const [selected, setSelected] = useState<string | null>(null);
   const [creatingTenant, setCreatingTenant] = useState(false);
   const [operators, setOperators] = useState(false);
 
@@ -198,7 +194,7 @@ function ConsoleShell() {
                 <select
                   className="select"
                   value={selected ?? ''}
-                  onChange={(event) => selectWorkspace(event.target.value || null)}
+                  onChange={(event) => setSelected(event.target.value || null)}
                 >
                   <option value="">All workspaces · Overview</option>
                   {(tenants ?? []).map((tenant) => (
@@ -213,14 +209,10 @@ function ConsoleShell() {
               </button>
             </nav>
 
-            {selection ? (
-              <TenantPanel key={selection.id} organizationId={selection.id} initialTab={selection.tab} />
+            {selected ? (
+              <TenantPanel organizationId={selected} />
             ) : (tenants ?? []).length > 0 ? (
-              <ConsoleOverview
-                tenants={tenants ?? []}
-                onOpen={selectWorkspace}
-                onOpenRouting={(id) => setSelection({ id, tab: 'storage' })}
-              />
+              <ConsoleOverview tenants={tenants ?? []} onOpen={setSelected} />
             ) : (
               <div className="card flex flex-col items-start gap-3 p-6">
                 <div>
@@ -245,7 +237,7 @@ function ConsoleShell() {
       </main>
 
       {creatingTenant ? (
-        <CreateTenantModal onClose={() => setCreatingTenant(false)} onCreated={selectWorkspace} />
+        <CreateTenantModal onClose={() => setCreatingTenant(false)} onCreated={setSelected} />
       ) : null}
       {operators ? <OperatorsModal onClose={() => setOperators(false)} /> : null}
     </div>
@@ -510,10 +502,10 @@ function OperatorsModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-function TenantPanel({ organizationId, initialTab }: { organizationId: string; initialTab: TenantTab }) {
+function TenantPanel({ organizationId }: { organizationId: string }) {
   const queryClient = useQueryClient();
   const { toast, success, failure } = useToast();
-  const [tab, setTab] = useState<TenantTab>(initialTab);
+  const [tab, setTab] = useState<'account' | 'storage' | 'orgs'>('account');
   const [editing, setEditing] = useState<TenantDetail['connections'][number] | null>(null);
   const [creating, setCreating] = useState(false);
   const [routing, setRouting] = useState<TenantDetail['projects'][number] | null>(null);
