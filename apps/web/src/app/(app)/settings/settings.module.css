@@ -574,27 +574,30 @@
 }
 
 .messaging {
+  display: grid;
+  min-width: 0;
+  align-items: start;
+  gap: 12px;
+}
+
+.messagingIntro,
+.messagingLinks {
   min-width: 0;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: var(--surface);
 }
 
 .messagingIntro {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
+  display: grid;
+  justify-items: start;
+  gap: 12px;
   padding: clamp(13px, 2vw, 22px);
-  border-start-start-radius: inherit;
-  border-start-end-radius: inherit;
-  background: var(--accent-soft);
+  background: linear-gradient(130deg, var(--surface), var(--accent-soft));
 }
 
 .messagingIntro h2 {
   color: var(--accent);
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
 }
 
@@ -603,47 +606,56 @@
   margin-top: 4px;
   color: var(--ink-2);
   font-size: 13px;
+  line-height: 1.5;
 }
 
-.messagingLinks li {
+.messagingLinks {
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.messagingLinks li + li {
   border-top: 1px solid var(--line);
 }
 
 .messagingLinks a {
-  display: flex;
+  display: grid;
   min-width: 0;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
-  height: 100%;
-  padding: 12px clamp(13px, 2vw, 22px);
+  padding: 9px clamp(10px, 2vw, 18px);
 }
 
 .messagingLinks a:is(:hover, :focus-visible) {
   background: var(--surface-2);
 }
 
-.messagingLinks a > span {
+.messagingLinks a:focus-visible {
+  outline-offset: -2px;
+}
+
+.messagingIcon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--accent-soft);
   color: var(--accent);
-  font-size: 16px;
+}
+
+.messagingArrow,
+.messagingLinks strong {
+  color: var(--accent);
 }
 
 .messagingLinks strong {
-  color: var(--accent);
   font-size: 14px;
 }
 
-@container (min-width: 42rem) {
-  .messagingLinks ul {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .messagingLinks li:nth-child(even) {
-    border-inline-start: 1px solid var(--line);
-  }
-
-  .messagingLinks li:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
+@container (min-width: 44rem) {
+  .messaging:has(.messagingLinks) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   }
 }
