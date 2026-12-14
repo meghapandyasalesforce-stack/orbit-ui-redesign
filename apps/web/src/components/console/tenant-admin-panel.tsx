@@ -4,8 +4,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ApiError } from '@/lib/api';
 import { consoleApi } from '@/lib/console-api';
-import { relative } from '@/lib/format';
+import { initials, relative } from '@/lib/format';
 import { ConfirmDialog, ErrorNote, Field, Loading, Modal, useToast } from '../ui';
+
+import { ConsoleIcon } from './console-icon';
+import styles from './tenant-admin-panel.module.css';
 
 type PlanTier = 'TRIAL' | 'STANDARD' | 'ENTERPRISE';
 type UserRole = 'ADMIN' | 'PROJECT_MANAGER' | 'TEAM_LEAD' | 'DEVELOPER' | 'MARKETING' | 'AGENT' | 'VIEWER';
@@ -140,11 +143,12 @@ export function TenantAdminPanel({
     <div className="flex flex-col gap-4">
       {toast}
 
-      <div className="grid gap-3 md:grid-cols-3">
-        <div className="card p-3.5">
-          <p className="label">Plan</p>
+      <div className={styles.summary}>
+        <div className={styles.summaryCard}>
+          <h2 className={styles.cardTitle}><ConsoleIcon name="layers" />Plan</h2>
           <select
-            className="select mt-1.5"
+            className={`select ${styles.planSelect}`}
+            aria-label="Workspace plan"
             value={tenant.plan}
             onChange={(event) => setPlan.mutate(event.target.value as PlanTier)}
           >
@@ -157,8 +161,8 @@ export function TenantAdminPanel({
           </p>
         </div>
 
-        <div className="card p-3.5">
-          <p className="label">Admin seats</p>
+        <div className={styles.summaryCard}>
+          <h2 className={styles.cardTitle}><ConsoleIcon name="orgs" />Admin seats</h2>
           <p
             className="figure mt-1.5 text-[20px] font-semibold"
             style={{ color: adminSeatsFull ? 'var(--amber)' : 'var(--ink)' }}
@@ -170,11 +174,11 @@ export function TenantAdminPanel({
           </p>
         </div>
 
-        <div className="card p-3.5">
-          <p className="label">Status</p>
+        <div className={styles.summaryCard}>
+          <h2 className={styles.cardTitle}><ConsoleIcon name="pulse" />Status</h2>
           <p
-            className="mt-1.5 text-[15px] font-semibold"
-            style={{ color: tenant.isActive ? 'var(--green)' : 'var(--red)' }}
+            className={styles.status}
+            data-active={tenant.isActive}
           >
             {tenant.isActive ? 'Active' : 'Suspended'}
           </p>
@@ -194,37 +198,42 @@ export function TenantAdminPanel({
         </div>
       </div>
 
-      <section className="card min-w-0" aria-labelledby="console-people-title">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5">
-          <h2 id="console-people-title" className="text-[15px] font-semibold">People</h2>
+      <section className={styles.people} aria-labelledby="console-people-title">
+        <div className={styles.peopleHeader}>
+          <h2 id="console-people-title" className={styles.cardTitle}><ConsoleIcon name="orgs" />People</h2>
           <div className="flex flex-wrap gap-2">
             <button className="btn btn-sm btn-primary" onClick={() => setCreating(true)}>
-              + Add user
+              <ConsoleIcon name="plus" />Add user
             </button>
             <button className="btn btn-sm" onClick={() => setSupport(true)}>
               Open support session
             </button>
           </div>
         </div>
-        <div className="overflow-x-auto rounded-b-[inherit] border-t">
-          <table className="table">
+        <div className={styles.peopleTableWrap}>
+          <table className={`table ${styles.peopleTable}`}>
             <thead>
               <tr>
                 <th>Person</th>
-                <th style={{ width: 150 }}>Role</th>
-                <th style={{ width: 120 }}>Last seen</th>
-                <th style={{ width: 90 }}>Status</th>
-                <th style={{ width: 180 }} />
+                <th>Role</th>
+                <th>Last seen</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {data.users.map((user) => (
                 <tr key={user.id} style={user.isActive ? undefined : { opacity: 0.55 }}>
-                  <td>
-                    <span className="block font-medium">{user.name}</span>
-                    <span className="block text-[11px] text-ink-3">{user.email}</span>
+                  <td className={styles.person}>
+                    <div className={styles.identity}>
+                      <span className={styles.avatar} aria-hidden="true">{initials(user.name)}</span>
+                      <div>
+                        <span className="block font-medium">{user.name}</span>
+                        <span className="block text-[11px] text-ink-3">{user.email}</span>
+                      </div>
+                    </div>
                   </td>
-                  <td>
+                  <td data-label="Role">
                     <span
                       className="badge"
                       style={
@@ -236,12 +245,12 @@ export function TenantAdminPanel({
                       {user.role.replace('_', ' ')}
                     </span>
                   </td>
-                  <td className="text-[12px] text-ink-3">
+                  <td data-label="Last seen" className="text-[12px] text-ink-3">
                     {user.lastLoginAt ? relative(user.lastLoginAt) : 'never'}
                   </td>
-                  <td className="text-[12px]">{user.isActive ? 'Active' : 'Off'}</td>
-                  <td>
-                    <span className="flex gap-1">
+                  <td data-label="Status"><span className={styles.status} data-active={user.isActive}>{user.isActive ? 'Active' : 'Off'}</span></td>
+                  <td className={styles.personActions}>
+                    <span className="flex flex-wrap gap-1">
                       <button
                         className="btn btn-sm"
                         onClick={() => resetPassword.mutate(user.id)}
