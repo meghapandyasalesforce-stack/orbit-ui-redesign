@@ -117,6 +117,43 @@ export function ConsoleOverview({
           ) : null}
 
           <section className={styles.panel}>
+            <h2 className={styles.sectionTitle}>Recent activity</h2>
+            {auditLoading ? (
+              <div className="mt-3">
+                <Loading rows={4} />
+              </div>
+            ) : auditError ? (
+              <ErrorNote message="Could not load recent activity." />
+            ) : (audit ?? []).length === 0 ? (
+              <p className={styles.empty}>No recent activity.</p>
+            ) : (
+              <ul className={styles.activity}>
+                {(audit ?? []).slice(0, 25).map((row) => (
+                  <li key={row.id}>
+                    <div>
+                      <strong>{row.action}</strong>
+                      <p>{row.organization?.name ?? 'Console'} · {row.actorLabel ?? row.actor?.name ?? 'System'}</p>
+                    </div>
+                    <time dateTime={row.createdAt}>{relative(row.createdAt)}</time>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+        <div className={styles.column}>
+          <section className={styles.summary} aria-labelledby="workspace-totals-title">
+            <h2 id="workspace-totals-title" className={styles.sectionTitle}>Workspace totals</h2>
+            <dl className={styles.metrics} aria-label="Workspace totals">
+              <Tile value={tenants.length} label="Workspaces" />
+              <Tile value={totals.orgs} label="Client orgs" />
+              <Tile value={totals.projects} label="Projects" />
+              <Tile value={totals.users} label="People" />
+              <Tile value={totals.contacts} label="Contacts" />
+              <Tile value={totals.messages} label="Messages" />
+            </dl>
+          </section>
+          <section className={styles.panel}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className={styles.sectionTitle}>Needs attention</h2>
@@ -207,41 +244,7 @@ export function ConsoleOverview({
             ) : null}
           </section>
         </div>
-        <section className={styles.summary} aria-labelledby="workspace-totals-title">
-          <h2 id="workspace-totals-title" className={styles.sectionTitle}>Workspace totals</h2>
-          <dl className={styles.metrics} aria-label="Workspace totals">
-            <Tile value={tenants.length} label="Workspaces" />
-            <Tile value={totals.orgs} label="Client orgs" />
-            <Tile value={totals.projects} label="Projects" />
-            <Tile value={totals.users} label="People" />
-            <Tile value={totals.contacts} label="Contacts" />
-            <Tile value={totals.messages} label="Messages" />
-          </dl>
-        </section>
       </div>
-
-      <section className={styles.panel}>
-        <h2 className={styles.sectionTitle}>Recent activity</h2>
-        {auditLoading ? (
-          <div className="mt-3">
-            <Loading rows={4} />
-          </div>
-        ) : auditError ? (
-          <ErrorNote message="Could not load recent activity." />
-        ) : (audit ?? []).length === 0 ? (
-          <p className={styles.empty}>No recent activity.</p>
-        ) : (
-          <ul className={styles.activity}>
-            {(audit ?? []).slice(0, 25).map((row) => (
-              <li key={row.id}>
-                <strong>{row.action}</strong>
-                <p>{row.organization?.name ?? 'Console'} · {row.actorLabel ?? row.actor?.name ?? 'System'}</p>
-                <time dateTime={row.createdAt}>{relative(row.createdAt)}</time>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
 
       {tenants.length === 0 ? (
         <EmptyState
