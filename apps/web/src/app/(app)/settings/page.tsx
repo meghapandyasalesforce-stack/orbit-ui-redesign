@@ -119,8 +119,10 @@ function MessagingPanel() {
     <nav className={styles.messagingLinks} aria-label="Client messaging tools">
       {can('tasks.read') ? (
         <section className={styles.messagingFeature} aria-labelledby="send-from-task">
-          <h2 id="send-from-task">Send from a task</h2>
-          <p>Send email or WhatsApp and follow delivery on the task timeline.</p>
+          <div>
+            <h2 id="send-from-task">Send from a task</h2>
+            <p>Send email or WhatsApp and follow delivery on the task timeline.</p>
+          </div>
           <Link href="/tasks" className={styles.messagingTaskLink}>Go to tasks <span aria-hidden="true">→</span></Link>
         </section>
       ) : null}
