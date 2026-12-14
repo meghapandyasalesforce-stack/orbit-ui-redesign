@@ -201,23 +201,31 @@
   }
 
   .workspaceCounts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-    padding-block: 8px;
-    border-block: 1px solid var(--line);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+    padding: 7px 3px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    text-align: center;
   }
 
   .workspaceCounts > div {
-    display: flex;
-    align-items: baseline;
-    gap: 4px;
+    display: grid;
+    align-content: start;
+    gap: 2px;
     padding: 0;
     background: transparent;
   }
 
+  .workspaceCounts dt {
+    font-size: 11px;
+    line-height: 1.2;
+  }
+
   .workspaceCounts dd {
-    font-size: 13px;
+    grid-row: 1;
+    font-size: 15px;
+    line-height: 1.2;
   }
 
   .workspace > button {
