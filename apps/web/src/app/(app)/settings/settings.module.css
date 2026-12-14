@@ -556,3 +556,15 @@
     gap: 6px;
   }
 }
+
+@media (min-width: 64rem) {
+  :global(main):has(> .page > .workflow) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .page:has(> .workflow) {
+    flex: 1;
+    grid-template-rows: auto auto minmax(min-content, 1fr);
+  }
+}
