@@ -118,6 +118,12 @@ export default function ProjectsPage() {
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
+        <select className="select" aria-label="Project status" value={status} onChange={(event) => setStatus(event.target.value)}>
+          <option value="">Any status</option>
+          {Object.keys(STATUS_TONE).map((option) => (
+            <option key={option} value={option}>{option.replace('_', ' ')}</option>
+          ))}
+        </select>
         <div role="group" aria-label="Common statuses" className={styles.segments}>
           {QUICK_STATUSES.map(({ value, label }) => (
             <button key={value} type="button" aria-pressed={status === value} onClick={() => setStatus(value)}>
@@ -125,12 +131,6 @@ export default function ProjectsPage() {
             </button>
           ))}
         </div>
-        <select className="select" aria-label="Project status" value={status} onChange={(event) => setStatus(event.target.value)}>
-          <option value="">Any status</option>
-          {Object.keys(STATUS_TONE).map((option) => (
-            <option key={option} value={option}>{option.replace('_', ' ')}</option>
-          ))}
-        </select>
       </section>
 
       {isLoading ? (

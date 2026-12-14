@@ -110,6 +110,7 @@
 
 .filters {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(46%);
   gap: 8px;
   padding: 8px;
   border: 1px solid var(--line);
@@ -131,6 +132,7 @@
 }
 
 .segments {
+  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 3px;
@@ -454,16 +456,6 @@
   }
 }
 
-@container (min-width: 430px) and (width < 660px) {
-  .filters {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .filters input {
-    grid-column: 1 / -1;
-  }
-}
-
 @container (min-width: 560px) {
   .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -472,7 +464,11 @@
 
 @container (min-width: 660px) {
   .filters {
-    grid-template-columns: minmax(0, 1fr) minmax(225px, auto) auto;
+    grid-template-columns: minmax(0, 1fr) auto minmax(225px, auto);
+  }
+
+  .segments {
+    grid-column: auto;
   }
 
   .leadRow {
