@@ -244,7 +244,7 @@ function ProfilePanel() {
   const mismatch = form.newPassword.length > 0 && form.newPassword !== form.confirm;
 
   return (
-    <div className={styles.panels}>
+    <div className={styles.profileLayout}>
       {toast}
 
       <section className={styles.profileCard} aria-labelledby="settings-account">
@@ -271,7 +271,7 @@ function ProfilePanel() {
 
       <section className={styles.profileCard} aria-labelledby="settings-password">
         <h2 id="settings-password">Change password</h2>
-        <div className="mt-3 flex flex-col gap-3">
+        <div className={styles.passwordFields}>
           {error ? <ErrorNote message={error} /> : null}
           <Field label="Current password">
             <input

@@ -7,14 +7,14 @@
 }
 
 .header {
-  padding: clamp(14px, 2vw, 24px);
+  padding: clamp(12px, 1.4vw, 18px);
   border: 1px solid var(--line);
   border-radius: 16px;
   background: linear-gradient(120deg, var(--surface), var(--surface-2));
 }
 
 .header h1 {
-  font-size: clamp(24px, 3vw, 32px);
+  font-size: clamp(23px, 2.4vw, 28px);
   font-weight: 750;
   line-height: 1.2;
 }
@@ -248,11 +248,40 @@
   }
 }
 
-.profileCard {
-  padding: clamp(14px, 2vw, 22px);
+.profileLayout {
+  display: grid;
+  width: min(100%, 64rem);
+  margin-inline: auto;
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--surface);
+}
+
+.profileCard {
+  min-width: 0;
+  padding: clamp(13px, 1.8vw, 20px);
+}
+
+.profileCard + .profileCard {
+  border-top: 1px solid var(--line);
+}
+
+.passwordFields {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 10px;
+}
+
+@container (min-width: 46rem) {
+  .profileLayout {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+
+  .profileCard + .profileCard {
+    border-top: 0;
+    border-inline-start: 1px solid var(--line);
+  }
 }
 
 .profileCard h2 {
