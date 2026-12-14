@@ -49,12 +49,13 @@ export default function SettingsPage() {
       </header>
 
       <Tabs<TabKey> className={styles.tabs} active={tab} onChange={setTab} tabs={tabs} />
-      <label className={styles.sectionPicker}>
-        <span>Section</span>
-        <select className="select" value={tab} onChange={(event) => setTab(event.target.value as TabKey)}>
-          {tabs.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
-        </select>
-      </label>
+      <nav className={styles.mobileTabs} aria-label="Settings sections">
+        {tabs.map(({ key, label }) => (
+          <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)}>
+            {key === 'organization' ? 'Org' : key === 'messaging' ? 'Messaging' : label}
+          </button>
+        ))}
+      </nav>
 
       {tab === 'setup' ? <SetupWizard /> : null}
       {tab === 'profile' ? <ProfilePanel /> : null}
@@ -183,7 +184,16 @@ function SetupWizard() {
         <h2 id="setup-progress">Workspace setup</h2>
         <div className={styles.progressSummary}>
           <p><strong>{done} of {steps.length}</strong> steps complete</p>
-          <progress aria-label="Workspace setup progress" max={steps.length} value={done} />
+          <div
+            className={styles.progressTrack}
+            role="progressbar"
+            aria-label="Workspace setup progress"
+            aria-valuemin={0}
+            aria-valuemax={steps.length}
+            aria-valuenow={done}
+          >
+            <span style={{ width: `${(done / steps.length) * 100}%` }} />
+          </div>
         </div>
       </header>
 
