@@ -3,7 +3,8 @@
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
-import { BarSeries, ProportionBar, RangePicker, StatTile } from '@/components/charts';
+import { BarSeries, DASHBOARD_RANGES, RangePicker } from '@/components/charts';
+import { ConsoleIcon, type ConsoleIconName } from '@/components/console/console-icon';
 import { Avatar, Loading } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
@@ -91,7 +92,7 @@ export default function DashboardPage() {
       <header className={styles.hero}>
         <div className="min-w-0">
           <h1 className={styles.title}>
-            {greeting()}{firstName ? `, ${firstName}` : ''}
+            {greeting()}{firstName ? <>, <span>{firstName}</span></> : null} <span aria-hidden="true">👋</span>
           </h1>
           <p className={styles.scope}>
             {summary?.range.label && `${summary.range.label} · `}
@@ -128,29 +129,30 @@ export default function DashboardPage() {
       ) : (
         <>
           <section aria-label="Work overview" className={styles.metrics}>
-            <StatTile label="Open tasks" value={summary.work.openTasks} />
-            <StatTile
-              label="Overdue"
-              value={summary.work.overdueTasks}
-              tone={summary.work.overdueTasks > 0 ? 'bad' : 'good'}
-            />
-            <StatTile label="Due today" value={summary.work.dueToday} tone={summary.work.dueToday > 0 ? 'warn' : 'default'} />
-            <StatTile label="Assigned to me" value={summary.work.assignedToMe} />
-            <StatTile label="Completed" value={summary.work.completedTasks} tone="good" hint={summary.range.label} />
-            <StatTile label="Active sprints" value={summary.work.activeSprints} />
-            <StatTile label="Projects" value={summary.work.activeProjects} hint={`${summary.work.projects} total`} />
+            <DashboardMetric label="Open tasks" value={summary.work.openTasks} icon="tasks" />
+            <DashboardMetric label="Overdue" value={summary.work.overdueTasks} icon="warning" tone="overdue" />
+            <DashboardMetric label="Due today" value={summary.work.dueToday} icon="calendar" tone="today" />
+            <DashboardMetric label="Assigned to me" value={summary.work.assignedToMe} icon="person" tone="assigned" />
+            <DashboardMetric label="Completed" value={summary.work.completedTasks} icon="check" tone="completed" hint={summary.range.label} />
+            <DashboardMetric label="Projects" value={summary.work.activeProjects} icon="layers" hint={`${summary.work.projects} total`} />
           </section>
 
           <section className={styles.insights}>
             <div className={styles.panel}>
               <div className={styles.panelHeader}>
-                <h2>Throughput</h2>
-                <span className={styles.rangeLabel}>{summary.range.label}</span>
+                <h2 className={styles.chartTitle}><span><ConsoleIcon name="chart" /></span>Throughput</h2>
+                <select className={`select ${styles.chartRange}`} aria-label="Throughput date range" value={range}
+                  onChange={(event) => setRange(event.target.value)}>
+                  {DASHBOARD_RANGES.map(([key, label]) => (
+                    <option key={key} value={key}>{key === 'today' ? label : `Last ${label}`}</option>
+                  ))}
+                </select>
               </div>
               {trends && hasActivity ? (
                 <BarSeries
                   data={trends.buckets}
-                  height={156}
+                  height={180}
+                  showValueAxis
                   formatDateLabel={formatChartDate}
                   series={[
                     { key: 'created', label: 'Created', color: 'var(--line-strong)' },
@@ -167,15 +169,9 @@ export default function DashboardPage() {
             </div>
 
             <div className={styles.panel}>
-              <h2 className={styles.panelTitle}>Work by status</h2>
+              <h2 className={`${styles.panelTitle} ${styles.chartTitle}`}><span><ConsoleIcon name="layers" /></span>Work by status</h2>
               {breakdown ? (
-                <ProportionBar
-                  segments={breakdown.byStatus.map((row) => ({
-                    label: row.label,
-                    value: row.count,
-                    color: row.extra?.color ?? 'var(--ink-3)',
-                  }))}
-                />
+                <StatusDonut rows={breakdown.byStatus} />
               ) : (
                 <p className="text-sm text-ink-3">{breakdownMessage}</p>
               )}
@@ -251,6 +247,57 @@ export default function DashboardPage() {
           ) : null}
         </>
       )}
+    </div>
+  );
+}
+
+function DashboardMetric({ label, value, icon, tone, hint }: {
+  label: string;
+  value: number;
+  icon: ConsoleIconName;
+  tone?: 'overdue' | 'today' | 'assigned' | 'completed';
+  hint?: string;
+}) {
+  return (
+    <div className={styles.metricCard} data-tone={tone}>
+      <span className={styles.metricIcon}><ConsoleIcon name={icon} /></span>
+      <div className={styles.metricCopy}>
+        <strong>{value}</strong>
+        <span>{label}</span>
+        {hint ? <small>{hint}</small> : null}
+      </div>
+    </div>
+  );
+}
+
+function StatusDonut({ rows }: { rows: Breakdown['byStatus'] }) {
+  const total = rows.reduce((sum, row) => sum + row.count, 0);
+  let offset = 0;
+  const segments = rows.map((row) => {
+    const color = row.extra?.color ?? 'var(--ink-3)';
+    const start = offset;
+    const share = total ? 100 * row.count / total : 0;
+    offset += share;
+    return { ...row, color, share, stop: `${color} ${start}% ${offset}%` };
+  });
+  const stops = segments.filter((segment) => segment.count > 0).map((segment) => segment.stop);
+  if (total === 0) return <p className="text-sm text-ink-3">Nothing yet</p>;
+
+  return (
+    <div className={styles.statusChart}>
+      <div className={styles.donut} style={{ background: `conic-gradient(${stops.join(', ')})` }}>
+        <span><strong>{total}</strong>Tasks</span>
+      </div>
+      <ul aria-label="Task status breakdown" className={styles.statusList}>
+        {segments.map(({ key, label, color, count, share }) => (
+          <li key={key}>
+            <span aria-hidden="true" style={{ background: color }} />
+            <span>{label}</span>
+            <strong>{count}</strong>
+            <span>{Math.round(share)}%</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

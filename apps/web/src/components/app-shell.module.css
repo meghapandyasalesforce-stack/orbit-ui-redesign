@@ -208,3 +208,67 @@
     min-height: 44px;
   }
 }
+
+.searchButton svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.dashboardShell .sidebar {
+  border-color: transparent;
+  background: radial-gradient(ellipse at bottom right, #0b6267, transparent 55%), #04393e;
+  color: #f2fbfb;
+}
+
+.dashboardShell .brand {
+  border-color: #146068;
+  background: #032f34;
+}
+
+.dashboardShell .brandText p:last-child,
+.dashboardShell .caption,
+.dashboardShell .shortcuts {
+  color: #c5e2e3;
+}
+
+.dashboardShell .shortcuts,
+.dashboardShell .rail .group + .group {
+  border-color: #24646a;
+}
+
+.dashboardShell .destination,
+.dashboardShell .glyph,
+.dashboardShell .destination[aria-current='page'] .glyph {
+  background: transparent;
+  color: #f2fbfb;
+}
+
+.dashboardShell .destination:is(:hover, :focus-visible, [aria-current='page']) {
+  background: #116b72;
+  color: #fff;
+}
+
+.dashboardShell .destination[aria-current='page']::before {
+  content: none;
+}
+
+.dashboardShell .searchButton {
+  height: 38px;
+  border-color: var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.dashboardShell .createButton {
+  min-height: 32px;
+  padding-inline: 12px;
+  border-radius: 999px;
+  background: linear-gradient(#218d8a, #075b65);
+}
+
+@media (min-width: 80rem) {
+  .dashboardShell .searchButton {
+    max-width: min(37rem, 55%);
+  }
+}

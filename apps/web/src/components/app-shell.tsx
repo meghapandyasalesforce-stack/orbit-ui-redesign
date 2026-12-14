@@ -12,6 +12,7 @@ import type { Notification } from '@/lib/types';
 import { Avatar } from './ui';
 import { GlobalSearch } from './global-search';
 import { QuickCreate } from './quick-create';
+import { ConsoleIcon } from './console/console-icon';
 import styles from './app-shell.module.css';
 
 interface NavItem {
@@ -118,7 +119,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen">
+    <div className={clsx("flex min-h-screen", pathname === "/dashboard" && styles.dashboardShell)}>
       {sidebarOpen ? (
         <button
           type="button"
@@ -198,16 +199,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <button
-            className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-lg border bg-surface-2 px-3 text-[13px] text-ink-3 hover:bg-surface-2 md:max-w-md"
+            className={clsx("flex h-8 min-w-0 flex-1 items-center gap-2 rounded-lg border bg-surface-2 px-3 text-[13px] text-ink-3 hover:bg-surface-2 md:max-w-md", styles.searchButton)}
             onClick={() => setSearchOpen(true)}
           >
-            <span>⌕</span>
+            {pathname === '/dashboard' ? <ConsoleIcon name="search" /> : <span>⌕</span>}
             <span className="truncate">Search issues, contacts, messages…</span>
             <kbd className="figure ml-auto hidden text-[10px] md:inline">/</kbd>
           </button>
 
           <div className="ml-auto flex items-center gap-1.5">
-            <button className="btn btn-primary btn-sm" onClick={() => setCreateOpen(true)}>
+            <button className={`btn btn-primary btn-sm ${styles.createButton}`} onClick={() => setCreateOpen(true)}>
               + Create
             </button>
             <NotificationBell />

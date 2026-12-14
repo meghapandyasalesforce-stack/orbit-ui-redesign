@@ -53,16 +53,25 @@ export function BarSeries({
   height = 120,
   series,
   formatDateLabel,
+  showValueAxis = false,
 }: {
   data: Record<string, number | string>[];
   height?: number;
+  showValueAxis?: boolean;
   formatDateLabel?: (value: string) => string;
   series: { key: string; label: string; color: string }[];
 }) {
-  const max = Math.max(
+  const peak = Math.max(
     1,
     ...data.flatMap((row) => series.map((s) => Number(row[s.key] ?? 0))),
   );
+  const roughStep = peak / 4;
+  const magnitude = 10 ** Math.floor(Math.log10(roughStep));
+  const step = Math.max(1, ([1, 2, 5, 10].find((factor) => factor * magnitude >= roughStep) ?? 10) * magnitude);
+  const max = showValueAxis ? Math.ceil(peak / step) * step : peak;
+  const grid = showValueAxis
+    ? Array.from({ length: Math.round(max / step) + 1 }, (_, index) => index * step / max)
+    : [0.25, 0.5, 0.75];
   const barGroupWidth = 100 / Math.max(1, data.length);
   const labelIndices = [...new Set([0, Math.floor((data.length - 1) / 2), data.length - 1])];
   const dateLabels = formatDateLabel
@@ -74,43 +83,50 @@ export function BarSeries({
 
   return (
     <div>
-      <svg width="100%" height={height} role="img" aria-label="Bar chart" preserveAspectRatio="none">
-        {[0.25, 0.5, 0.75].map((fraction) => (
-          <line
-            key={fraction}
-            x1="0"
-            x2="100%"
-            y1={height * fraction}
-            y2={height * fraction}
-            stroke="var(--line)"
-            strokeDasharray="3 3"
-          />
-        ))}
-        {data.map((row, index) => (
-          <g key={index}>
-            {series.map((s, seriesIndex) => {
-              const value = Number(row[s.key] ?? 0);
-              const barHeight = (value / max) * (height - 8);
-              const width = barGroupWidth / series.length;
-              return (
-                <rect
-                  key={s.key}
-                  x={`${index * barGroupWidth + seriesIndex * width + width * 0.12}%`}
-                  y={height - barHeight}
-                  width={`${width * 0.76}%`}
-                  height={Math.max(value > 0 ? 2 : 0, barHeight)}
-                  fill={s.color}
-                  rx="1.5"
-                >
-                  <title>{`${row.date ?? index} · ${s.label}: ${value}`}</title>
-                </rect>
-              );
-            })}
-          </g>
-        ))}
-      </svg>
+      <div className="flex items-stretch gap-2">
+        {showValueAxis ? (
+          <div aria-hidden="true" className="flex w-7 shrink-0 flex-col-reverse justify-between text-right text-[11px] text-ink-3">
+            {grid.map((fraction) => <span key={fraction}>{Math.round(fraction * max * 10) / 10}</span>)}
+          </div>
+        ) : null}
+        <svg className="min-w-0 flex-1" width="100%" height={height} role="img" aria-label="Bar chart" preserveAspectRatio="none">
+          {grid.map((fraction) => (
+            <line
+              key={fraction}
+              x1="0"
+              x2="100%"
+              y1={height - height * fraction}
+              y2={height - height * fraction}
+              stroke="var(--line)"
+              strokeDasharray="3 3"
+            />
+          ))}
+          {data.map((row, index) => (
+            <g key={index}>
+              {series.map((s, seriesIndex) => {
+                const value = Number(row[s.key] ?? 0);
+                const barHeight = (value / max) * (showValueAxis ? height : height - 8);
+                const width = barGroupWidth / series.length;
+                return (
+                  <rect
+                    key={s.key}
+                    x={`${index * barGroupWidth + seriesIndex * width + width * 0.12}%`}
+                    y={height - barHeight}
+                    width={`${width * 0.76}%`}
+                    height={Math.max(value > 0 ? 2 : 0, barHeight)}
+                    fill={s.color}
+                    rx="1.5"
+                  >
+                    <title>{`${row.date ?? index} · ${s.label}: ${value}`}</title>
+                  </rect>
+                );
+              })}
+            </g>
+          ))}
+        </svg>
+      </div>
       {dateLabels.length > 0 ? (
-        <div className="figure flex justify-between border-t pt-2 text-[11px] text-ink-3">
+        <div className={`figure flex justify-between border-t pt-2 text-[11px] text-ink-3 ${showValueAxis ? "ml-9" : ""}`}>
           {dateLabels.map(({ index, label }) => <span key={index}>{label}</span>)}
         </div>
       ) : null}
@@ -245,6 +261,13 @@ export function ProportionBar({
   );
 }
 
+export const DASHBOARD_RANGES = [
+  ['today', 'Today'],
+  ['7d', '7 days'],
+  ['30d', '30 days'],
+  ['90d', '90 days'],
+] as const;
+
 export function RangePicker({
   value,
   onChange,
@@ -252,15 +275,9 @@ export function RangePicker({
   value: string;
   onChange: (range: string) => void;
 }) {
-  const options = [
-    ['today', 'Today'],
-    ['7d', '7 days'],
-    ['30d', '30 days'],
-    ['90d', '90 days'],
-  ];
   return (
     <div className="flex overflow-hidden rounded-md border">
-      {options.map(([key, label]) => (
+      {DASHBOARD_RANGES.map(([key, label]) => (
         <button
           key={key}
           type="button"
