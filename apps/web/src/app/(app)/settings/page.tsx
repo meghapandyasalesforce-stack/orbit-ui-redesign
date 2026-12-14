@@ -81,6 +81,7 @@ function MessagingPanel() {
     {
       href: '/contacts',
       title: 'Contacts',
+      group: 'Prepare messages',
       icon: 'M5 3h14v18H5z M2 7h4m-4 5h4m-4 5h4 M10 15h5 M12.5 7a2 2 0 1 1 0 4 2 2 0 0 1 0-4z',
       hint: 'Manage contacts and their consent for each channel.',
       permission: 'contacts.read',
@@ -88,6 +89,7 @@ function MessagingPanel() {
     {
       href: '/templates',
       title: 'Templates',
+      group: 'Prepare messages',
       icon: 'M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6m-6 4h6',
       hint: 'Manage reusable email and WhatsApp templates and their approvals.',
       permission: 'templates.read',
@@ -95,6 +97,7 @@ function MessagingPanel() {
     {
       href: '/communications',
       title: 'Message history',
+      group: 'Message activity',
       icon: 'M3 5h18v12H3z M3 6l9 6 9-6 M7 21h10',
       hint: 'Review sent messages and their delivery status.',
       permission: 'comms.read',
@@ -102,6 +105,7 @@ function MessagingPanel() {
     {
       href: '/whatsapp',
       title: 'WhatsApp inbox',
+      group: 'Message activity',
       icon: 'M4 4h16v12H9l-5 4z M8 9h8m-8 3h5',
       hint: 'Read and reply to customer WhatsApp messages.',
       permission: 'comms.read',
@@ -109,6 +113,7 @@ function MessagingPanel() {
     {
       href: '/campaigns',
       title: 'Campaigns',
+      group: 'Message activity',
       icon: 'M3 9h5l11-5v16l-11-5H3z M7 15l2 5 M21 9l2-1m-2 7 2 1',
       hint: 'Manage bulk sends to contact lists.',
       permission: 'campaigns.read',
@@ -119,24 +124,34 @@ function MessagingPanel() {
     <div className={styles.messaging}>
       {areas.length > 0 ? (
         <nav className={styles.messagingLinks} aria-label="Client messaging tools">
-          <ul>
-            {areas.map((area) => (
-              <li key={area.href}>
-                <Link href={area.href}>
-                  <span className={styles.messagingIcon} aria-hidden="true">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                      <path d={area.icon} />
-                    </svg>
-                  </span>
-                  <div>
-                    <strong>{area.title}</strong>
-                    <p>{area.hint}</p>
-                  </div>
-                  <span className={styles.messagingArrow} aria-hidden="true">→</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {['Prepare messages', 'Message activity'].map((group) => {
+            const items = areas.filter((area) => area.group === group);
+            if (items.length === 0) return null;
+
+            return (
+              <section key={group} className={styles.messagingGroup}>
+                <h2>{group}</h2>
+                <ul>
+                  {items.map((area) => (
+                    <li key={area.href}>
+                      <Link href={area.href}>
+                        <span className={styles.messagingIcon} aria-hidden="true">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                            <path d={area.icon} />
+                          </svg>
+                        </span>
+                        <div>
+                          <strong>{area.title}</strong>
+                          <p>{area.hint}</p>
+                        </div>
+                        <span className={styles.messagingArrow} aria-hidden="true">→</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
         </nav>
       ) : null}
 
