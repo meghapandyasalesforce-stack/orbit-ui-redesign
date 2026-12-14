@@ -401,3 +401,73 @@
   color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
+
+.organisation {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.organisationForm,
+.organisationTotals {
+  padding: clamp(13px, 1.8vw, 20px);
+}
+
+.organisation h2 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.organisationFields {
+  display: grid;
+  gap: 11px 16px;
+  margin-block: 11px;
+}
+
+.organisationFields > label,
+.organisationFields input {
+  min-width: 0;
+}
+
+.organisationTotals {
+  border-bottom: 1px solid var(--line);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+  background: var(--surface-2);
+}
+
+.organisationTotals h2 {
+  color: var(--accent);
+}
+
+.organisationTotals dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 115px), 1fr));
+  gap: 8px 12px;
+  margin-top: 8px;
+}
+
+.organisationTotals dl > div {
+  border-top: 1px solid var(--line);
+  padding-top: 7px;
+}
+
+.organisationTotals dt {
+  color: var(--ink-2);
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
+.organisationTotals dd {
+  color: var(--accent);
+  font-size: 21px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@container (min-width: 38rem) {
+  .organisationFields {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+}

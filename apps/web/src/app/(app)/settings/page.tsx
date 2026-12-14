@@ -397,35 +397,37 @@ function OrganizationPanel() {
   if (!data) return <Loading rows={4} />;
 
   return (
-    <div className={styles.panels}>
+    <div className={styles.organisation}>
       {toast}
+      <section className={styles.organisationTotals} aria-labelledby="workspace-totals">
+        <h2 id="workspace-totals">Workspace totals</h2>
+        <dl>
+          {Object.entries(data._count).map(([key, value]) => (
+            <div key={key}>
+              <dt>{key}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
-      <div className="card p-4">
-        <h2 className="text-[14px] font-semibold">Organisation</h2>
-        <div className="mt-3 flex flex-col gap-3">
+      <form className={styles.organisationForm} onSubmit={(event) => {
+        event.preventDefault();
+        if (!save.isPending) save.mutate();
+      }}>
+        <h2>Organisation</h2>
+        <div className={styles.organisationFields}>
           <Field label="Name">
             <input className="input" value={name} onChange={(event) => setName(event.target.value)} />
           </Field>
           <Field label="Timezone" hint="Used for due dates and scheduled sends">
             <input className="input" value={timezone} onChange={(event) => setTimezone(event.target.value)} />
           </Field>
-          <button className="btn btn-primary" disabled={save.isPending} onClick={() => save.mutate()}>
-            {save.isPending ? 'Saving…' : 'Save'}
-          </button>
         </div>
-      </div>
-
-      <div className="card p-4">
-        <h2 className="text-[14px] font-semibold">What is in here</h2>
-        <dl className="mt-3 grid grid-cols-2 gap-3">
-          {Object.entries(data._count).map(([key, value]) => (
-            <div key={key}>
-              <dt className="label">{key}</dt>
-              <dd className="figure mt-1 text-[19px] font-semibold">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+        <button className="btn btn-primary" type="submit" disabled={save.isPending}>
+          {save.isPending ? 'Saving…' : 'Save'}
+        </button>
+      </form>
     </div>
   );
 }
