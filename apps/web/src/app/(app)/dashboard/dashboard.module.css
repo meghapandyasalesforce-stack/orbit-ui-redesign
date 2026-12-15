@@ -10,18 +10,25 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 20px 32px;
-  padding: clamp(20px, 3vw, 36px);
-  border-radius: 20px;
+  gap: 14px 24px;
+  padding: clamp(16px, 2vw, 26px) clamp(16px, 2.5vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
   color: var(--ink);
-  background:
-    radial-gradient(ellipse 105% 220% at -5% -93%, #d7eeee 62%, transparent 62.4%),
-    radial-gradient(ellipse 92% 220% at -2% -82%, #91d8d1 68%, transparent 68.4%),
-    linear-gradient(115deg, #d7eeee, #b2dfdf);
+  background: linear-gradient(105deg, #e1f3f2, #c8e9e7);
+}
+
+@container (min-width: 860px) {
+  .hero {
+    background:
+      radial-gradient(ellipse 92% 165% at 88% 165%, #a4d9d7 75%, transparent 75.5%) right / 55% 100% no-repeat,
+      radial-gradient(ellipse 99% 167% at 91% 152%, #b5e2df 74%, transparent 74.5%) right / 59% 100% no-repeat,
+      linear-gradient(105deg, #e1f3f2, #c8e9e7);
+  }
 }
 
 .title {
-  font-size: clamp(26px, 3vw, 36px);
+  font-size: clamp(24px, 2.5vw, 32px);
   font-weight: 700;
   line-height: 1.12;
   overflow-wrap: anywhere;
@@ -30,8 +37,8 @@
 .title span { color: var(--accent); }
 
 .scope {
-  margin-top: 8px;
-  font-size: 14px;
+  margin-top: 6px;
+  font-size: 13px;
   color: var(--ink-2);
 }
 
@@ -41,15 +48,15 @@
   align-items: center;
   gap: 8px;
   max-width: 100%;
-  padding: 8px;
-  border: 1px solid var(--line);
+  padding: 5px;
+  border: 1px solid color-mix(in srgb, var(--line), var(--surface) 30%);
   border-radius: 12px;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
   color: var(--ink);
 }
 
 .filters select {
-  width: clamp(128px, 14vw, 210px);
+  width: clamp(128px, 12vw, 176px);
   max-width: 100%;
   min-height: 34px;
 }
