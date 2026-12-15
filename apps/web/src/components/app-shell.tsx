@@ -76,7 +76,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
+  const sidebar = useRef<HTMLElement>(null);
+  const sidebarToggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (hydrated && !user) router.replace('/login');
@@ -86,6 +87,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        if (sidebar.current?.contains(document.activeElement)) sidebarToggle.current?.focus();
         setSidebarOpen(false);
         return;
       }
@@ -110,6 +112,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => setSidebarOpen(false), [pathname]);
 
+  useEffect(() => {
+    if (sidebarOpen) {
+      sidebar.current?.querySelector<HTMLAnchorElement>('a[aria-current="page"], a')?.focus();
+    }
+  }, [sidebarOpen]);
+
   if (!hydrated || !user) {
     return (
       <div className="flex min-h-screen items-center justify-center">
@@ -126,17 +134,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           className={styles.backdrop}
           aria-label="Close navigation"
           tabIndex={-1}
-          onClick={() => setSidebarOpen(false)}
+          onClick={() => {
+            setSidebarOpen(false);
+            sidebarToggle.current?.focus();
+          }}
         />
       ) : null}
       <aside
+        ref={sidebar}
         id="workspace-sidebar"
-        className={clsx(
-          'fixed bottom-0 left-0 top-16 z-40 flex w-[240px] max-w-[calc(100vw-2rem)] flex-col border-r',
-          styles.sidebar,
-          sidebarOpen && styles.drawerOpen,
-          !desktopSidebarOpen && styles.rail,
-        )}
+        className={clsx(styles.sidebar, sidebarOpen && styles.drawerOpen)}
+        onPointerLeave={(event) => {
+          if (event.pointerType === 'mouse' && matchMedia('(min-width: 48rem) and (hover: hover)').matches) {
+            setSidebarOpen(false);
+          }
+        }}
       >
         <div className={styles.brand}>
           <span
@@ -166,6 +178,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       key={item.href}
                       href={item.href}
                       className={styles.destination}
+                      aria-label={item.label}
                       title={item.label}
                       aria-current={active ? 'page' : undefined}
                     >
@@ -189,14 +202,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      <div className={clsx('flex min-w-0 flex-1 flex-col', styles.workspace, !desktopSidebarOpen && styles.workspaceRail)}>
+      <div className="flex min-w-0 flex-1 flex-col">
         <header className={clsx("sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-surface px-4 xl:px-8", styles.topbar)}>
-          <div className={styles.drawerToggle}>
-            <SidebarToggle open={sidebarOpen} onToggle={() => setSidebarOpen((open) => !open)} />
-          </div>
-          <div className={styles.desktopToggle}>
-            <SidebarToggle open={desktopSidebarOpen} onToggle={() => setDesktopSidebarOpen((open) => !open)} />
-          </div>
+          <button
+            ref={sidebarToggle}
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={() => setSidebarOpen((open) => !open)}
+            aria-label="Toggle navigation"
+            aria-controls="workspace-sidebar"
+            aria-expanded={sidebarOpen}
+          >
+            ☰
+          </button>
 
           <button
             className={clsx("flex h-8 min-w-0 flex-1 items-center gap-2 rounded-lg border bg-surface-2 px-3 text-[13px] text-ink-3 hover:bg-surface-2 md:max-w-md", styles.searchButton)}
@@ -222,21 +240,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {searchOpen ? <GlobalSearch onClose={() => setSearchOpen(false)} /> : null}
       {createOpen ? <QuickCreate onClose={() => setCreateOpen(false)} /> : null}
     </div>
-  );
-}
-
-function SidebarToggle({ open, onToggle }: { open: boolean; onToggle: () => void }) {
-  return (
-    <button
-      type="button"
-      className="btn btn-ghost btn-sm"
-      onClick={onToggle}
-      aria-label="Toggle navigation"
-      aria-controls="workspace-sidebar"
-      aria-expanded={open}
-    >
-      ☰
-    </button>
   );
 }
 
