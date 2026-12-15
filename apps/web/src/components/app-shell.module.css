@@ -222,3 +222,107 @@
     max-width: min(37rem, 55%);
   }
 }
+
+.profileTrigger {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.profileTrigger:is(:hover, [aria-expanded='true']) {
+  background: var(--accent-soft);
+}
+
+.profilePanel {
+  position: absolute;
+  top: calc(100% + 10px);
+  inset-inline-end: 0;
+  z-index: 50;
+  width: min(17rem, calc(100vw - 2rem));
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.profileIdentity {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.profileDetails {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.profileDetails p:first-child {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.profileDetails p + p {
+  color: var(--ink-3);
+}
+
+.profileDetails span {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.profileActions {
+  padding: 5px;
+}
+
+.profileActions + .profileActions {
+  border-top: 1px solid var(--line);
+}
+
+.profileActions :is(a, button) {
+  display: flex;
+  width: 100%;
+  min-height: 42px;
+  align-items: center;
+  gap: 9px;
+  border-radius: 8px;
+  padding: 6px 8px;
+  text-align: start;
+  font-size: 13px;
+}
+
+.profileActions :is(a, button):is(:hover, :focus-visible) {
+  background: var(--surface-2);
+}
+
+.profileActions svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: var(--accent);
+}
+
+.profileActions .profileSignOut,
+.profileActions .profileSignOut svg {
+  color: var(--red);
+}
+
+.profileExternal {
+  margin-inline-start: auto;
+  color: var(--ink-3);
+}

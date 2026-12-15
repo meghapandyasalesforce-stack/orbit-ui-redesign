@@ -3,7 +3,7 @@
 import clsx from 'clsx';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api, logout } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
@@ -336,54 +336,80 @@ function ProfileMenu() {
   const router = useRouter();
   const { user } = useAuthStore();
   const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const container = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = (event: PointerEvent) => {
+      if (event.target instanceof Node && !container.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [open]);
+
   if (!user) return null;
 
   return (
-    <div className="relative">
-      <button onClick={() => setOpen((value) => !value)} aria-label="Account">
+    <div ref={container} className="relative" onKeyDown={(event) => {
+      if (open && event.key === 'Escape') {
+        event.stopPropagation();
+        setOpen(false);
+        trigger.current?.focus();
+      }
+    }}>
+      <button
+        ref={trigger}
+        type="button"
+        className={styles.profileTrigger}
+        onClick={() => setOpen((value) => !value)}
+        aria-label="Account"
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
+      >
         <Avatar name={user.name} hue={user.avatarHue} size={28} />
       </button>
       {open ? (
-        <>
-          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div
-            className="card fixed inset-x-3 top-16 z-50 mt-1 min-w-0 overflow-hidden sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:w-[236px]"
-            style={{ boxShadow: 'var(--shadow)' }}
-          >
-            <div className="border-b px-3 py-2.5">
-              <p className="text-[13px] font-medium">{user.name}</p>
-              <p className="text-[12px] text-ink-3 [overflow-wrap:anywhere]">{user.email}</p>
-              <p className="label mt-1.5">{user.role.replace('_', ' ')}</p>
+        <div id={panelId} className={styles.profilePanel}>
+          <div className={styles.profileIdentity}>
+            <Avatar name={user.name} hue={user.avatarHue} size={38} />
+            <div className={styles.profileDetails}>
+              <p>{user.name}</p>
+              <p>{user.email}</p>
+              <span>{user.role.replaceAll('_', ' ')}</span>
             </div>
-            <button
-              className="w-full px-3 py-2 text-left text-[13px] hover:bg-surface-2"
-              onClick={() => {
-                setOpen(false);
-                router.push('/settings');
-              }}
-            >
+          </div>
+          <div className={styles.profileActions}>
+            <Link href="/settings" onClick={() => setOpen(false)}>
+              <ConsoleIcon name="settings" />
               Settings
-            </button>
+            </Link>
             <a
-              className="block px-3 py-2 text-left text-[13px] hover:bg-surface-2"
               href={`${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3201'}/docs`}
               target="_blank"
               rel="noreferrer"
+              onClick={() => setOpen(false)}
             >
-              API documentation ↗
+              <ConsoleIcon name="book" />
+              API documentation
+              <span className={styles.profileExternal} aria-hidden="true">↗</span>
             </a>
+          </div>
+          <div className={styles.profileActions}>
             <button
-              className="w-full border-t px-3 py-2 text-left text-[13px] hover:bg-surface-2"
-              style={{ color: 'var(--red)' }}
+              type="button"
+              className={styles.profileSignOut}
               onClick={async () => {
                 await logout();
                 router.replace('/login');
               }}
             >
+              <ConsoleIcon name="logout" />
               Sign out
             </button>
           </div>
-        </>
+        </div>
       ) : null}
     </div>
   );

@@ -1,4 +1,6 @@
 const paths = {
+  settings: 'M4 6h5m4 0h7M9 4v4M4 12h9m4 0h3m-7-2v4M4 18h2m4 0h10m-14-2v4',
+  book: 'M12 6c-2-2-5-3-9-2v15c4-1 7 0 9 2 2-2 5-3 9-2V4c-4-1-7 0-9 2Zm0 0v15',
   tasks: 'M8 5H5a2 2 0 0 0-2 2v13h18V7a2 2 0 0 0-2-2h-3M8 3h8v4H8zM8 14l3 3 5-6',
   calendar: 'M4 5h16v15H4zM8 3v4m8-4v4M4 10h16m-11 5 2 2 4-4',
   chart: 'M3 3v18h18M8 16v-5m5 5V8m5 8V5',
