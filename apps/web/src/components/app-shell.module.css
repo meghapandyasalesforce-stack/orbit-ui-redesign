@@ -148,6 +148,18 @@
     display: none;
   }
 
+  .brand {
+    padding-block: clamp(7px, calc((100dvh - 500px) / 14), 30px);
+  }
+
+  .navigation {
+    padding-block-start: clamp(7px, calc((100dvh - 520px) / 16), 28px);
+  }
+
+  .group + .group {
+    margin-block-start: clamp(5px, calc((100dvh - 540px) / 6), 60px);
+  }
+
   .sidebar .brandText,
   .sidebar .caption,
   .sidebar .destinationLabel,
