@@ -36,7 +36,7 @@
   align-items: center;
   gap: 11px;
   min-height: 52px;
-  padding: 7px 9px;
+  padding: clamp(7px, calc((100dvh - 500px) / 14), 30px) 9px;
   border-bottom: 1px solid #146068;
   background: #032f34;
 }
@@ -64,10 +64,11 @@
   overscroll-behavior: contain;
   scrollbar-width: none;
   padding: 7px 6px;
+  padding-block-start: clamp(7px, calc((100dvh - 520px) / 16), 28px);
 }
 
 .group + .group {
-  margin-top: 5px;
+  margin-block-start: clamp(5px, calc((100dvh - 540px) / 6), 60px);
 }
 
 .caption {
@@ -146,18 +147,6 @@
 
   .closeDrawer {
     display: none;
-  }
-
-  .brand {
-    padding-block: clamp(7px, calc((100dvh - 500px) / 14), 30px);
-  }
-
-  .navigation {
-    padding-block-start: clamp(7px, calc((100dvh - 520px) / 16), 28px);
-  }
-
-  .group + .group {
-    margin-block-start: clamp(5px, calc((100dvh - 540px) / 6), 60px);
   }
 
   .sidebar .brandText,
