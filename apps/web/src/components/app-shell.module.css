@@ -223,7 +223,11 @@
   }
 }
 
-@media (min-width: 48rem) and (max-width: 87.49rem) and (pointer: coarse) {
+.orbitGlyph {
+  display: none;
+}
+
+@media (48rem <= width < 87.5rem) and (pointer: coarse) {
   .topbar {
     padding-inline: 20px;
   }
@@ -234,6 +238,26 @@
 
   .topbar button[aria-label] {
     min-width: 44px;
+  }
+
+  .topbar .navigationToggle {
+    position: fixed;
+    inset-inline-start: max(16px, env(safe-area-inset-left));
+    inset-block-end: calc(64px + env(safe-area-inset-bottom));
+    color: var(--accent-ink);
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: var(--shadow);
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .menuGlyph {
+    display: none;
+  }
+
+  .orbitGlyph {
+    display: inline;
   }
 
   .destination {

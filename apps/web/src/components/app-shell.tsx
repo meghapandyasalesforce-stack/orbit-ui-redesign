@@ -138,6 +138,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           className={styles.backdrop}
           aria-label="Close navigation"
           tabIndex={-1}
+          onPointerMove={(event) => {
+            if (event.pointerType === 'mouse' && sidebar.current && event.clientX >= sidebar.current.offsetWidth) {
+              setSidebarOpen(false);
+            }
+          }}
           onClick={() => {
             setSidebarOpen(false);
             sidebarToggle.current?.focus();
@@ -149,7 +154,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         id="workspace-sidebar"
         className={clsx(styles.sidebar, sidebarOpen && styles.drawerOpen)}
         onPointerLeave={(event) => {
-          if (event.pointerType === 'mouse' && matchMedia('(min-width: 48rem) and (hover: hover)').matches) {
+          if (event.pointerType === 'mouse' && matchMedia('(min-width: 48rem)').matches) {
             setSidebarOpen(false);
           }
         }}
@@ -224,11 +229,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             type="button"
             className={clsx("btn btn-ghost btn-sm", styles.navigationToggle)}
             onClick={() => setSidebarOpen((open) => !open)}
+            onPointerEnter={(event) => {
+              if (event.pointerType === 'mouse' && matchMedia('(48rem <= width < 87.5rem) and (pointer: coarse)').matches) {
+                setSidebarOpen(true);
+              }
+            }}
             aria-label="Toggle navigation"
             aria-controls="workspace-sidebar"
             aria-expanded={sidebarOpen}
           >
-            ☰
+            <span className={styles.menuGlyph} aria-hidden="true">☰</span>
+            <span className={styles.orbitGlyph} aria-hidden="true">O</span>
           </button>
 
           <button
