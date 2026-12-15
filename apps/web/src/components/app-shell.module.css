@@ -26,7 +26,7 @@
   transition: width 200ms ease, transform 200ms ease, visibility 200ms;
 }
 
-@media (width < 48rem) {
+@media (width < 48rem), (width < 87.5rem) and (pointer: coarse) {
   .backdrop {
     inset: 0;
   }
@@ -137,7 +137,7 @@
   color: var(--ink-2);
 }
 
-@media (min-width: 48rem) {
+@media (min-width: 48rem) and (pointer: fine), (min-width: 87.5rem) {
   .workspace {
     padding-inline-start: var(--rail-width);
   }
@@ -195,7 +195,7 @@
   }
 }
 
-@media (min-width: 48rem) and (hover: hover) {
+@media (min-width: 48rem) and (pointer: fine) and (hover: hover), (min-width: 87.5rem) and (hover: hover) {
   .navigationToggle {
     display: none;
   }
