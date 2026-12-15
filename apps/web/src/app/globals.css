@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+/* Use the existing UI font for zero alone. IBM Plex Mono draws a dotted zero
+ * by default, so disabling an OpenType feature cannot remove its dot. */
+@font-face {
+  font-family: "Orbit Plain Zero";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("~@fontsource-variable/radio-canada-big/files/radio-canada-big-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0030;
+}
+
 /*
  * Orbit's design system.
  *
@@ -36,7 +47,7 @@
   --shadow: 0 1px 2px rgba(20, 24, 33, 0.05), 0 8px 24px -16px rgba(20, 24, 33, 0.4);
   --sans: "Radio Canada Big Variable", system-ui, sans-serif;
   --display: "Wix Madefor Display Variable", var(--sans);
-  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --mono: "Orbit Plain Zero", "IBM Plex Mono", ui-monospace, monospace;
 }
 
 .dark {
