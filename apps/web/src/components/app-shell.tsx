@@ -250,7 +250,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full min-w-0 max-w-[1720px] flex-1 px-[clamp(12px,2vw,32px)] py-[clamp(12px,1.6vw,24px)]">{children}</main>
+        <main className={clsx(
+          "mx-auto w-full min-w-0 flex-1 px-[clamp(12px,2vw,32px)] py-[clamp(12px,1.6vw,24px)]",
+          pathname !== "/sprints" && "max-w-[1720px]",
+        )}>{children}</main>
       </div>
 
       {searchOpen ? <GlobalSearch onClose={() => setSearchOpen(false)} /> : null}

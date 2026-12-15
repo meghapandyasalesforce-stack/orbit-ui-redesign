@@ -1,9 +1,7 @@
 .page {
   display: grid;
   width: 100%;
-  max-width: 76rem;
   min-width: 0;
-  margin-inline: auto;
   gap: clamp(12px, 1.5vw, 20px);
 }
 
