@@ -286,6 +286,7 @@
 
   .loginForm {
     width: min(100%, 25rem);
+    margin-block-start: clamp(20px, 9svh, 72px);
     margin-inline: auto;
     padding: 14px 16px;
   }
