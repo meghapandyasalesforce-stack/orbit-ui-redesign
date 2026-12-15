@@ -208,7 +208,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </button>
 
           <div className="ml-auto flex items-center gap-1.5">
-            <button className={`btn btn-primary btn-sm ${styles.createButton}`} onClick={() => setCreateOpen(true)}>
+            <button className="btn btn-primary btn-sm" onClick={() => setCreateOpen(true)}>
               + Create
             </button>
             <NotificationBell />
