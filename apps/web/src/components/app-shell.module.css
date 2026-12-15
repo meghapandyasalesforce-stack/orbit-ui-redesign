@@ -26,7 +26,7 @@
   transition: width 200ms ease, transform 200ms ease, visibility 200ms;
 }
 
-@media (width < 48rem), (width < 87.5rem) and (pointer: coarse) {
+@media (width < 48rem) {
   .backdrop {
     inset: 0;
   }
@@ -137,7 +137,7 @@
   color: var(--ink-2);
 }
 
-@media (min-width: 48rem) and (pointer: fine), (min-width: 87.5rem) {
+@media (min-width: 48rem) {
   .workspace {
     padding-inline-start: var(--rail-width);
   }
@@ -179,16 +179,16 @@
     transition: opacity 150ms ease, visibility 150ms, max-height 200ms ease, padding 200ms ease;
   }
 
-  .sidebar:is(.drawerOpen, :has(:focus-visible)) {
+  .sidebar:is(.drawerOpen, .pointerOver, :has(:focus-visible)) {
     width: var(--panel-width);
   }
 
-  .sidebar:is(.drawerOpen, :has(:focus-visible)) :is(.brandText, .caption, .destinationLabel, .shortcuts) {
+  .sidebar:is(.drawerOpen, .pointerOver, :has(:focus-visible)) :is(.brandText, .caption, .destinationLabel, .shortcuts) {
     opacity: 1;
     visibility: visible;
   }
 
-  .sidebar:is(.drawerOpen, :has(:focus-visible)) .shortcuts {
+  .sidebar:is(.drawerOpen, .pointerOver, :has(:focus-visible)) .shortcuts {
     max-height: 44px;
     padding-block: 8px;
     border-top-width: 1px;
@@ -223,7 +223,7 @@
   }
 }
 
-.orbitGlyph {
+.brandToggle {
   display: none;
 }
 
@@ -240,24 +240,32 @@
     min-width: 44px;
   }
 
-  .topbar .navigationToggle {
-    position: fixed;
-    inset-inline-start: max(16px, env(safe-area-inset-left));
-    inset-block-end: calc(64px + env(safe-area-inset-bottom));
-    color: var(--accent-ink);
-    background: var(--accent);
-    border-radius: 50%;
-    box-shadow: var(--shadow);
-    font-size: 16px;
-    font-weight: 700;
-  }
-
-  .menuGlyph {
+  .navigationToggle,
+  .brand > span {
     display: none;
   }
 
-  .orbitGlyph {
-    display: inline;
+  .backdrop {
+    inset: 0;
+    background: transparent;
+  }
+
+  .brand {
+    padding-inline-start: 5px;
+    gap: 15px;
+  }
+
+  .brandToggle {
+    display: grid;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 16px;
+    font-weight: 700;
   }
 
   .destination {

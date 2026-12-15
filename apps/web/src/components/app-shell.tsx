@@ -76,6 +76,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarHovered, setSidebarHovered] = useState(false);
   const sidebar = useRef<HTMLElement>(null);
   const sidebarToggle = useRef<HTMLButtonElement>(null);
   const searchButton = useRef<HTMLButtonElement>(null);
@@ -93,6 +94,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           (toggle?.getClientRects().length ? toggle : searchButton.current)?.focus();
         }
         setSidebarOpen(false);
+        setSidebarHovered(false);
         return;
       }
       const target = event.target as HTMLElement | null;
@@ -145,16 +147,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           }}
           onClick={() => {
             setSidebarOpen(false);
-            sidebarToggle.current?.focus();
+            const toggle = sidebarToggle.current;
+            (toggle?.getClientRects().length ? toggle : searchButton.current)?.focus();
           }}
         />
       ) : null}
       <aside
         ref={sidebar}
         id="workspace-sidebar"
-        className={clsx(styles.sidebar, sidebarOpen && styles.drawerOpen)}
+        className={clsx(styles.sidebar, sidebarOpen && styles.drawerOpen, sidebarHovered && styles.pointerOver)}
+        onPointerEnter={(event) => {
+          if (event.pointerType === 'mouse' && matchMedia('(48rem <= width < 87.5rem) and (pointer: coarse)').matches) {
+            setSidebarHovered(true);
+          }
+        }}
         onPointerLeave={(event) => {
           if (event.pointerType === 'mouse' && matchMedia('(min-width: 48rem)').matches) {
+            setSidebarHovered(false);
             setSidebarOpen(false);
           }
         }}
@@ -166,6 +175,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           >
             O
           </span>
+          <button
+            type="button"
+            className={styles.brandToggle}
+            aria-label="Toggle navigation"
+            aria-controls="workspace-sidebar"
+            aria-expanded={sidebarOpen || sidebarHovered}
+            onClick={() => setSidebarOpen((open) => !open)}
+          >
+            O
+          </button>
           <div className={clsx('min-w-0', styles.brandText)}>
             <p className="truncate text-[15px] font-bold leading-tight">Orbit</p>
             <p className="truncate text-[10px] text-ink-3">{user.organization.name}</p>
@@ -229,17 +248,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             type="button"
             className={clsx("btn btn-ghost btn-sm", styles.navigationToggle)}
             onClick={() => setSidebarOpen((open) => !open)}
-            onPointerEnter={(event) => {
-              if (event.pointerType === 'mouse' && matchMedia('(48rem <= width < 87.5rem) and (pointer: coarse)').matches) {
-                setSidebarOpen(true);
-              }
-            }}
             aria-label="Toggle navigation"
             aria-controls="workspace-sidebar"
             aria-expanded={sidebarOpen}
           >
-            <span className={styles.menuGlyph} aria-hidden="true">☰</span>
-            <span className={styles.orbitGlyph} aria-hidden="true">O</span>
+            ☰
           </button>
 
           <button
