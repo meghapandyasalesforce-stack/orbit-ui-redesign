@@ -156,8 +156,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         ref={sidebar}
         id="workspace-sidebar"
         className={clsx(styles.sidebar, sidebarOpen && styles.drawerOpen, sidebarHovered && styles.pointerOver)}
-        onPointerEnter={(event) => {
-          if (event.pointerType === 'mouse' && matchMedia('(48rem <= width < 87.5rem) and (pointer: coarse)').matches) {
+        onPointerMove={(event) => {
+          if (!sidebarHovered && event.pointerType === 'mouse' && matchMedia('(min-width: 48rem)').matches) {
             setSidebarHovered(true);
           }
         }}
