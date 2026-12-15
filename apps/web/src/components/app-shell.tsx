@@ -168,7 +168,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             className={styles.closeDrawer}
-            aria-label="Close full-screen navigation"
+            aria-label="Close navigation menu"
             onClick={() => {
               setSidebarOpen(false);
               sidebarToggle.current?.focus();
