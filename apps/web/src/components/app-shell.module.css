@@ -1,6 +1,5 @@
 .shell {
   --rail-width: 56px;
-  --rail-inset: 8px;
 }
 
 .backdrop {
@@ -11,23 +10,18 @@
 }
 
 .sidebar {
-  --panel-width: min(240px, calc(100vw - 24px));
   position: fixed;
   z-index: 40;
-  inset-block-start: calc(4rem + 8px);
-  inset-inline-start: var(--rail-inset);
+  inset: 0;
   display: flex;
   flex-direction: column;
-  width: var(--panel-width);
-  max-height: calc(100dvh - 4rem - 16px);
   overflow: hidden;
   border: 1px solid #24646a;
-  border-radius: 13px;
   background: radial-gradient(ellipse at bottom right, #0b6267, transparent 55%), #04393e;
   box-shadow: var(--shadow);
   color: #f2fbfb;
   visibility: hidden;
-  transform: translateX(calc(-100% - 8px));
+  transform: translateX(-100%);
   transition: width 200ms ease, transform 200ms ease, visibility 200ms;
 }
 
@@ -53,6 +47,15 @@
 
 .brandText p:last-child {
   color: #c5e2e3;
+}
+
+.closeDrawer {
+  flex: none;
+  margin-inline-start: auto;
+  width: 44px;
+  height: 44px;
+  color: inherit;
+  font-size: 24px;
 }
 
 .navigation {
@@ -132,12 +135,17 @@
   }
 
   .sidebar {
+    --panel-width: 240px;
     inset: 0 auto 0 0;
     width: var(--rail-width);
     max-height: none;
     border-radius: 0;
     visibility: visible;
     transform: none;
+  }
+
+  .closeDrawer {
+    display: none;
   }
 
   .sidebar .brandText,

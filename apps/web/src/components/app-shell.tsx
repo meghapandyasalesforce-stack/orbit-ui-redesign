@@ -165,6 +165,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <p className="truncate text-[15px] font-bold leading-tight">Orbit</p>
             <p className="truncate text-[10px] text-ink-3">{user.organization.name}</p>
           </div>
+          <button
+            type="button"
+            className={styles.closeDrawer}
+            aria-label="Close full-screen navigation"
+            onClick={() => {
+              setSidebarOpen(false);
+              sidebarToggle.current?.focus();
+            }}
+          >
+            ×
+          </button>
         </div>
 
         <nav aria-label="Workspace" className={styles.navigation}>
