@@ -242,6 +242,17 @@
   padding: 16px 18px 12px;
 }
 
+.loginRecovery {
+  justify-self: end;
+  min-height: 28px;
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.loginRecovery:hover {
+  text-decoration: underline;
+}
+
 .loginNote {
   padding: 0 18px 15px;
   color: var(--ink-3);
@@ -340,7 +351,7 @@
   }
 
   .loginForm input,
-  .loginForm > button {
+  .loginForm > button[type='submit'] {
     min-height: 42px;
   }
 

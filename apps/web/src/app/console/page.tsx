@@ -83,6 +83,7 @@ function ConsoleLogin() {
   const [email, setEmail] = useState('ops@paarsiv.com');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showRecovery, setShowRecovery] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -148,14 +149,30 @@ function ConsoleLogin() {
                 </button>
               </div>
             </div>
+            <button
+              type="button"
+              className={styles.loginRecovery}
+              aria-haspopup="dialog"
+              onClick={() => setShowRecovery(true)}
+            >
+              Forgot password?
+            </button>
             {error ? <ErrorNote message={error} /> : null}
-            <button className="btn btn-primary h-9" disabled={busy}>
+            <button type="submit" className="btn btn-primary h-9" disabled={busy}>
               {busy ? 'Signing in…' : 'Sign in'}
             </button>
           </form>
           <p className={styles.loginNote}>Use your Paarsiv operator account to sign in.</p>
         </div>
       </section>
+      {showRecovery ? (
+        <Modal title="Reset your Console password" onClose={() => setShowRecovery(false)} width={420}>
+          <p className="text-[13px] text-ink-2">
+            Contact a Paarsiv Console owner and give them the email address you use to sign in.
+            They can issue a temporary password for your operator account.
+          </p>
+        </Modal>
+      ) : null}
     </main>
   );
 }
