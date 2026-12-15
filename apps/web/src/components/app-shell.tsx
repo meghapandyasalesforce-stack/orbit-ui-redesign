@@ -78,6 +78,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const sidebar = useRef<HTMLElement>(null);
   const sidebarToggle = useRef<HTMLButtonElement>(null);
+  const searchButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (hydrated && !user) router.replace('/login');
@@ -87,7 +88,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        if (sidebar.current?.contains(document.activeElement)) sidebarToggle.current?.focus();
+        if (sidebar.current?.contains(document.activeElement)) {
+          const toggle = sidebarToggle.current;
+          (toggle?.getClientRects().length ? toggle : searchButton.current)?.focus();
+        }
         setSidebarOpen(false);
         return;
       }
@@ -202,12 +206,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className={clsx("flex min-w-0 flex-1 flex-col", styles.workspace)}>
         <header className={clsx("sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-surface px-4 xl:px-8", styles.topbar)}>
           <button
             ref={sidebarToggle}
             type="button"
-            className="btn btn-ghost btn-sm"
+            className={clsx("btn btn-ghost btn-sm", styles.navigationToggle)}
             onClick={() => setSidebarOpen((open) => !open)}
             aria-label="Toggle navigation"
             aria-controls="workspace-sidebar"
@@ -217,6 +221,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </button>
 
           <button
+            ref={searchButton}
             className={clsx("flex h-8 min-w-0 flex-1 items-center gap-2 rounded-lg border bg-surface-2 px-3 text-[13px] text-ink-3 hover:bg-surface-2 md:max-w-md", styles.searchButton)}
             onClick={() => setSearchOpen(true)}
           >
@@ -234,9 +239,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <div className={clsx('flex min-w-0 flex-1 flex-col', styles.workspaceContent)}>
-          <main className="mx-auto w-full min-w-0 max-w-[1720px] flex-1 px-[clamp(12px,2vw,32px)] py-[clamp(12px,1.6vw,24px)]">{children}</main>
-        </div>
+        <main className="mx-auto w-full min-w-0 max-w-[1720px] flex-1 px-[clamp(12px,2vw,32px)] py-[clamp(12px,1.6vw,24px)]">{children}</main>
       </div>
 
       {searchOpen ? <GlobalSearch onClose={() => setSearchOpen(false)} /> : null}
