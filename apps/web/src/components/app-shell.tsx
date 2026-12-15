@@ -132,7 +132,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <aside
         id="workspace-sidebar"
         className={clsx(
-          'fixed bottom-0 left-0 top-16 z-40 flex w-[240px] max-w-[calc(100vw-2rem)] flex-col border-r bg-surface',
+          'fixed bottom-0 left-0 top-16 z-40 flex w-[240px] max-w-[calc(100vw-2rem)] flex-col border-r',
           styles.sidebar,
           sidebarOpen && styles.drawerOpen,
           !desktopSidebarOpen && styles.rail,

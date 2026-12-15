@@ -6,7 +6,9 @@
 }
 
 .sidebar {
-  border-color: var(--line);
+  border-color: transparent;
+  background: radial-gradient(ellipse at bottom right, #0b6267, transparent 55%), #04393e;
+  color: #f2fbfb;
   visibility: hidden;
   transform: translateX(-100%);
 }
@@ -27,8 +29,12 @@
   gap: 11px;
   min-height: 64px;
   padding: 10px 16px;
-  border-bottom: 1px solid var(--line);
-  background: linear-gradient(125deg, var(--surface), var(--surface-2));
+  border-bottom: 1px solid #146068;
+  background: #032f34;
+}
+
+.brandText p:last-child {
+  color: #c5e2e3;
 }
 
 .navigation {
@@ -43,7 +49,7 @@
 
 .caption {
   padding: 0 10px 5px;
-  color: var(--ink-3);
+  color: #c5e2e3;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.09em;
@@ -59,28 +65,17 @@
   margin-bottom: 2px;
   padding: 5px 9px;
   border-radius: 9px;
-  color: var(--ink-2);
+  color: inherit;
   font-size: 13px;
 }
 
-.destination:is(:hover, :focus-visible) {
-  background: var(--surface-2);
-  color: var(--ink);
+.destination:is(:hover, :focus-visible, [aria-current='page']) {
+  background: #116b72;
+  color: #fff;
 }
 
 .destination[aria-current='page'] {
-  background: var(--accent-soft);
-  color: var(--accent);
   font-weight: 700;
-}
-
-.destination[aria-current='page']::before {
-  position: absolute;
-  inset: 9px auto 9px 0;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--accent);
-  content: '';
 }
 
 .glyph {
@@ -89,13 +84,6 @@
   min-height: 24px;
   flex-shrink: 0;
   place-items: center;
-  border-radius: 6px;
-  background: var(--surface-2);
-  color: var(--accent);
-}
-
-.destination[aria-current='page'] .glyph {
-  background: var(--surface);
 }
 
 .shortcuts {
@@ -104,8 +92,8 @@
   align-items: center;
   gap: 6px 9px;
   padding: 10px 14px;
-  border-top: 1px solid var(--line);
-  color: var(--ink-3);
+  border-top: 1px solid #24646a;
+  color: #c5e2e3;
   font-size: 11px;
 }
 
@@ -166,7 +154,7 @@
   .rail .group + .group {
     margin-top: 12px;
     padding-top: 12px;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid #24646a;
   }
 
   .rail .destination {
@@ -213,44 +201,6 @@
   flex: none;
   width: 15px;
   height: 15px;
-}
-
-.dashboardShell .sidebar {
-  border-color: transparent;
-  background: radial-gradient(ellipse at bottom right, #0b6267, transparent 55%), #04393e;
-  color: #f2fbfb;
-}
-
-.dashboardShell .brand {
-  border-color: #146068;
-  background: #032f34;
-}
-
-.dashboardShell .brandText p:last-child,
-.dashboardShell .caption,
-.dashboardShell .shortcuts {
-  color: #c5e2e3;
-}
-
-.dashboardShell .shortcuts,
-.dashboardShell .rail .group + .group {
-  border-color: #24646a;
-}
-
-.dashboardShell .destination,
-.dashboardShell .glyph,
-.dashboardShell .destination[aria-current='page'] .glyph {
-  background: transparent;
-  color: #f2fbfb;
-}
-
-.dashboardShell .destination:is(:hover, :focus-visible, [aria-current='page']) {
-  background: #116b72;
-  color: #fff;
-}
-
-.dashboardShell .destination[aria-current='page']::before {
-  content: none;
 }
 
 .dashboardShell .searchButton {
