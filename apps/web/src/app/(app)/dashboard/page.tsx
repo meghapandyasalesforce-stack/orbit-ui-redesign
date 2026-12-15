@@ -91,7 +91,7 @@ export default function DashboardPage() {
     <div className={styles.dashboard}>
       <header className={styles.hero}>
         <div className="min-w-0">
-          <h1 className={styles.title}>
+          <h1 className={`text-2xl font-bold md:text-[28px] ${styles.title}`}>
             {greeting()}{firstName ? <>, <span>{firstName}</span></> : null} <span aria-hidden="true">👋</span>
           </h1>
           <p className={styles.scope}>
@@ -262,8 +262,8 @@ function DashboardMetric({ label, value, icon, tone, hint }: {
     <div className={styles.metricCard} data-tone={tone}>
       <span className={styles.metricIcon}><ConsoleIcon name={icon} /></span>
       <div className={styles.metricCopy}>
-        <strong>{value}</strong>
-        <span>{label}</span>
+        <strong className="figure">{value}</strong>
+        <span className="label">{label}</span>
         {hint ? <small>{hint}</small> : null}
       </div>
     </div>
@@ -286,15 +286,15 @@ function StatusDonut({ rows }: { rows: Breakdown['byStatus'] }) {
   return (
     <div className={styles.statusChart}>
       <div className={styles.donut} style={{ background: `conic-gradient(${stops.join(', ')})` }}>
-        <span><strong>{total}</strong>Tasks</span>
+        <span><strong className="figure">{total}</strong>Tasks</span>
       </div>
       <ul aria-label="Task status breakdown" className={styles.statusList}>
         {segments.map(({ key, label, color, count, share }) => (
           <li key={key}>
             <span aria-hidden="true" style={{ background: color }} />
             <span>{label}</span>
-            <strong>{count}</strong>
-            <span>{Math.round(share)}%</span>
+            <strong className="figure">{count}</strong>
+            <span className="figure">{Math.round(share)}%</span>
           </li>
         ))}
       </ul>
