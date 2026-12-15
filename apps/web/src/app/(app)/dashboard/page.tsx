@@ -262,7 +262,7 @@ function DashboardMetric({ label, value, icon, tone, hint }: {
     <div className={styles.metricCard} data-tone={tone}>
       <span className={styles.metricIcon}><ConsoleIcon name={icon} /></span>
       <div className={styles.metricCopy}>
-        <strong className="figure">{value}</strong>
+        <strong>{value}</strong>
         <span className="label">{label}</span>
         {hint ? <small>{hint}</small> : null}
       </div>

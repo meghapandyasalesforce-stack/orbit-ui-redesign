@@ -128,6 +128,7 @@
 }
 
 .metricCopy strong {
+  font-variant-numeric: tabular-nums;
   font-size: clamp(19px, 1.8vw, 26px);
   line-height: 1.15;
 }
