@@ -4,7 +4,7 @@ import clsx from 'clsx';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, logout } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
 import { relative } from '@/lib/format';
@@ -242,32 +242,54 @@ function SidebarToggle({ open, onToggle }: { open: boolean; onToggle: () => void
 
 function NotificationBell() {
   const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const queryClient = useQueryClient();
+  const container = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
 
-  const { data, refetch } = useQuery({
+  const { data } = useQuery({
     queryKey: ['notifications', 'unread-count'],
     queryFn: () => api<{ unread: number }>('/notifications/unread-count'),
     refetchInterval: 60_000,
   });
-
-  const { data: list } = useQuery({
+  const { data: list, isPending, isError } = useQuery({
     queryKey: ['notifications', 'list'],
     queryFn: () => api<Notification[]>('/notifications'),
     enabled: open,
+    refetchInterval: open ? 60_000 : false,
+  });
+  const markRead = useMutation({
+    mutationFn: () => api('/notifications/read', { method: 'POST', body: {} }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
   });
 
-  const markRead = async () => {
-    await api('/notifications/read', { method: 'POST', body: {} });
-    await refetch();
-  };
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = (event: PointerEvent) => {
+      if (event.target instanceof Node && !container.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [open]);
+
+  const unread = data?.unread;
 
   return (
-    <div className="relative">
+    <div ref={container} className="relative" onKeyDown={(event) => {
+      if (open && event.key === 'Escape') {
+        event.stopPropagation();
+        setOpen(false);
+        trigger.current?.focus();
+      }
+    }}>
       <button
+        ref={trigger}
         type="button"
         className="btn btn-ghost btn-sm relative"
         onClick={() => setOpen((value) => !value)}
         aria-label="Notifications"
         aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
       >
         <svg
           aria-hidden="true"
@@ -286,6 +308,7 @@ function NotificationBell() {
         {data && data.unread > 0 ? (
           <span
             className="figure absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-bold"
+            aria-hidden="true"
             style={{ background: 'var(--red)', color: 'white' }}
           >
             {data.unread > 9 ? '9+' : data.unread}
@@ -294,39 +317,47 @@ function NotificationBell() {
       </button>
 
       {open ? (
-        <>
-          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div
-            className="card fixed inset-x-3 top-16 z-50 mt-1 min-w-0 overflow-hidden sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:w-[330px]"
-            style={{ boxShadow: 'var(--shadow)' }}
-          >
-            <div className="flex items-center justify-between border-b px-3 py-2">
-              <span className="label">Notifications</span>
-              <button className="btn btn-ghost btn-sm" onClick={markRead}>
-                Mark all read
-              </button>
+        <section id={panelId} className={styles.notificationPanel} aria-label="Notifications">
+          <header className={styles.notificationHeader}>
+            <div>
+              <h2>Notifications</h2>
+              <p aria-live="polite">
+                {unread === undefined ? 'Unread count unavailable' : unread > 0 ? `${unread} unread` : 'All caught up'}
+              </p>
             </div>
-            <div className="max-h-[380px] overflow-y-auto">
-              {(list ?? []).length === 0 ? (
-                <p className="px-3 py-6 text-center text-[13px] text-ink-3">Nothing new</p>
-              ) : (
-                (list ?? []).map((item) => (
-                  <div
-                    key={item.id}
-                    className="border-b px-3 py-2.5 last:border-0"
-                    style={{ background: item.readAt ? undefined : 'var(--accent-soft)' }}
-                  >
-                    <p className="text-[13px] font-medium">{item.title}</p>
-                    {item.body ? (
-                      <p className="mt-0.5 line-clamp-2 text-[12px] text-ink-2">{item.body}</p>
-                    ) : null}
-                    <p className="label mt-1">{relative(item.createdAt)}</p>
-                  </div>
-                ))
-              )}
-            </div>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => markRead.mutate()}
+              disabled={unread === 0 || markRead.isPending}
+            >
+              {markRead.isPending ? 'Marking…' : 'Mark all read'}
+            </button>
+          </header>
+          {markRead.isError ? (
+            <p className={styles.notificationError} role="alert">Could not mark notifications as read. Try again.</p>
+          ) : null}
+          <div className={styles.notificationScroll} role="region" aria-label="Notification list" tabIndex={0}>
+            {isPending || isError || !list?.length ? (
+              <p className={styles.notificationEmpty}>
+                {isPending ? 'Loading notifications…' : isError ? 'Could not load notifications.' : 'No notifications yet.'}
+              </p>
+            ) : (
+              <ul>
+                {list.map((item) => (
+                  <li key={item.id} className={styles.notificationRow} data-unread={!item.readAt}>
+                    <p className={styles.notificationTitle}>{item.title}</p>
+                    {item.body ? <p className={styles.notificationBody}>{item.body}</p> : null}
+                    <p className={styles.notificationMeta}>
+                      <time dateTime={item.createdAt}>{relative(item.createdAt)}</time>
+                      {!item.readAt ? <span>Unread</span> : null}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-        </>
+        </section>
       ) : null}
     </div>
   );
