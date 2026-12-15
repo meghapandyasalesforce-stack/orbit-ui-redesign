@@ -82,6 +82,7 @@ function ConsoleLogin() {
   const { setSession } = useConsoleStore();
   const [email, setEmail] = useState('ops@paarsiv.com');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -100,43 +101,60 @@ function ConsoleLogin() {
 
   return (
     <main className={`console-root ${styles.loginPage}`}>
-      <section className={styles.loginCard} aria-labelledby="console-login-title">
+      <section className={styles.loginCard} aria-label="Orbit Console sign-in">
         <header className={styles.loginHeader}>
           <span className={styles.mark} aria-hidden="true">P</span>
-          <div>
-            <h1 id="console-login-title">Orbit Console</h1>
+          <div className={styles.loginDesktopTitle}>
+            <h1>Orbit Console</h1>
             <p>Paarsiv internal · Operator sign-in</p>
           </div>
+          <span className={styles.loginMobileBrand}>Orbit Console</span>
         </header>
 
-        <form onSubmit={submit} className={styles.loginForm}>
-          <Field label="Email">
-            <input
-              className="input"
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              autoComplete="username"
-              required
-            />
-          </Field>
-          <Field label="Password">
-            <input
-              className="input"
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              autoComplete="current-password"
-              required
-            />
-          </Field>
-          {error ? <ErrorNote message={error} /> : null}
-          <button className="btn btn-primary h-9" disabled={busy}>
-            {busy ? 'Signing in…' : 'Sign in'}
-          </button>
-        </form>
-
-        <p className={styles.loginNote}>Use your Paarsiv operator account to sign in.</p>
+        <div className={styles.loginBody}>
+          <div className={styles.loginMobileIntro}>
+            <h1>Sign in</h1>
+            <p>Use your Paarsiv operator account.</p>
+          </div>
+          <form onSubmit={submit} className={styles.loginForm}>
+            <Field label="Email">
+              <input
+                className="input"
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                autoComplete="username"
+                required
+              />
+            </Field>
+            <div className="flex flex-col gap-1.5">
+              <label className="label" htmlFor="console-password">Password</label>
+              <div className={styles.loginPassword}>
+                <input
+                  id="console-password"
+                  className="input"
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  autoComplete="current-password"
+                  required
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  onClick={() => setShowPassword((shown) => !shown)}
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
+            </div>
+            {error ? <ErrorNote message={error} /> : null}
+            <button className="btn btn-primary h-9" disabled={busy}>
+              {busy ? 'Signing in…' : 'Sign in'}
+            </button>
+          </form>
+          <p className={styles.loginNote}>Use your Paarsiv operator account to sign in.</p>
+        </div>
       </section>
     </main>
   );
