@@ -138,6 +138,9 @@
 }
 
 .metricCopy span {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
   color: var(--ink-2);
   overflow-wrap: anywhere;
 }
