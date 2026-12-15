@@ -251,22 +251,22 @@
 @media (width < 40rem) {
   .loginPage {
     align-items: start;
-    padding: 0;
-    background: var(--surface);
+    padding: clamp(30px, 16svh, 136px) 20px 20px;
+    background: linear-gradient(165deg, var(--accent-soft), var(--surface) 65%);
   }
 
   .loginCard {
-    width: 100%;
+    width: min(100%, 25rem);
     border: 0;
     border-radius: 0;
+    background: transparent;
     box-shadow: none;
   }
 
   .loginHeader {
     gap: 10px;
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--line);
-    background: var(--surface-2);
+    padding: 0;
+    background: transparent;
     color: var(--ink);
   }
 
@@ -285,10 +285,8 @@
   }
 
   .loginForm {
-    width: min(100%, 25rem);
-    margin-block-start: clamp(20px, 9svh, 72px);
-    margin-inline: auto;
-    padding: 14px 16px;
+    margin-block-start: 16px;
+    padding: 0;
   }
 
   .loginForm :is(input, button) {
