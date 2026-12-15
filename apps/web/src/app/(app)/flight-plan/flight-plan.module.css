@@ -217,3 +217,29 @@
     white-space: normal;
   }
 }
+
+.mobileViews {
+  display: none;
+}
+
+.timelineView {
+  display: contents;
+}
+
+@container (width < 760px) {
+  .mobileViews {
+    display: flex;
+    gap: 5px;
+  }
+
+  .mobileViews button[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .timelineView[data-mobile-view='list'],
+  .schedule[data-mobile-view='timeline'] {
+    display: none;
+  }
+}

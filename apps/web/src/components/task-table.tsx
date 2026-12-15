@@ -11,16 +11,18 @@ export function TaskTable({
   emptyTitle = 'Nothing here',
   emptyHint,
   showProject = true,
+  className,
 }: {
   tasks: Task[];
   emptyTitle?: string;
   emptyHint?: string;
   showProject?: boolean;
+  className?: string;
 }) {
   if (tasks.length === 0) return <EmptyState title={emptyTitle} hint={emptyHint} />;
 
   return (
-    <div className="card overflow-x-auto">
+    <div className={`card overflow-x-auto ${className ?? ''}`}>
       <table className="table">
         <thead>
           <tr>

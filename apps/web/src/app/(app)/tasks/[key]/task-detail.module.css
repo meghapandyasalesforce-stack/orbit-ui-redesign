@@ -376,15 +376,29 @@
   }
 }
 
+.detailsToggle { display: none; }
+
 @container (width < 850px) {
   .content,
   .sidebar {
     display: contents;
   }
 
-  .details { order: 1; }
-  .workspace { order: 2; }
+  .workspace { order: 1; }
+  .details { order: 2; }
   .activity { order: 3; }
+
+  .details .detailsToggle {
+    display: inline-flex;
+  }
+
+  .details[data-mobile-expanded='false'] :is(.detailsFields, .detailsFooter) {
+    display: none;
+  }
+
+  .details[data-mobile-expanded='false'] .panelHeading {
+    margin-bottom: 0;
+  }
 }
 
 @container (width < 420px) {

@@ -56,6 +56,7 @@ export default function WhatsAppInboxPage() {
   const { can } = useAuthStore();
   const { toast, success } = useToast();
 
+  const [mobileThreadOpen, setMobileThreadOpen] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [unansweredOnly, setUnansweredOnly] = useState(false);
   const [draft, setDraft] = useState('');
@@ -88,7 +89,7 @@ export default function WhatsAppInboxPage() {
   useEffect(() => {
     const viewport = messageViewport.current;
     if (viewport) viewport.scrollTop = viewport.scrollHeight;
-  }, [selected, thread?.messages.length]);
+  }, [selected, thread?.messages.length, mobileThreadOpen]);
 
   const reply = useMutation({
     mutationFn: () =>
@@ -116,10 +117,10 @@ export default function WhatsAppInboxPage() {
   const waiting = rows.filter((row) => row.awaitingReply).length;
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-mobile-thread={mobileThreadOpen && Boolean(current)}>
       {toast}
 
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header className={`flex flex-wrap items-center justify-between gap-3 ${styles.inboxHeader}`}>
         <div>
           <h1 className="text-[20px] font-semibold">WhatsApp inbox</h1>
           <p className="mt-0.5 text-[13px] text-ink-3">
@@ -143,6 +144,7 @@ export default function WhatsAppInboxPage() {
                 key={row.contactId}
                 onClick={() => {
                   setSelected(row.contactId);
+                  setMobileThreadOpen(true);
                   setError(null);
                 }}
                 className={clsx(
@@ -190,6 +192,11 @@ export default function WhatsAppInboxPage() {
           </div>
 
           <div className={styles.thread} role="region" aria-label="Conversation thread">
+            <div className={styles.mobileThreadHeader}>
+              <button type="button" className="btn btn-sm" onClick={() => setMobileThreadOpen(false)}>
+                <span aria-hidden="true">←</span> Conversations
+              </button>
+            </div>
             {!thread || !current ? (
               <div className="p-6">
                 <Loading rows={3} />

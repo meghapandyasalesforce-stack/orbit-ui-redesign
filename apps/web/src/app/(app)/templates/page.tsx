@@ -48,17 +48,17 @@ export default function TemplatesPage() {
   });
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       {toast}
 
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header className="orbit-page-header flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-[20px] font-semibold">Templates</h1>
           <p className="mt-0.5 text-[13px] text-ink-3">
             Only approved templates can be sent. WhatsApp approvals live at Meta and are pulled in.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {channel === 'WHATSAPP' && can('templates.manage') ? (
             <button className="btn" disabled={sync.isPending} onClick={() => sync.mutate()}>
               {sync.isPending ? 'Syncing…' : 'Sync from Meta'}
@@ -86,49 +86,50 @@ export default function TemplatesPage() {
       ) : (data?.length ?? 0) === 0 ? (
         <EmptyState
           title={`No ${channel === 'EMAIL' ? 'email' : 'WhatsApp'} templates yet`}
-          hint="A template is the fastest way to send the same thing well twice."
+          hint={channel === 'EMAIL' ? 'Create an email template to reuse it when sending from a task.' : 'Approved templates appear after syncing from Meta.'}
         />
       ) : (
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="card divide-y overflow-hidden" aria-label="Templates">
           {(data ?? []).map((template) => {
             const tone = STATUS_TONE[template.status];
             return (
-              <div key={template.id} className="card flex flex-col p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <h2 className="text-[14px] font-semibold">{template.name}</h2>
-                  <span className="badge" style={{ background: tone.bg, color: tone.color }}>
-                    {template.status.replace('_', ' ')}
-                  </span>
-                </div>
-
-                {template.subject ? (
-                  <p className="mt-1.5 text-[12px] text-ink-2">
-                    <span className="label">Subject</span> {template.subject}
-                  </p>
-                ) : null}
-
-                <p className="mt-2 line-clamp-3 text-[12px] leading-relaxed text-ink-2">
-                  {channel === 'EMAIL'
-                    ? (template.html ?? '').replace(/<[^>]+>/g, ' ').slice(0, 200)
-                    : template.bodyText}
-                </p>
-
-                {template.variables.length > 0 ? (
-                  <div className="mt-2 flex flex-wrap gap-1">
-                    {template.variables.map((variable) => (
-                      <span
-                        key={variable}
-                        className="badge"
-                        style={{ background: 'var(--surface-3)', color: 'var(--ink-2)' }}
-                      >
-                        {`{{${variable}}}`}
-                      </span>
-                    ))}
+              <li key={template.id} className="grid min-w-0 gap-2 px-3 py-2.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                <div className="min-w-0 [overflow-wrap:anywhere]">
+                  <div className="flex items-start justify-between gap-2">
+                    <h2 className="text-[14px] font-semibold">{template.name}</h2>
+                    <span className="badge" style={{ background: tone.bg, color: tone.color }}>
+                      {template.status.replace('_', ' ')}
+                    </span>
                   </div>
-                ) : null}
 
-                <div className="mt-auto flex items-center gap-2 pt-3">
-                  <span className="label">{template.scope}</span>
+                  {template.subject ? (
+                    <p className="mt-1.5 text-[12px] text-ink-2">
+                      <span className="label">Subject</span> {template.subject}
+                    </p>
+                  ) : null}
+
+                  <p className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-ink-2 empty:hidden">
+                    {channel === 'EMAIL'
+                      ? (template.html ?? '').replace(/<[^>]+>/g, ' ').slice(0, 200)
+                      : template.bodyText}
+                  </p>
+
+                  {template.variables.length > 0 ? (
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      {template.variables.map((variable) => (
+                        <span
+                          key={variable}
+                          className="badge"
+                          style={{ background: 'var(--surface-3)', color: 'var(--ink-2)' }}
+                        >
+                          {`{{${variable}}}`}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+                <div className="flex flex-wrap items-center gap-2 empty:hidden">
+                  {template.scope ? <span className="label">{template.scope}</span> : null}
                   {template.language ? <span className="label">{template.language}</span> : null}
                   {can('templates.manage') ? (
                     <span className="ml-auto flex gap-1">
@@ -147,10 +148,10 @@ export default function TemplatesPage() {
                     </span>
                   ) : null}
                 </div>
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
 
       {creating || editing ? (

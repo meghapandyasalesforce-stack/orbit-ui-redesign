@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { TaskTable } from '@/components/task-table';
-import { Loading, Tabs } from '@/components/ui';
+import { ErrorNote, Loading, Tabs } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth-store';
 import type { Page, Task } from '@/lib/types';
@@ -36,7 +36,7 @@ export default function MyWorkPage() {
       api<Page<Task>>('/tasks', { query: { mine: true, statusCategory: 'IN_PROGRESS', limit: 50 } }),
   });
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['tasks', 'mine', tab, user?.id],
     queryFn: () => api<Page<Task>>('/tasks', { query: { ...queries[tab], limit: 100 } }),
   });
@@ -51,7 +51,7 @@ export default function MyWorkPage() {
       {inProgress && inProgress.items.length > 0 ? (
         <section>
           <h2 className="label mb-2">In progress right now</h2>
-          <TaskTable tasks={inProgress.items} />
+          <TaskTable tasks={inProgress.items} className={styles.taskList} />
         </section>
       ) : null}
 
@@ -70,9 +70,15 @@ export default function MyWorkPage() {
 
       {isLoading ? (
         <Loading rows={6} />
+      ) : isError ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <ErrorNote message="Could not load your tasks." />
+          <button type="button" className="btn btn-sm" onClick={() => void refetch()}>Try again</button>
+        </div>
       ) : (
         <TaskTable
           tasks={data?.items ?? []}
+          className={styles.taskList}
           emptyTitle={tab === 'overdue' ? 'Nothing overdue' : 'Nothing here'}
           emptyHint={tab === 'overdue' ? 'Every task you own is inside its due date.' : undefined}
         />

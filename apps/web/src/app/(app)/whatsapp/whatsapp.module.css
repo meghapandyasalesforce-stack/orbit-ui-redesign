@@ -84,3 +84,29 @@
     max-height: 45dvh;
   }
 }
+
+.mobileThreadHeader {
+  display: none;
+}
+
+@media (width < 48rem) {
+  .inbox {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .conversations {
+    align-self: start;
+    max-height: 100%;
+  }
+
+  .page:not([data-mobile-thread='true']) .thread,
+  .page[data-mobile-thread='true'] :is(.conversations, .inboxHeader) {
+    display: none;
+  }
+
+  .page[data-mobile-thread='true'] .mobileThreadHeader {
+    display: flex;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+}

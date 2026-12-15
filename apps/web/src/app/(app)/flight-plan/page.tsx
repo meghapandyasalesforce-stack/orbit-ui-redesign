@@ -38,6 +38,7 @@ export default function FlightPlanPage() {
   const { toast, success, failure } = useToast();
 
   const [projectId, setProjectId] = useState(searchParams.get('projectId') ?? '');
+  const [mobileView, setMobileView] = useState<'list' | 'timeline'>('list');
   const [includeDone, setIncludeDone] = useState(true);
   const [adding, setAdding] = useState(false);
   const [selected, setSelected] = useState<PlanRow | null>(null);
@@ -184,17 +185,23 @@ export default function FlightPlanPage() {
             ))}
           </dl>
 
-          <Gantt
-            rows={plan.rows}
-            windowStart={new Date(plan.window.start)}
-            windowEnd={new Date(plan.window.end)}
-            editable={editable}
-            selectedId={selected?.id ?? null}
-            onSelect={setSelected}
-            onReschedule={(id, startDate, dueDate) => reschedule.mutate({ id, startDate, dueDate })}
-          />
+          <div className={styles.mobileViews} role="group" aria-label="Plan view">
+            <button type="button" className="btn btn-sm" aria-pressed={mobileView === 'list'} onClick={() => setMobileView('list')}>List</button>
+            <button type="button" className="btn btn-sm" aria-pressed={mobileView === 'timeline'} onClick={() => setMobileView('timeline')}>Timeline</button>
+          </div>
+          <div className={styles.timelineView} data-mobile-view={mobileView}>
+            <Gantt
+              rows={plan.rows}
+              windowStart={new Date(plan.window.start)}
+              windowEnd={new Date(plan.window.end)}
+              editable={editable}
+              selectedId={selected?.id ?? null}
+              onSelect={setSelected}
+              onReschedule={(id, startDate, dueDate) => reschedule.mutate({ id, startDate, dueDate })}
+            />
+          </div>
 
-          <section aria-label="Plan items" className={styles.schedule}>
+          <section aria-label="Plan items" className={styles.schedule} data-mobile-view={mobileView}>
             <h2>Plan items</h2>
             <table className="table" role="table" aria-label="Project schedule">
               <thead role="rowgroup">

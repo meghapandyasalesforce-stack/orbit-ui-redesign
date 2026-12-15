@@ -70,7 +70,7 @@ export default function ConsolePage() {
   const { operator, hydrated } = useConsoleStore();
   if (!hydrated) {
     return (
-      <div className="dark console-root flex items-center justify-center">
+      <div className="console-root flex items-center justify-center">
         <span className="label">Loading console…</span>
       </div>
     );
@@ -99,19 +99,17 @@ function ConsoleLogin() {
   };
 
   return (
-    <div className="dark console-root flex items-center justify-center p-6">
-      <div className="w-full max-w-[360px]">
-        <div className="mb-6">
-          <span className="label" style={{ color: 'var(--amber)' }}>
-            Paarsiv internal
-          </span>
-          <h1 className="mt-1 text-[20px] font-semibold">Orbit Console</h1>
-          <p className="mt-1 text-[13px] text-ink-3">
-            Client orgs and storage routing. Not a customer login.
-          </p>
-        </div>
+    <main className={`console-root ${styles.loginPage}`}>
+      <section className={styles.loginCard} aria-labelledby="console-login-title">
+        <header className={styles.loginHeader}>
+          <span className={styles.mark} aria-hidden="true">P</span>
+          <div>
+            <h1 id="console-login-title">Orbit Console</h1>
+            <p>Paarsiv internal · Operator sign-in</p>
+          </div>
+        </header>
 
-        <form onSubmit={submit} className="flex flex-col gap-3">
+        <form onSubmit={submit} className={styles.loginForm}>
           <Field label="Email">
             <input
               className="input"
@@ -138,12 +136,9 @@ function ConsoleLogin() {
           </button>
         </form>
 
-        <p className="mt-6 text-[11px] leading-relaxed text-ink-3">
-          Operator accounts are separate from workspace accounts. A workspace token — of any role —
-          cannot authenticate here.
-        </p>
-      </div>
-    </div>
+        <p className={styles.loginNote}>Use your Paarsiv operator account to sign in.</p>
+      </section>
+    </main>
   );
 }
 
@@ -604,7 +599,7 @@ function TenantPanel({ organizationId }: { organizationId: string }) {
                   <col className={styles.routingRecords} />
                   <col className={styles.routingAction} />
                 </colgroup>
-                <thead>
+                <thead className={styles.routingHead}>
                   <tr>
                     <th>Key</th>
                     <th>Project</th>
@@ -620,8 +615,8 @@ function TenantPanel({ organizationId }: { organizationId: string }) {
                       <td>
                         <span className="issue-key">{project.key}</span>
                       </td>
-                      <td>{project.name}</td>
-                      <td>
+                      <td className={styles.routingName}>{project.name}</td>
+                      <td data-label="Backend">
                         <span
                           className="badge"
                           style={
@@ -637,17 +632,17 @@ function TenantPanel({ organizationId }: { organizationId: string }) {
                               : 'Sales Cloud'}
                         </span>
                       </td>
-                      <td className="text-[12px] text-ink-2">
+                      <td data-label="Client org" className="text-[12px] text-ink-2">
                         {project.connection?.name ?? (
                           <span style={{ color: project.dataResidency === 'NATIVE' ? 'var(--ink-3)' : 'var(--red)' }}>
                             {project.dataResidency === 'NATIVE' ? '—' : 'not attached'}
                           </span>
                         )}
                       </td>
-                      <td className="figure text-[12px] text-ink-3">
+                      <td data-label="Records" className="figure text-[12px] text-ink-3">
                         {project._count.tasks} tasks · {project._count.contacts} contacts
                       </td>
-                      <td>
+                      <td className={styles.routingControl}>
                         <button className="btn btn-sm" onClick={() => setRouting(project)}>
                           Route
                         </button>

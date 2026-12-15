@@ -38,6 +38,7 @@ export default function TaskPage() {
   const { can } = useAuthStore();
   const { toast, success, failure } = useToast();
 
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [editingTitle, setEditingTitle] = useState(false);
   const [title, setTitle] = useState('');
   const [editingDescription, setEditingDescription] = useState(false);
@@ -341,12 +342,21 @@ export default function TaskPage() {
         </div>
 
         <aside className={styles.sidebar} aria-label="Task details and activity">
-          <section className={`${styles.panel} ${styles.details}`}>
+          <section className={`${styles.panel} ${styles.details}`} data-mobile-expanded={detailsOpen}>
             <div className={styles.panelHeading}>
               <h2 className="label">Details</h2>
               <span className={styles.key}>{task.key}</span>
+              <button
+                type="button"
+                className={`btn btn-sm ${styles.detailsToggle}`}
+                aria-expanded={detailsOpen}
+                aria-controls="task-details-fields"
+                onClick={() => setDetailsOpen((open) => !open)}
+              >
+                {detailsOpen ? 'Hide details' : 'Show details'}
+              </button>
             </div>
-            <div className={styles.detailsFields}>
+            <div id="task-details-fields" className={styles.detailsFields}>
               <Row label="Status">
                 {editable ? (
                   <select

@@ -1,9 +1,6 @@
 @media (max-width: 30rem) {
   .filters {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: thin;
-    scroll-padding-inline: 4px;
+    flex-wrap: wrap;
     gap: 4px;
     padding: 4px;
     border: 1px solid var(--line);
@@ -13,7 +10,7 @@
 
   .filters > button {
     flex: 1 0 auto;
-    min-height: 40px;
+    min-height: 34px;
     padding-inline: 11px;
     border-radius: 8px;
     white-space: nowrap;
@@ -31,5 +28,71 @@
 
   .filters > button > [aria-hidden='true'] {
     display: none;
+  }
+}
+
+@media (width < 48rem) {
+  .taskList {
+    position: relative;
+  }
+
+  .taskList table,
+  .taskList tbody {
+    display: block;
+    min-width: 0;
+  }
+
+  .taskList thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .taskList tbody tr {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 5px 8px;
+    padding: 8px 10px;
+  }
+
+  .taskList tbody tr + tr {
+    border-top: 1px solid var(--line);
+  }
+
+  .taskList tbody td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .taskList td:nth-child(3) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    overflow-wrap: anywhere;
+    font-weight: 650;
+  }
+
+  .taskList td:nth-child(4) {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .taskList td:nth-child(5),
+  .taskList td:nth-child(6),
+  .taskList td:nth-child(7) {
+    grid-row: 3;
+  }
+
+  .taskList td:nth-child(7) {
+    grid-column: 3 / -1;
+    justify-self: end;
+  }
+
+  .taskList td:nth-child(8) {
+    grid-column: 4;
+    grid-row: 1;
   }
 }
