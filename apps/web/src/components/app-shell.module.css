@@ -1,3 +1,8 @@
+.shell {
+  --rail-width: 56px;
+  --rail-inset: 8px;
+}
+
 .backdrop {
   position: fixed;
   z-index: 35;
@@ -6,12 +11,11 @@
 }
 
 .sidebar {
-  --rail-width: 56px;
   --panel-width: min(240px, calc(100vw - 24px));
   position: fixed;
   z-index: 40;
   inset-block-start: calc(4rem + 8px);
-  inset-inline-start: 8px;
+  inset-inline-start: var(--rail-inset);
   display: flex;
   flex-direction: column;
   width: var(--panel-width);
@@ -123,6 +127,10 @@
 }
 
 @media (min-width: 48rem) {
+  .workspaceContent {
+    padding-inline-start: calc(var(--rail-inset) + var(--rail-width));
+  }
+
   .sidebar {
     width: var(--rail-width);
     visibility: visible;
