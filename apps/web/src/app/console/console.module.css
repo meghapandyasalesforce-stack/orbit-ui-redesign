@@ -251,7 +251,51 @@
 @media (width < 40rem) {
   .loginPage {
     align-items: start;
-    padding-top: clamp(24px, 9dvh, 64px);
+    padding: 0;
+    background: var(--surface);
+  }
+
+  .loginCard {
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .loginHeader {
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+
+  .loginHeader .mark {
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .loginHeader h1 {
+    font-size: 18px;
+  }
+
+  .loginHeader p {
+    color: var(--ink-3);
+  }
+
+  .loginForm {
+    width: min(100%, 25rem);
+    margin-inline: auto;
+    padding: 14px 16px;
+  }
+
+  .loginForm :is(input, button) {
+    min-height: 42px;
+  }
+
+  .loginNote {
+    display: none;
   }
 
   .routingScroll .routingTable,
